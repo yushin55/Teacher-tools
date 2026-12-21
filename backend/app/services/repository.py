@@ -1,19 +1,17 @@
-"""데이터 저장소.
+"""데이터 저장소. 읽고 쓰기만 하고, 규칙(점검·키 확인)은 tool_service.py 에 둡니다.
 
 - Firebase 키가 있으면 FirestoreRepository (실제 DB)
 - 없으면 MemoryRepository (seed_data 사용, 서버를 끄면 초기화)
 
-라우터는 get_repository() 만 사용하므로 저장소를 바꿔도 라우터는 그대로입니다.
-
 Firestore 컬렉션
-  tools         수업 도구 (문서 id = 도구 id)
+  tools         수업 도구 (문서 id = 도구 id). 목록을 가볍게 하려고 HTML 은 따로 저장
+  tool_html     수업 도구 HTML { html }
   faqs          자주 묻는 질문
   beta_signups  베타 신청 이메일
 """
 
 import copy
-import uuid
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Optional, Protocol
 
@@ -24,27 +22,19 @@ from app.firebase import get_db
 class Repository(Protocol):
     def list_tools(self) -> list[dict]: ...
     def get_tool(self, tool_id: str) -> Optional[dict]: ...
-    def create_tool(self, data: dict) -> dict: ...
+    def save_tool(self, tool: dict, html: Optional[str] = None) -> None: ...
+    def update_tool(self, tool_id: str, patch: dict, html: Optional[str] = None) -> None: ...
+    def delete_tool(self, tool_id: str) -> None: ...
+    def get_html(self, tool_id: str) -> Optional[str]: ...
     def increment(self, tool_id: str, field: str) -> Optional[dict]: ...
     def list_faqs(self) -> list[dict]: ...
     def add_beta_signup(self, email: str) -> None: ...
 
 
-def _new_tool(data: dict) -> dict:
-    return {
-        **data,
-        "id": uuid.uuid4().hex[:12],
-        "uses": 0,
-        "remixes": 0,
-        "badge": "NEW",
-        "createdAt": date.today().isoformat(),
-        "status": "pending",  # 공개 전 점검 후 published 로 변경
-    }
-
-
 class MemoryRepository:
     def __init__(self) -> None:
-        self._tools = {t["id"]: {**copy.deepcopy(t), "status": "published"} for t in seed_data.TOOLS}
+        self._tools = {t["id"]: copy.deepcopy(t) for t in seed_data.TOOLS}
+        self._html = dict(seed_data.SAMPLE_HTML)
         self._faqs = copy.deepcopy(seed_data.FAQS)
         self._beta: list[dict] = []
 
@@ -54,10 +44,25 @@ class MemoryRepository:
     def get_tool(self, tool_id: str) -> Optional[dict]:
         return self._tools.get(tool_id)
 
-    def create_tool(self, data: dict) -> dict:
-        tool = _new_tool(data)
+    def save_tool(self, tool: dict, html: Optional[str] = None) -> None:
         self._tools[tool["id"]] = tool
-        return tool
+        if html:
+            self._html[tool["id"]] = html
+
+    def update_tool(self, tool_id: str, patch: dict, html: Optional[str] = None) -> None:
+        self._tools[tool_id].update(patch)
+        if html is not None:
+            if html:
+                self._html[tool_id] = html
+            else:
+                self._html.pop(tool_id, None)
+
+    def delete_tool(self, tool_id: str) -> None:
+        self._tools.pop(tool_id, None)
+        self._html.pop(tool_id, None)
+
+    def get_html(self, tool_id: str) -> Optional[str]:
+        return self._html.get(tool_id)
 
     def increment(self, tool_id: str, field: str) -> Optional[dict]:
         tool = self._tools.get(tool_id)
@@ -77,22 +82,45 @@ class FirestoreRepository:
     def __init__(self, db) -> None:
         self.db = db
 
+    def _tools(self):
+        return self.db.collection("tools")
+
+    def _html_ref(self, tool_id: str):
+        return self.db.collection("tool_html").document(tool_id)
+
     def list_tools(self) -> list[dict]:
-        return [{**doc.to_dict(), "id": doc.id} for doc in self.db.collection("tools").stream()]
+        return [{**doc.to_dict(), "id": doc.id} for doc in self._tools().stream()]
 
     def get_tool(self, tool_id: str) -> Optional[dict]:
-        doc = self.db.collection("tools").document(tool_id).get()
+        doc = self._tools().document(tool_id).get()
         return {**doc.to_dict(), "id": doc.id} if doc.exists else None
 
-    def create_tool(self, data: dict) -> dict:
-        tool = _new_tool(data)
-        self.db.collection("tools").document(tool["id"]).set(tool)
-        return tool
+    def save_tool(self, tool: dict, html: Optional[str] = None) -> None:
+        data = {k: v for k, v in tool.items() if k != "id"}
+        self._tools().document(tool["id"]).set(data)
+        if html:
+            self._html_ref(tool["id"]).set({"html": html})
+
+    def update_tool(self, tool_id: str, patch: dict, html: Optional[str] = None) -> None:
+        self._tools().document(tool_id).update(patch)
+        if html is not None:
+            if html:
+                self._html_ref(tool_id).set({"html": html})
+            else:
+                self._html_ref(tool_id).delete()
+
+    def delete_tool(self, tool_id: str) -> None:
+        self._tools().document(tool_id).delete()
+        self._html_ref(tool_id).delete()
+
+    def get_html(self, tool_id: str) -> Optional[str]:
+        doc = self._html_ref(tool_id).get()
+        return doc.to_dict().get("html") if doc.exists else None
 
     def increment(self, tool_id: str, field: str) -> Optional[dict]:
         from firebase_admin import firestore
 
-        ref = self.db.collection("tools").document(tool_id)
+        ref = self._tools().document(tool_id)
         if not ref.get().exists:
             return None
         ref.update({field: firestore.Increment(1)})
