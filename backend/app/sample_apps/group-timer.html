@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모둠 발표 타이머</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #F6F6F3; color: #1A1A1A; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px; gap: 20px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.03em; }
+  .panel { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; background: #fff; border: 1px solid #E6E6E1; border-radius: 12px; padding: 14px 18px; }
+  label { font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  input { width: 72px; height: 40px; font: inherit; font-size: 16px; border: 1px solid #D6D6D0; border-radius: 6px; padding: 0 10px; }
+  button { height: 44px; padding: 0 18px; font: inherit; font-size: 15px; font-weight: 700; border-radius: 6px; border: 1px solid #D6D6D0; background: #fff; cursor: pointer; }
+  button.dark { background: #141414; color: #fff; border-color: #141414; }
+  .order { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .order span { min-width: 64px; padding: 8px 12px; border-radius: 999px; background: #fff; border: 1px solid #E6E6E1; text-align: center; font-weight: 600; }
+  .order span.now { background: #E0475B; border-color: #E0475B; color: #fff; }
+  .order span.done { color: #A0A09B; text-decoration: line-through; }
+  .clock { position: relative; width: min(70vw, 360px); aspect-ratio: 1; }
+  .clock svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .clock .time { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .clock .time strong { font-size: clamp(44px, 12vw, 72px); font-variant-numeric: tabular-nums; }
+  .clock .time span { font-size: 18px; color: #555; }
+  .ring-bg { stroke: #E6E6E1; }
+  .ring { stroke: #2E9E6B; transition: stroke-dashoffset .25s linear, stroke .3s; }
+  .ring.warn { stroke: #E0475B; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+</style>
+</head>
+<body>
+  <h1>모둠 발표 타이머</h1>
+
+  <div class="panel">
+    <label>모둠 수 <input id="groups" type="number" min="1" max="12" value="6"></label>
+    <label>발표 시간(분) <input id="minutes" type="number" min="1" max="20" value="3"></label>
+    <button id="shuffle" class="dark">순서 정하기</button>
+  </div>
+
+  <div id="order" class="order" aria-live="polite"></div>
+
+  <div class="clock">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="ring-bg" cx="60" cy="60" r="52" fill="none" stroke-width="12"></circle>
+      <circle id="ring" class="ring" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round"></circle>
+    </svg>
+    <div class="time"><strong id="time">03:00</strong><span id="who">순서를 정해 주세요</span></div>
+  </div>
+
+  <div class="controls">
+    <button id="start" class="dark">시작</button>
+    <button id="next">다음 모둠</button>
+    <button id="reset">처음부터</button>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const CIRC = 2 * Math.PI * 52;
+  const ring = $('ring');
+  ring.style.strokeDasharray = CIRC;
+
+  let order = [], current = 0, total = 180, left = 180, timer = null;
+
+  function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+
+  function draw() {
+    $('time').textContent = fmt(left);
+    ring.style.strokeDashoffset = CIRC * (1 - left / total);
+    ring.classList.toggle('warn', left <= 30);
+    $('who').textContent = order.length ? (current < order.length ? order[current] + ' 발표 중' : '모든 발표 끝!') : '순서를 정해 주세요';
+    $('order').innerHTML = order.map((g, i) =>
+      '<span class="' + (i === current ? 'now' : i < current ? 'done' : '') + '">' + g + '</span>').join('');
+    $('start').textContent = timer ? '일시정지' : '시작';
+  }
+
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.35].forEach((t) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.25, ctx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.3);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.3);
+      });
+    } catch (e) { /* 소리를 못 내도 타이머는 계속 */ }
+  }
+
+  function stop() { clearInterval(timer); timer = null; }
+
+  function resetTime() {
+    stop();
+    total = left = Math.max(1, Number($('minutes').value) || 3) * 60;
+    draw();
+  }
+
+  $('shuffle').onclick = () => {
+    const n = Math.min(12, Math.max(1, Number($('groups').value) || 6));
+    order = Array.from({ length: n }, (_, i) => (i + 1) + '모둠');
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    current = 0;
+    resetTime();
+  };
+
+  $('start').onclick = () => {
+    if (timer) { stop(); draw(); return; }
+    if (left <= 0) return;
+    timer = setInterval(() => {
+      left -= 1;
+      if (left === 30) beep();
+      if (left <= 0) { left = 0; stop(); beep(); }
+      draw();
+    }, 1000);
+    draw();
+  };
+
+  $('next').onclick = () => { if (current < order.length) current += 1; resetTime(); };
+  $('reset').onclick = () => { current = 0; resetTime(); };
+  $('minutes').onchange = resetTime;
+
+  resetTime();
+</script>
+</body>
+</html>
