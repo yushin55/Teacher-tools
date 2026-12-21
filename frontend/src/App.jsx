@@ -1,82 +1,32 @@
-import { useCallback, useMemo, useState } from 'react';
-import Archive from './components/Archive';
-import Footer from './components/Footer';
-import Header from './components/Header';
-import Hero from './components/Hero';
-import Info from './components/Info';
-import Join from './components/Join';
-import Process from './components/Process';
-import Service from './components/Service';
-import Spotlight from './components/Spotlight';
-import { ALL, SPOTLIGHT_COUNT } from './constants/filters';
-import { useApiData } from './hooks/useApiData';
-import { useSavedTools } from './hooks/useSavedTools';
-import { api } from './lib/api';
-import { filterTools } from './utils/tools';
+import { Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import AdminPage from './pages/AdminPage';
+import LandingPage from './pages/LandingPage';
+import MyPage from './pages/MyPage';
+import NotFoundPage from './pages/NotFoundPage';
+import RunPage from './pages/RunPage';
+import ToolDetailPage from './pages/ToolDetailPage';
+import UploadPage from './pages/UploadPage';
 
-const DEFAULT_FILTERS = { level: ALL, subject: ALL, sort: 'popular', query: '' };
-
+// 페이지 주소
+//   /                  랜딩 (검색·목록·스포트라이트)
+//   /tools/:id         수업 도구 상세 (프롬프트, 리믹스, 내 자료 관리)
+//   /tools/:id/run     수업 도구 실행 (전체 화면)
+//   /upload            자료 올리기 (?remix=<id> 리믹스, ?edit=<id> 수정)
+//   /my                내 보관함 (저장한 도구, 내가 올린 자료)
+//   /admin             운영자 확인 (메뉴에 없음, ADMIN_KEY 필요)
 export default function App() {
-  const tools = useApiData(api.getTools);
-  const faqs = useApiData(api.getFaqs);
-  const { saved, toggle: toggleSave } = useSavedTools();
-
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  const [spotId, setSpotId] = useState(null);
-
-  // 목록 필터링
-  const visibleTools = useMemo(() => filterTools(tools.data, filters), [tools.data, filters]);
-
-  // 스포트라이트: 인기순 상위 N개. '자세히'로 고른 도구가 그 밖이면 맨 뒤에 붙입니다.
-  const spotItems = useMemo(() => {
-    const top = [...tools.data].sort((a, b) => b.uses - a.uses).slice(0, SPOTLIGHT_COUNT);
-    const picked = tools.data.find((t) => t.id === spotId);
-    return picked && !top.includes(picked) ? [...top, picked] : top;
-  }, [tools.data, spotId]);
-  const spotIndex = Math.max(0, spotItems.findIndex((t) => t.id === spotId));
-
-  const changeFilter = (patch) => setFilters((prev) => ({ ...prev, ...patch }));
-
-  const search = (query) => {
-    changeFilter({ query });
-    document.getElementById('archive')?.scrollIntoView();
-  };
-
-  // 사용/리믹스 수가 바뀐 도구를 목록에 반영
-  const updateTool = useCallback(
-    (updated) => tools.setData((prev) => prev.map((t) => (t.id === updated.id ? updated : t))),
-    [tools],
-  );
-
   return (
-    <>
-      <Header />
-      <main>
-        <Hero tools={tools.data} query={filters.query} onSearch={search} />
-        <Service />
-        <Archive
-          tools={visibleTools}
-          loading={tools.loading}
-          error={tools.error}
-          onRetry={tools.reload}
-          filters={filters}
-          onChangeFilter={changeFilter}
-          onReset={() => setFilters(DEFAULT_FILTERS)}
-          saved={saved}
-          onToggleSave={toggleSave}
-          onOpen={setSpotId}
-        />
-        <Spotlight
-          items={spotItems}
-          index={spotIndex}
-          onChangeIndex={(i) => setSpotId(spotItems[i].id)}
-          onToolUpdate={updateTool}
-        />
-        <Process />
-        <Info faqs={faqs.data} faqError={faqs.error} />
-        <Join />
-      </main>
-      <Footer />
-    </>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<LandingPage />} />
+        <Route path="tools/:id" element={<ToolDetailPage />} />
+        <Route path="upload" element={<UploadPage />} />
+        <Route path="my" element={<MyPage />} />
+        <Route path="admin" element={<AdminPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+      <Route path="tools/:id/run" element={<RunPage />} />
+    </Routes>
   );
 }
