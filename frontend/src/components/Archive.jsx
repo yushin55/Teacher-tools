@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { ALL, LEVELS, SORTS, SUBJECTS } from '../constants/filters';
 import ToolCard from './ToolCard';
 
@@ -12,7 +13,6 @@ export default function Archive({
   onReset,
   saved,
   onToggleSave,
-  onOpen,
 }) {
   const { level, subject, sort, query } = filters;
   const isFiltered = level !== ALL || subject !== ALL || query.trim() !== '';
@@ -90,6 +90,9 @@ export default function Archive({
           <div className="empty">
             <strong>조건에 맞는 수업 도구가 아직 없습니다</strong>
             <span>처음 올리는 선생님이 되어 주세요.</span>
+            <Link to="/upload" className="btn btn--dark btn--sm">
+              자료 올리기
+            </Link>
           </div>
         )}
 
@@ -100,7 +103,6 @@ export default function Archive({
               tool={tool}
               saved={saved.has(tool.id)}
               onToggleSave={onToggleSave}
-              onOpen={onOpen}
             />
           ))}
         </div>
