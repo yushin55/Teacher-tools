@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     # 쉼표로 구분한 허용 출처 목록
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
+    # 운영자 페이지(/admin)와 /api/admin 에 쓰는 비밀 키. 비우면 운영자 기능 꺼짐
+    admin_key: str = ""
+
     # ---- Firebase (Firestore) ----
     firebase_project_id: str = ""
     # 서비스 계정 키 JSON 파일 경로 (로컬 개발용)
