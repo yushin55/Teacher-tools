@@ -20,13 +20,19 @@ def main(force: bool) -> None:
         added = 0
         for item in items:
             data = {k: v for k, v in item.items() if k != "id"}
-            if collection == "tools":
-                data["status"] = "published"
             ref = db.collection(collection).document(item["id"])
             if force or not ref.get().exists:
                 ref.set(data)
                 added += 1
         print(f"{collection}: {added}/{len(items)}개 저장")
+
+    added = 0
+    for tool_id, html in seed_data.SAMPLE_HTML.items():
+        ref = db.collection("tool_html").document(tool_id)
+        if force or not ref.get().exists:
+            ref.set({"html": html})
+            added += 1
+    print(f"tool_html: {added}/{len(seed_data.SAMPLE_HTML)}개 저장")
 
 
 if __name__ == "__main__":
