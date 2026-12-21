@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { LEVELS, SUBJECTS } from '../constants/filters';
 import { api } from '../lib/api';
+import { copyText } from '../utils/clipboard';
 
 // Vertex AI 로 프롬프트를 우리 반에 맞게 고치는 패널 (백엔드 POST /api/ai/remix)
 export default function RemixPanel({ tool }) {
+  const navigate = useNavigate();
   const [level, setLevel] = useState(tool.level);
   const [subject, setSubject] = useState(tool.subject);
   const [request, setRequest] = useState('');
@@ -24,13 +27,12 @@ export default function RemixPanel({ tool }) {
   };
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(result);
-      setStatus({ loading: false, message: '고친 프롬프트를 복사했습니다.' });
-    } catch {
-      setStatus({ loading: false, message: '복사하지 못했습니다. 직접 선택해 복사해 주세요.' });
-    }
+    const ok = await copyText(result);
+    setStatus({ loading: false, message: ok ? '고친 프롬프트를 복사했습니다.' : '복사하지 못했습니다. 직접 선택해 복사해 주세요.' });
   };
+
+  // 고친 프롬프트를 채운 채로 리믹스 올리기 화면으로
+  const remixUpload = () => navigate(`/upload?remix=${tool.id}`, { state: { prompt: result } });
 
   return (
     <form className="remix" onSubmit={submit}>
@@ -67,9 +69,14 @@ export default function RemixPanel({ tool }) {
           {status.loading ? '고치는 중…' : 'AI로 고쳐 받기'}
         </button>
         {result && (
-          <button type="button" className="btn btn--line btn--sm" onClick={copy}>
-            복사하기
-          </button>
+          <>
+            <button type="button" className="btn btn--line btn--sm" onClick={copy}>
+              복사하기
+            </button>
+            <button type="button" className="btn btn--line btn--sm" onClick={remixUpload}>
+              이 프롬프트로 리믹스 올리기
+            </button>
+          </>
         )}
         <span role="status" className="status">
           {status.message}
