@@ -1,10 +1,10 @@
-"""Vertex AI 기능 API."""
+"""Vertex AI 기능 API. (공개 전 점검은 /api/tools/check 에서 규칙 + AI 로 함께 합니다)"""
 
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.schemas import RemixRequest, RemixResponse, ReviewRequest, ReviewResponse
+from app.schemas import RemixRequest, RemixResponse
 from app.services import ai_service
 from app.services.repository import Repository, get_repository
 from app.vertex import VertexNotConfigured
@@ -27,7 +27,7 @@ def remix(body: RemixRequest, repo: Repository = Depends(get_repository)):
     original = body.prompt
     if body.tool_id:
         tool = repo.get_tool(body.tool_id)
-        if tool is None:
+        if tool is None or tool.get("status", "published") != "published":
             raise HTTPException(404, "수업 도구를 찾을 수 없습니다.")
         original = tool["prompt"]
     if not original:
@@ -39,11 +39,3 @@ def remix(body: RemixRequest, repo: Repository = Depends(get_repository)):
         raise _ai_error(exc) from exc
     return RemixResponse(prompt=text)
 
-
-@router.post("/review", response_model=ReviewResponse)
-def review(body: ReviewRequest):
-    """공개 전 점검 초안. 최종 공개 결정은 운영자가 합니다."""
-    try:
-        return ai_service.review_tool(body.title, body.desc, body.prompt)
-    except Exception as exc:  # noqa: BLE001
-        raise _ai_error(exc) from exc
