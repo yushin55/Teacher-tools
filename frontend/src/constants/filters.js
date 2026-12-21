@@ -17,3 +17,29 @@ export const HOT_WORDS = ['받아쓰기', '타이머', '분수', '플래시카�
 
 // 스포트라이트에 보여 줄 개수 (인기순 상위)
 export const SPOTLIGHT_COUNT = 8;
+
+// ---- 자료 올리기 ----
+export const AI_TOOLS = ['Claude', 'ChatGPT', 'Gemini', 'Cursor', 'Copilot'];
+
+// 썸네일 모양 (Thumb.jsx 의 bodies, 백엔드 ThumbKind 와 같은 값)
+export const THUMB_KINDS = [
+  { key: 'quiz', label: '퀴즈' },
+  { key: 'bars', label: '그래프' },
+  { key: 'timer', label: '타이머' },
+  { key: 'cards', label: '카드' },
+  { key: 'map', label: '지도' },
+  { key: 'pie', label: '분수·원' },
+  { key: 'notes', label: '보드' },
+  { key: 'wave', label: '시뮬레이션' },
+];
+
+export const THUMB_COLORS = ['#3B6EF5', '#2E9E6B', '#F28C28', '#E0475B', '#7B5CE6', '#F2B705', '#B5651D'];
+
+// HTML 파일 최대 크기 (백엔드 MAX_HTML_LENGTH 와 맞춤)
+export const MAX_HTML_LENGTH = 500_000;
+
+export const STATUS_LABEL = {
+  published: '공개됨',
+  pending: '운영자 확인 대기',
+  rejected: '반려됨',
+};
