@@ -10,7 +10,7 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import ai, beta, faqs, tools
+from app.routers import admin, ai, beta, faqs, tools
 from app.services.repository import FirestoreRepository, Repository, get_repository
 
 logging.basicConfig(level=logging.INFO)
@@ -35,6 +35,7 @@ app.include_router(tools.router)
 app.include_router(faqs.router)
 app.include_router(beta.router)
 app.include_router(ai.router)
+app.include_router(admin.router)
 
 
 @app.get("/api/health", tags=["health"])
@@ -45,4 +46,5 @@ def health(repo: Repository = Depends(get_repository)):
         "env": settings.app_env,
         "storage": "firestore" if isinstance(repo, FirestoreRepository) else "memory",
         "vertex": settings.vertex_enabled,
+        "admin": bool(settings.admin_key),
     }
