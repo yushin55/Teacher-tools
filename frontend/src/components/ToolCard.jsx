@@ -1,20 +1,26 @@
+import { Link } from 'react-router-dom';
 import { formatCount } from '../utils/tools';
 import { BookmarkIcon } from './Icons';
 import Thumb from './Thumb';
 
-export default function ToolCard({ tool, saved, onToggleSave, onOpen }) {
+export default function ToolCard({ tool, saved, onToggleSave }) {
   return (
     <article className="card">
       <div className="card__thumb">
         <span className="card__level">{tool.level}</span>
         {tool.badge && <span className="card__badge">{tool.badge}</span>}
+        {tool.hasHtml && <span className="card__run">바로 실행</span>}
         <Thumb thumb={tool.thumb} />
       </div>
       <div className="card__body">
         <span className="card__subject">
-          {tool.subject} · {tool.tool}
+          {tool.subject} · {tool.author || tool.tool}
         </span>
-        <h3>{tool.title}</h3>
+        <h3>
+          <Link to={`/tools/${tool.id}`} className="card__title-link">
+            {tool.title}
+          </Link>
+        </h3>
         <p>{tool.desc}</p>
       </div>
       <div className="card__foot">
@@ -31,13 +37,9 @@ export default function ToolCard({ tool, saved, onToggleSave, onOpen }) {
           >
             <BookmarkIcon />
           </button>
-          <a
-            href="#spotlight"
-            className="more-link"
-            onClick={() => onOpen(tool.id)}
-          >
+          <Link to={`/tools/${tool.id}`} className="more-link">
             자세히
-          </a>
+          </Link>
         </div>
       </div>
     </article>
