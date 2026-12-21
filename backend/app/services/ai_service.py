@@ -8,7 +8,7 @@
 from typing import Optional
 
 from app import vertex
-from app.schemas import ReviewResponse
+from app.schemas import AiReview
 
 REMIX_SYSTEM = (
     "너는 한국 초·중·고 교사를 돕는 수업 도구 설계 도우미야. "
@@ -21,10 +21,11 @@ REMIX_SYSTEM = (
 
 REVIEW_SYSTEM = (
     "너는 교사 커뮤니티의 '공개 전 점검' 담당자야. "
-    "올라온 수업 도구의 제목, 설명, 제작 프롬프트를 보고 다음 세 항목을 점검해. "
+    "올라온 수업 도구의 제목, 설명, 제작 프롬프트, HTML 코드(있으면)를 보고 다음 세 항목을 점검해. "
     "1) 개인정보: 학생을 알아볼 수 있는 정보를 입력받는지 "
     "2) 외부 전송: 입력한 내용을 외부 서버나 서비스로 보내는지 "
-    "3) 출처 표기: 다른 자료나 저작물을 쓴다면 출처를 밝혔는지. "
+    "3) 출처 표기: 다른 자료나 저작물을 쓴다면 출처를 밝혔는지 "
+    "(작성자가 출처 확인란에 이미 체크했으므로, 출처 없이 남의 저작물을 그대로 옮긴 흔적이 뚜렷할 때만 false). "
     "판단 근거는 한국어로 한두 문장씩 쓰고, summary 에 공개 가능 여부를 한 문장으로 정리해. "
     "확실하지 않으면 passed 를 false 로 두고 확인이 필요한 점을 적어."
 )
@@ -49,6 +50,8 @@ def remix_prompt(
     return vertex.generate_text(prompt, system=REMIX_SYSTEM)
 
 
-def review_tool(title: str, desc: str, prompt: str) -> ReviewResponse:
+def review_tool(title: str, desc: str, prompt: str, html: str = "") -> AiReview:
     content = f"[제목]\n{title}\n\n[설명]\n{desc}\n\n[제작 프롬프트]\n{prompt}"
-    return vertex.generate_json(content, system=REVIEW_SYSTEM, schema=ReviewResponse)
+    if html:
+        content += f"\n\n[HTML 코드 (앞부분)]\n{html}"
+    return vertex.generate_json(content, system=REVIEW_SYSTEM, schema=AiReview)
