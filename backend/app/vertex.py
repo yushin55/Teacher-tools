@@ -1,0 +1,70 @@
+"""Vertex AI (Gemini) 호출.
+
+VERTEX_API_KEY 가 있으면 API 키 방식(express mode)으로,
+없으면 GOOGLE_CLOUD_PROJECT + 서비스 계정(ADC) 방식으로 연결합니다.
+"""
+
+import os
+from functools import lru_cache
+from typing import TypeVar
+
+from google import genai
+from google.genai import types
+from pydantic import BaseModel
+
+from app.config import get_settings
+
+T = TypeVar("T", bound=BaseModel)
+
+
+class VertexNotConfigured(RuntimeError):
+    """Vertex AI 키가 설정되지 않았을 때."""
+
+
+@lru_cache
+def _client() -> genai.Client:
+    settings = get_settings()
+    if settings.vertex_api_key:
+        return genai.Client(vertexai=True, api_key=settings.vertex_api_key)
+    if settings.google_cloud_project:
+        # .env 값은 os.environ 에 자동으로 들어가지 않으므로 google-auth 가 읽을 수 있게 넣어 줍니다.
+        if settings.google_application_credentials and os.path.isfile(settings.google_application_credentials):
+            os.environ.setdefault("GOOGLE_APPLICATION_CREDENTIALS", settings.google_application_credentials)
+        return genai.Client(
+            vertexai=True,
+            project=settings.google_cloud_project,
+            location=settings.google_cloud_location,
+        )
+    raise VertexNotConfigured("VERTEX_API_KEY 또는 GOOGLE_CLOUD_PROJECT 를 설정하세요.")
+
+
+def generate_text(prompt: str, system: str, temperature: float = 0.7) -> str:
+    """일반 텍스트 응답."""
+    settings = get_settings()
+    response = _client().models.generate_content(
+        model=settings.vertex_model,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            system_instruction=system,
+            temperature=temperature,
+        ),
+    )
+    return (response.text or "").strip()
+
+
+def generate_json(prompt: str, system: str, schema: type[T]) -> T:
+    """pydantic 모델 형태의 JSON 응답."""
+    settings = get_settings()
+    response = _client().models.generate_content(
+        model=settings.vertex_model,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            system_instruction=system,
+            temperature=0.2,
+            response_mime_type="application/json",
+            response_schema=schema,
+        ),
+    )
+    if isinstance(response.parsed, schema):
+        return response.parsed
+    return schema.model_validate_json(response.text or "{}")

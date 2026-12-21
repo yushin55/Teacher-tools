@@ -1,0 +1,15 @@
+# 서버
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+pydantic[email]==2.14.4
+pydantic-settings==2.16.4
+
+# Firebase (Firestore)
+firebase-admin==7.8.0
+
+# Vertex AI (Gemini)
+google-genai==3.12.0
+
+# 테스트
+pytest==9.2.0
+httpx==0.28.1
