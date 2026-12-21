@@ -1,0 +1,4 @@
+{
+  // 이 폴더를 열면 VS Code 가 설치를 권해 줍니다. F5 실행에 Python Debugger 가 필요합니다.
+  "recommendations": ["ms-python.python", "ms-python.debugpy"]
+}

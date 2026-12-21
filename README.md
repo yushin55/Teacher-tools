@@ -20,6 +20,10 @@
 Teacher-tools/
 ├─ README.md                  ← 지금 보는 협업 문서
 ├─ .gitignore                 .env, 서비스 계정 키, node_modules, .venv 제외
+├─ package.json               루트에서 npm run dev → frontend 실행 (바로가기)
+├─ .vscode/
+│  ├─ launch.json             F5 → 백엔드 실행/디버깅
+│  └─ extensions.json         권장 확장 (Python, Python Debugger)
 │
 ├─ backend/                   Python · FastAPI
 │  ├─ .env.example            환경 변수 예시 (복사해서 .env 로)
@@ -87,11 +91,13 @@ Teacher-tools/
 
 필요한 것: **Python 3.11 이상**, **Node.js 20 이상**
 
-### 2-1. 백엔드 (터미널 1)
+> **요약**: VS Code로 `Teacher-tools` 폴더(루트)를 열고 → 백엔드는 **F5** → 프론트는 터미널에서 **`npm run dev`**
+
+### 2-1. 백엔드: 처음 한 번만 준비
 
 ```bash
 cd backend
-python -m venv .venv
+python -m venv .venv            # 꼭 backend/.venv 이름으로 (F5 설정이 이 경로를 씁니다)
 
 # 가상환경 켜기
 .venv\Scripts\activate          # Windows (PowerShell / cmd)
@@ -99,26 +105,42 @@ source .venv/bin/activate       # macOS / Linux / Git Bash
 
 pip install -r requirements.txt
 cp .env.example .env            # Windows cmd: copy .env.example .env  → 값 채우기 (비워도 실행됨)
+```
 
+### 2-2. 백엔드 실행: **F5**
+
+1. VS Code에서 **루트 폴더(`Teacher-tools`)** 를 엽니다. (`backend` 폴더만 열면 F5 설정이 안 보입니다)
+2. 처음 열면 오른쪽 아래에 **권장 확장 설치** 알림이 뜹니다 → Python, Python Debugger 설치
+3. **F5** → 위쪽 실행 목록에서 `Backend: FastAPI (uvicorn)`이 선택돼 있으면 바로 실행됩니다.
+   - 코드를 저장하면 자동으로 다시 시작됩니다 (`--reload`)
+   - 줄 번호 왼쪽을 눌러 **중단점(breakpoint)** 을 걸고 디버깅할 수 있습니다
+   - 끄기: **Shift + F5**
+4. 설정 파일: `.vscode/launch.json`
+
+F5 대신 터미널로 켜고 싶다면 (가상환경을 켠 상태에서):
+
+```bash
+cd backend
 uvicorn app.main:app --reload --port 8000
 ```
 
 - API 문서(Swagger): http://localhost:8000/docs
 - 상태 확인: http://localhost:8000/api/health → `storage`가 `firestore`면 DB 연결 성공, `memory`면 예시 데이터
 
-### 2-2. 프론트엔드 (터미널 2)
+### 2-3. 프론트엔드 실행: **`npm run dev`**
 
 ```bash
 cd frontend
-npm install
+npm install                     # 처음 한 번 (루트에서 npm run install:frontend 도 가능)
 cp .env.example .env            # Firebase 웹 설정 채우기 (비워도 실행됨, 로그인만 꺼짐)
 npm run dev
 ```
 
+- 루트 폴더에서 바로 `npm run dev`를 쳐도 됩니다. (루트 `package.json`이 frontend 로 넘겨 줍니다)
 - 화면: http://localhost:5173
-- `/api/...` 요청은 Vite가 자동으로 `localhost:8000`으로 넘겨 줍니다. **백엔드를 먼저 켜 두세요.**
+- `/api/...` 요청은 Vite가 자동으로 `localhost:8000`으로 넘겨 줍니다. **백엔드(F5)를 먼저 켜 두세요.**
 
-### 2-3. 테스트
+### 2-4. 테스트
 
 ```bash
 cd backend

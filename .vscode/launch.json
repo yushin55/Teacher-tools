@@ -1,0 +1,26 @@
+{
+  // F5 → 백엔드(FastAPI) 실행. 먼저 backend/.venv 를 만들고 requirements.txt 를 설치해 두세요. (README 2-1)
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend: FastAPI (uvicorn)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--reload", "--port", "8000"],
+      "cwd": "${workspaceFolder}/backend",
+      "windows": {
+        "python": "${workspaceFolder}/backend/.venv/Scripts/python.exe"
+      },
+      "osx": {
+        "python": "${workspaceFolder}/backend/.venv/bin/python"
+      },
+      "linux": {
+        "python": "${workspaceFolder}/backend/.venv/bin/python"
+      },
+      "jinja": false,
+      "justMyCode": true,
+      "console": "integratedTerminal"
+    }
+  ]
+}
