@@ -5,6 +5,8 @@
 모든 자료와 숫자는 화면 구성을 위한 예시입니다.
 """
 
+from pathlib import Path
+
 TOOLS = [
     {
         "id": "dictation-quiz",
@@ -278,3 +280,12 @@ FAQS = [
         "a": "Claude, ChatGPT, Gemini, Cursor 등 도구는 상관없습니다. 어떤 도구로 만들었는지 함께 적어 주시면 다른 선생님이 따라 하기 쉽습니다.",
     },
 ]
+
+
+# ---- 실제로 실행되는 예시 앱 (sample_apps/<도구 id>.html) ----
+_APP_DIR = Path(__file__).parent / "sample_apps"
+SAMPLE_HTML = {path.stem: path.read_text(encoding="utf-8") for path in _APP_DIR.glob("*.html")}
+
+for _tool in TOOLS:
+    _tool.setdefault("status", "published")
+    _tool["hasHtml"] = _tool["id"] in SAMPLE_HTML
