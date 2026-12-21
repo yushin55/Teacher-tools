@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분수 피자 나누기</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #FFF8EF; color: #1A1A1A; min-height: 100vh; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.03em; }
+  p.help { margin: 0; color: #555; }
+  .board { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .pizza { display: flex; flex-direction: column; align-items: center; gap: 10px; background: #fff; border-radius: 16px; padding: 16px; border: 1px solid #F0E2CF; }
+  .pizza svg { width: min(38vw, 260px); height: auto; }
+  .pizza path { cursor: pointer; transition: fill .15s; }
+  .row { display: flex; gap: 6px; align-items: center; }
+  button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #D6D6D0; background: #fff; font-size: 20px; cursor: pointer; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; font-size: 30px; font-weight: 800; line-height: 1.1; min-width: 60px; }
+  .frac i { width: 100%; height: 3px; background: #1A1A1A; margin: 4px 0; }
+  .sign { font-size: 56px; font-weight: 800; color: #F28C28; min-width: 60px; text-align: center; }
+  .note { font-size: 16px; color: #333; min-height: 24px; }
+</style>
+</head>
+<body>
+  <h1>분수 피자 나누기</h1>
+  <p class="help">− / + 로 조각 수를 정하고, 조각을 눌러 색칠해 보세요.</p>
+  <div class="board">
+    <div class="pizza" id="p0"></div>
+    <div class="sign" id="sign">?</div>
+    <div class="pizza" id="p1"></div>
+  </div>
+  <div class="note" id="note" aria-live="polite"></div>
+
+<script>
+  const pizzas = [{ n: 4, on: new Set([0]) }, { n: 8, on: new Set([0, 1]) }];
+  const COLORS = ['#F28C28', '#E0475B'];
+
+  function slicePath(i, n, r) {
+    const a1 = (i / n) * Math.PI * 2 - Math.PI / 2, a2 = ((i + 1) / n) * Math.PI * 2 - Math.PI / 2;
+    const large = n === 1 ? 1 : 0;
+    if (n === 1) return 'M100 ' + (100 - r) + ' A' + r + ' ' + r + ' 0 1 1 99.99 ' + (100 - r) + ' Z';
+    return 'M100 100 L' + (100 + r * Math.cos(a1)) + ' ' + (100 + r * Math.sin(a1)) +
+      ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + (100 + r * Math.cos(a2)) + ' ' + (100 + r * Math.sin(a2)) + ' Z';
+  }
+
+  function render() {
+    pizzas.forEach((p, k) => {
+      const el = document.getElementById('p' + k);
+      let svg = '<svg viewBox="0 0 200 200" role="img" aria-label="' + p.n + '조각 중 ' + p.on.size + '조각">' +
+        '<circle cx="100" cy="100" r="94" fill="#E9C27A"></circle>';
+      for (let i = 0; i < p.n; i++) {
+        svg += '<path data-k="' + k + '" data-i="' + i + '" d="' + slicePath(i, p.n, 86) + '" fill="' +
+          (p.on.has(i) ? COLORS[k] : '#FFF3D6') + '" stroke="#C98F3B" stroke-width="2"></path>';
+      }
+      svg += '</svg>';
+      el.innerHTML = svg +
+        '<div class="row"><button data-k="' + k + '" data-d="-1" aria-label="조각 줄이기">−</button>' +
+        '<span class="frac"><span>' + p.on.size + '</span><i></i><span>' + p.n + '</span></span>' +
+        '<button data-k="' + k + '" data-d="1" aria-label="조각 늘리기">+</button></div>';
+    });
+
+    const v0 = pizzas[0].on.size / pizzas[0].n, v1 = pizzas[1].on.size / pizzas[1].n;
+    const sign = Math.abs(v0 - v1) < 1e-9 ? '=' : v0 > v1 ? '>' : '<';
+    document.getElementById('sign').textContent = sign;
+    document.getElementById('note').textContent = sign === '='
+      ? '두 피자의 색칠한 양이 같아요! 크기가 같은 분수예요.'
+      : (sign === '>' ? '왼쪽' : '오른쪽') + ' 피자를 더 많이 색칠했어요.';
+  }
+
+  document.body.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.dataset.i !== undefined) {
+      const p = pizzas[t.dataset.k], i = Number(t.dataset.i);
+      p.on.has(i) ? p.on.delete(i) : p.on.add(i);
+      render();
+    } else if (t.dataset.d !== undefined) {
+      const p = pizzas[t.dataset.k];
+      p.n = Math.min(12, Math.max(1, p.n + Number(t.dataset.d)));
+      p.on = new Set([...p.on].filter((i) => i < p.n));
+      render();
+    }
+  });
+
+  render();
+</script>
+</body>
+</html>
