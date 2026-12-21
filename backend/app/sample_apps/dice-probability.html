@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>확률 주사위 실험</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #F4F7FE; color: #1A1A1A; min-height: 100vh; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.03em; }
+  .panel { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+  button { height: 42px; padding: 0 16px; font: inherit; font-size: 15px; font-weight: 700; border-radius: 6px; border: 1px solid #C9D3EA; background: #fff; cursor: pointer; }
+  button[aria-pressed="true"], button.dark { background: #1A1A1A; color: #fff; border-color: #1A1A1A; }
+  .stats { font-size: 16px; color: #333; }
+  .chart { position: relative; width: min(92vw, 720px); height: 300px; background: #fff; border: 1px solid #DDE3F2; border-radius: 12px; padding: 24px 16px 36px; display: flex; align-items: flex-end; gap: 6px; }
+  .bar { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .bar .fill { width: 100%; background: #3B6EF5; border-radius: 4px 4px 0 0; transition: height .3s; }
+  .bar .label { position: absolute; bottom: -26px; font-size: 14px; font-weight: 700; }
+  .bar .pct { font-size: 12px; color: #555; margin-bottom: 4px; }
+  .bar .theory { position: absolute; left: -2px; right: -2px; height: 0; border-top: 2px dashed #E0475B; }
+  .legend { font-size: 13px; color: #555; }
+  .legend b { color: #E0475B; }
+</style>
+</head>
+<body>
+  <h1>확률 주사위 실험</h1>
+  <div class="panel" role="group" aria-label="주사위 개수">
+    <button id="one" aria-pressed="true">주사위 1개</button>
+    <button id="two" aria-pressed="false">주사위 2개 (합)</button>
+  </div>
+  <div class="panel" role="group" aria-label="굴리기">
+    <button class="dark" data-n="10">10번</button>
+    <button class="dark" data-n="100">100번</button>
+    <button class="dark" data-n="1000">1,000번</button>
+    <button class="dark" data-n="10000">10,000번</button>
+    <button id="clear">초기화</button>
+  </div>
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <div class="chart" id="chart"></div>
+  <div class="legend">막대: 실험으로 나온 상대도수 · <b>점선</b>: 수학적 확률</div>
+
+<script>
+  let dice = 1, counts = {}, rolls = 0;
+
+  function faces() { return dice === 1 ? [1, 2, 3, 4, 5, 6] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; }
+  function theory(v) { return dice === 1 ? 1 / 6 : (6 - Math.abs(v - 7)) / 36; }
+  function roll() { return Math.floor(Math.random() * 6) + 1; }
+
+  function render() {
+    const fs = faces();
+    const maxP = Math.max(...fs.map((v) => Math.max(theory(v), rolls ? (counts[v] || 0) / rolls : 0))) * 1.15;
+    document.getElementById('chart').innerHTML = fs.map((v) => {
+      const p = rolls ? (counts[v] || 0) / rolls : 0;
+      return '<div class="bar">' +
+        '<span class="pct">' + (rolls ? (p * 100).toFixed(1) + '%' : '') + '</span>' +
+        '<div class="fill" style="height:' + (p / maxP * 100) + '%"></div>' +
+        '<div class="theory" style="bottom:' + (theory(v) / maxP * 100) + '%"></div>' +
+        '<span class="label">' + v + '</span></div>';
+    }).join('');
+    document.getElementById('stats').textContent = '지금까지 ' + rolls.toLocaleString('ko-KR') + '번 굴렸어요.' +
+      (rolls >= 1000 ? ' 많이 굴릴수록 막대가 점선에 가까워지죠?' : '');
+  }
+
+  function setDice(n) {
+    dice = n; counts = {}; rolls = 0;
+    document.getElementById('one').setAttribute('aria-pressed', n === 1);
+    document.getElementById('two').setAttribute('aria-pressed', n === 2);
+    render();
+  }
+
+  document.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => {
+    const n = Number(b.dataset.n);
+    for (let i = 0; i < n; i++) {
+      const v = dice === 1 ? roll() : roll() + roll();
+      counts[v] = (counts[v] || 0) + 1;
+    }
+    rolls += n;
+    render();
+  });
+  document.getElementById('one').onclick = () => setDice(1);
+  document.getElementById('two').onclick = () => setDice(2);
+  document.getElementById('clear').onclick = () => setDice(dice);
+
+  render();
+</script>
+</body>
+</html>
