@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react';
-import { api } from '../lib/api';
+import { Link } from 'react-router-dom';
 import { formatCount } from '../utils/tools';
+import { copyText } from '../utils/clipboard';
 import { ChevronLeftIcon, ChevronRightIcon } from './Icons';
 import RemixPanel from './RemixPanel';
+import RunButton from './RunButton';
 import Thumb from './Thumb';
 
 const pad = (n) => String(n).padStart(2, '0');
 
-// 결과물과 프롬프트를 한 화면에서. items 중 index 번째를 보여 줍니다.
-export default function Spotlight({ items, index, onChangeIndex, onToolUpdate }) {
+// 결과물과 프롬프트를 한 화면에서 (랜딩 페이지, 인기 상위 자료)
+export default function Spotlight({ items, onToolUpdate }) {
+  const [index, setIndex] = useState(0);
   const [status, setStatus] = useState('');
   const [showRemix, setShowRemix] = useState(false);
-  const tool = items[index];
+  const tool = items[Math.min(index, items.length - 1)];
 
   // 다른 도구로 넘어가면 상태 문구와 AI 패널을 닫습니다.
   useEffect(() => {
@@ -21,25 +24,10 @@ export default function Spotlight({ items, index, onChangeIndex, onToolUpdate })
 
   if (!tool) return null;
 
-  const move = (step) => onChangeIndex((index + step + items.length) % items.length);
-
-  const run = () => {
-    if (!tool.url) {
-      setStatus('실행 링크가 아직 등록되지 않은 예시 자료입니다.');
-      return;
-    }
-    window.open(tool.url, '_blank', 'noopener');
-    api.countUse(tool.id).then(onToolUpdate).catch(() => {});
-  };
+  const move = (step) => setIndex((i) => (i + step + items.length) % items.length);
 
   const takePrompt = async () => {
-    try {
-      await navigator.clipboard.writeText(tool.prompt);
-      setStatus('프롬프트를 복사했습니다.');
-      api.countRemix(tool.id).then(onToolUpdate).catch(() => {});
-    } catch {
-      setStatus('복사하지 못했습니다. 직접 선택해 복사해 주세요.');
-    }
+    setStatus((await copyText(tool.prompt)) ? '프롬프트를 복사했습니다.' : '복사하지 못했습니다. 직접 선택해 복사해 주세요.');
   };
 
   return (
@@ -68,16 +56,20 @@ export default function Spotlight({ items, index, onChangeIndex, onToolUpdate })
 
       <div className="spot">
         <div className="spot__stage">
-          <div className="spot__screen">
+          <Link to={`/tools/${tool.id}`} className="spot__screen" aria-label={`${tool.title} 자세히 보기`}>
             <Thumb thumb={tool.thumb} />
-          </div>
+          </Link>
         </div>
         <div className="spot__info">
           <div className="spot__title">
             <span className="muted">
-              {tool.level} · {tool.subject}
+              {tool.level} · {tool.subject} · {tool.author}
             </span>
-            <h3>{tool.title}</h3>
+            <h3>
+              <Link to={`/tools/${tool.id}`} className="card__title-link">
+                {tool.title}
+              </Link>
+            </h3>
             <p>{tool.desc}</p>
           </div>
           <dl className="spot__stats">
@@ -104,9 +96,7 @@ export default function Spotlight({ items, index, onChangeIndex, onToolUpdate })
             </p>
           )}
           <div className="spot__actions">
-            <button type="button" className="btn btn--dark" onClick={run}>
-              실행하기
-            </button>
+            <RunButton tool={tool} onUsed={onToolUpdate} onMessage={setStatus} />
             <button type="button" className="btn btn--line" onClick={takePrompt}>
               프롬프트 가져가기
             </button>
