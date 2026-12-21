@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { HOT_WORDS } from '../constants/filters';
 import { ArrowRightIcon, SearchIcon } from './Icons';
 import Marquee from './Marquee';
 
 const QUICK_LINKS = [
-  { href: '#archive', title: '수업 도구 둘러보기', sub: '학교급과 교과별로 찾기' },
-  { href: '#process', title: '내 자료 올리기', sub: '링크와 프롬프트만 있으면 됩니다' },
-  { href: '#info', title: '처음 오셨나요', sub: '자주 묻는 질문 보기' },
+  { to: '/#archive', title: '수업 도구 둘러보기', sub: '학교급과 교과별로 찾기' },
+  { to: '/upload', title: '내 자료 올리기', sub: '링크나 HTML 파일과 프롬프트만 있으면 됩니다' },
+  { to: '/#info', title: '처음 오셨나요', sub: '자주 묻는 질문 보기' },
 ];
 
 export default function Hero({ tools, query, onSearch }) {
@@ -70,13 +71,13 @@ export default function Hero({ tools, query, onSearch }) {
       <div className="quick">
         <div className="container quick__grid">
           {QUICK_LINKS.map((link) => (
-            <a key={link.href} href={link.href} className="quick__item">
+            <Link key={link.to} to={link.to} className="quick__item">
               <span>
                 <strong>{link.title}</strong>
                 <small>{link.sub}</small>
               </span>
               <ArrowRightIcon />
-            </a>
+            </Link>
           ))}
         </div>
       </div>
