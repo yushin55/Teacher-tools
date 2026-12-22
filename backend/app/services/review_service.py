@@ -64,7 +64,8 @@ def _privacy_check(data: ToolInput) -> ReviewItem:
             problems.append("HTML 에 연락처·주소 같은 개인정보 입력칸이 있습니다")
             break
 
-    content = " ".join([data.title, data.desc, data.prompt, data.memo, data.html])
+    content = " ".join([data.title, data.desc, data.prompt, data.memo, data.unit, data.objective, data.html,
+                        data.assessment.model_dump_json() if data.assessment else ""])
     if PHONE_RE.search(content) or RRN_RE.search(content):
         problems.append("전화번호나 주민등록번호로 보이는 값이 들어 있습니다")
 
