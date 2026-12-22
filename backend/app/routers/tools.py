@@ -5,6 +5,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 
 from app.config import get_settings
+from app.curriculum import STANDARDS
 from app.schemas import ReviewResult, SortKey, Tool, ToolCreated, ToolHtml, ToolInput, ToolSaved
 from app.services import review_service, tool_service
 from app.services.repository import Repository, get_repository
@@ -40,8 +41,8 @@ def _visible_tool(
 
 @router.get("", response_model=list[Tool])
 def list_tools(
-    level: Optional[str] = Query(None, description="초등 / 중학교 / 고등학교"),
-    subject: Optional[str] = Query(None, description="국어, 수학 ..."),
+    level: Optional[list[str]] = Query(None, description="초등 / 중학교 / 고등학교"),
+    subject: Optional[list[str]] = Query(None, description="국어, 수학 ..."),
     q: Optional[str] = Query(None, description="검색어"),
     sort: SortKey = "popular",
     repo: Repository = Depends(get_repository),
@@ -65,6 +66,11 @@ def create_tool(body: ToolInput, repo: Repository = Depends(get_repository)):
     except tool_service.ToolError as err:
         _raise(err)
     return {"tool": tool, "editToken": token, "review": review}
+
+
+@router.get("/curriculum/standards")
+def standards(level: list[str] = Query(), subject: list[str] = Query()):
+    return [s for s in STANDARDS.values() if s["level"] in level and s["subject"] in subject]
 
 
 @router.get("/{tool_id}", response_model=Tool)
@@ -127,10 +133,32 @@ def delete_tool(
     return Response(status_code=204)
 
 
-@router.post("/{tool_id}/use", response_model=Tool)
-def count_use(tool_id: str, repo: Repository = Depends(get_repository)):
-    """'실행하기'를 누를 때 사용 수 +1."""
+def _count(repo: Repository, tool_id: str, field: str, by: int = 1) -> dict:
     tool = repo.get_tool(tool_id)
     if tool is None or tool.get("status", "published") != "published":
         raise HTTPException(404, NOT_FOUND)
-    return repo.increment(tool_id, "uses")
+    return repo.increment(tool_id, field, by)
+
+
+@router.post("/{tool_id}/use", response_model=Tool)
+def count_use(tool_id: str, repo: Repository = Depends(get_repository)):
+    """'실행하기'를 누를 때 사용 수 +1."""
+    return _count(repo, tool_id, "uses")
+
+
+@router.post("/{tool_id}/view", response_model=Tool)
+def count_view(tool_id: str, repo: Repository = Depends(get_repository)):
+    """소개 화면을 열 때 조회 수 +1 (같은 탭에서 다시 열면 프론트가 보내지 않습니다)."""
+    return _count(repo, tool_id, "views")
+
+
+@router.post("/{tool_id}/save", response_model=Tool)
+def count_save(tool_id: str, repo: Repository = Depends(get_repository)):
+    """저장(책갈피) 수 +1. 로그인이 없어 브라우저마다 한 번씩 셉니다."""
+    return _count(repo, tool_id, "saves")
+
+
+@router.delete("/{tool_id}/save", response_model=Tool)
+def count_unsave(tool_id: str, repo: Repository = Depends(get_repository)):
+    """저장을 취소하면 -1 (0 아래로는 내려가지 않습니다)."""
+    return _count(repo, tool_id, "saves", -1)
