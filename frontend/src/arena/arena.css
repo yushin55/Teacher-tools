@@ -1,0 +1,184 @@
+/* 실시간 대전. 교실 테이블 위에 종이 카드를 놓고 하는 게임처럼:
+   빛 번짐·원근 격자·네온 대신 짙은 초록 바탕, 크림색 종이, 잉크색 글자, 금색 강조 하나 */
+.live-play{color:var(--accent);font-weight:700;text-decoration:none}
+.arena{
+  --felt:#13201c;--felt-2:#1a2a25;--felt-line:#f3eee31f;--paper:#f6efdf;--paper-2:#fffdf7;--ink:#1f2622;--cream:#f3eee3;--soft:#b9c3bd;--gold:#e6b85c;
+  min-height:100dvh;position:relative;color:var(--cream);
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,#1d2f29,transparent 70%),#0e1513;
+  font:500 clamp(16px,1.15vw,23px)/1.5 Pretendard,system-ui,sans-serif;
+  overflow-wrap:anywhere;word-break:keep-all;
+}
+.arena:fullscreen{overflow:auto}
+.ar-shell{width:min(94%,1860px);margin:auto;padding:1.2em 0 2em}
+.arena a:where(:not(.rv a)){color:var(--cream);text-decoration:none}
+.arena a:where(:not(.rv a)):hover{color:var(--gold)}
+.arena small:where(:not(.rv small)){font-size:.84em;font-weight:800;letter-spacing:.02em;color:var(--beam)}
+.arena strong:where(:not(.rv strong)){color:var(--cream)}
+.arena p:where(:not(.rv p)){line-height:1.6;color:var(--soft);margin:0}
+.arena :where(h1,h2):where(:not(.rv *)){font-family:var(--serif,'Noto Serif KR',serif);font-weight:900;letter-spacing:-.04em;line-height:1.2;margin:0}
+.arena b:where(:not(.rv b)){font-weight:850;letter-spacing:-.03em;line-height:1.15}
+.arena h1{font-size:clamp(2rem,4vw,5.4rem)}
+.arena h2{font-size:clamp(1.45rem,2.3vw,3.2rem)}
+.arena button:where(:not(.rv button)),.arena input{font:inherit;font-weight:700;border:1px solid var(--felt-line);border-radius:10px;min-height:46px;padding:.7em 1.15em;color:var(--cream);background:var(--felt-2);transition:background .15s,border-color .15s,transform .15s}
+.arena button:where(:not(.rv button)){cursor:pointer}
+.arena button:where(:not(.rv button)):disabled{cursor:default;opacity:.5}
+.arena button:where(:not(.rv button)):hover:not(:disabled){border-color:#f3eee366;background:#20332d}
+.arena :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.arena button:where(:not(.rv button))[aria-pressed=true]{color:var(--ink);border-color:var(--gold);background:var(--gold);opacity:1}
+.arena button:where(:not(.rv button))[aria-pressed=true] span{color:#3b2a08}
+.arena .ar-go{background:var(--gold);color:#1b1408;border-color:var(--gold);font-weight:900;font-size:1.1em}
+.arena .ar-go:hover:not(:disabled){background:#efc773;border-color:#efc773}
+.ar-row,.ar-nav,.ar-controls,.ar-names,.ar-targets{display:flex;align-items:center;flex-wrap:wrap;gap:.65em}
+.ar-row,.ar-nav{justify-content:space-between}
+.ar-nav{padding-bottom:1em;border-bottom:1px solid var(--felt-line)}
+.ar-nav a,.ar-nav strong{font-weight:800}
+.ar-nav button{font-size:.88em;padding:.45em .95em;min-height:40px}
+.ar-nav b{color:var(--gold)}
+.arena [role=alert]{background:#4a2520;color:#ffe2d6;padding:12px 20px;border-radius:10px;margin:12px 0}
+
+/* 시작 화면 */
+.ar-setup{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;width:min(100%,1500px);min-height:75vh;gap:4%;margin:auto}
+.ar-hero{text-align:left}
+.ar-hero .rv{margin-bottom:1.1em}
+.ar-hero h1{margin:.12em 0 .25em}
+.ar-wait{text-align:center}
+.ar-emblem{display:block;width:clamp(120px,15vw,240px);margin:0 auto 1em;color:var(--beam)}
+.ar-emblem .ar-orbit{display:none}
+.ar-box,.ar-stage,.ar-ranks,.ar-invite,.ar-wait{border-radius:18px;border:1px solid var(--felt-line);background:var(--felt)}
+.ar-box{padding:clamp(20px,2.6vw,44px);display:grid;gap:1em;grid-template-columns:minmax(0,1fr)}
+.ar-box a.ar-go{padding:.7em;text-align:center;border-radius:10px;color:var(--ink)}
+.ar-steps{display:flex;align-items:center;justify-content:center;gap:1em;padding:1em 0;color:var(--soft);font-size:.84em}
+.ar-steps [aria-current]{color:var(--gold);font-weight:900}
+.ar-box p{font-size:.86em}
+.ar-modes,.ar-times{display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin-bottom:.6em}
+.ar-times{grid-template-columns:repeat(4,1fr)}
+.ar-times button{padding:.7em .2em}
+.ar-modes{grid-template-columns:1fr;margin:0;gap:.45em}
+.ar-modes button{display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:.8em;flex-wrap:wrap}
+.ar-modes b{font-size:1.1em}
+.ar-modes span{font-size:.82em;color:var(--soft)}
+.ar-box label{display:grid;gap:.5em}
+.ar-box input{min-width:0;width:100%;background:#0b1210}
+
+.ar-book{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.85em 1em;border:1px dashed #e6b85c80;border-radius:10px;background:#0d1613}
+.ar-book b,.ar-book span{display:block}
+.ar-book span{margin-top:.25em;font-size:.82em;color:var(--soft)}
+.arena .ar-book button{flex:none;color:var(--gold);border-color:#e6b85c80}
+
+/* 대기실 */
+.ar-lobby{width:min(100%,1500px);margin:3vh auto;display:grid;gap:1.4em}
+.ar-lobby__top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.4em;align-items:stretch}
+.ar-lobby__top.is-solo{grid-template-columns:minmax(0,1fr)}
+.ar-lobby__video{display:grid;gap:.6em;align-content:start}
+.ar-lobby__video p{font-size:.86em}
+.ar-invite{display:flex;gap:5%;align-items:center;justify-content:center;text-align:center;padding:2em}
+.ar-invite svg{border-radius:12px;width:clamp(160px,15vw,280px);height:auto;flex:none}
+.ar-invite h1{color:var(--cream);font-family:Pretendard,sans-serif;font-size:clamp(3em,6.5vw,8em);line-height:1;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.ar-invite p:first-of-type{color:var(--cream);font-size:1.25em}
+.ar-wait{padding:2em}
+.ar-names span,.ar-targets strong{border-radius:99px;border:1px solid var(--felt-line);background:var(--felt-2);padding:.55em 1.1em}
+.ar-names span:before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#6fbf8f;margin-right:.55em;vertical-align:.08em}
+
+/* 경기 화면 */
+.ar-match{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,26%);gap:1.2em;margin-top:1.2em;align-items:start}
+.ar-stage,.ar-ranks{padding:clamp(18px,2vw,34px);display:grid;grid-template-columns:minmax(0,1fr);gap:.9em}
+.ar-stage,.ar-names span,.ar-answer,.ar-clues .lit{animation:ar-enter .35s ease-out}
+@keyframes ar-enter{from{opacity:0;transform:translateY(8px)}}
+.ar-clock{font:850 2em/1 Pretendard,sans-serif;font-variant-numeric:tabular-nums;color:var(--cream)}
+.ar-clock.urgent{color:#ff9a84}
+.ar-timer,.ar-water>div{height:6px;background:#f3eee31f;border-radius:9px;overflow:hidden}
+.ar-timer i,.ar-water i{display:block;background:var(--gold);height:100%;transition:width .6s linear;border-radius:9px}
+.ar-puzzle{display:grid;gap:.9em}
+.ar-clues,.ar-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em}
+.ar-clues>div,.ar-water,.ar-answer{background:#0d1613;padding:.8em 1em;border:1px solid var(--felt-line);border-radius:10px}
+.ar-clues b,.ar-clues small{display:block}
+.ar-clues b{font-size:1.2em;margin-top:.2em}
+.ar-clues>div:not(.lit){opacity:.4}
+.ar-clues .lit{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.ar-clues .lit small{color:#6b6252}
+
+/* 선택지는 종이 카드 */
+.ar-options>*{position:relative;display:flex;flex-direction:column;gap:.3em;align-items:center;justify-content:center;text-align:center;padding:.65em;min-width:0;min-height:4.6em;border:2px solid transparent;border-radius:12px;background:var(--paper);color:var(--ink);box-shadow:0 3px 0 #0000004d}
+.arena .ar-options>button{color:var(--ink);background:var(--paper);border:2px solid transparent}
+.arena .ar-options>button:hover:not(:disabled){background:var(--paper-2);border-color:#1f262255;transform:translateY(-2px)}
+.arena .ar-options>button[aria-pressed=true]{background:#fff3d6;border-color:var(--ink);color:var(--ink);transform:translateY(-3px);box-shadow:0 4px 0 var(--ink)}
+.arena .ar-options>button:disabled{opacity:.75}
+.arena .ar-options>button[aria-pressed=true]:disabled{opacity:1}
+.ar-options small,.arena .ar-options small{color:#6b6252}
+.ar-options strong,.arena .ar-options strong{color:var(--ink)}
+.ar-options span{color:#4a4238}
+.ar-options b{font-size:2em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.ar-signal .ar-options{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ar-lab .ar-options,.ar-council .ar-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ar-coast .ar-options{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ar-orbit .ar-options>*{min-height:12em}
+.ar-orbit .ar-options b{font-size:3.3em}
+.ar-press .ar-options{grid-template-columns:1fr}
+.ar-press .ar-options>*{flex-direction:row;text-align:left;justify-content:start;gap:1em;padding:.5em 1em;min-height:3.6em;font-size:1.12em}
+.ar-press .ar-options b{display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:6px;background:var(--ink);color:var(--paper);font-size:1em}
+.ar-press em{margin-left:auto;font-style:normal;font-weight:900;background:#c4473a;color:#fff;border-radius:99px;padding:.1em .7em}
+.ar-water span{float:right}
+.ar-water>div{margin:1em 0;height:1em}
+.ar-answer{background:var(--paper);color:var(--ink);font-weight:800;font-size:1.25em;border-color:var(--paper);border-left:6px solid var(--gold)}
+.ar-controls{justify-content:end;margin-top:.45em}
+.ar-ranks{padding:1.2em}
+.ar-list{max-height:66vh;overflow:auto;display:grid;gap:.45em}
+.ar-list>div{display:grid;align-items:center;gap:.55em;grid-template-columns:auto minmax(0,1fr) auto auto;background:#0d1613;padding:.75em .6em;border-radius:10px;border:1px solid transparent}
+.ar-list b{font-size:1.35em;color:var(--gold)}
+.ar-list span,.ar-list small{font-size:.8em;color:var(--soft)}
+.ar-list strong{color:var(--cream)}
+.ar-list .sent span{color:#8fd1a8}
+.ar-stage:has(.ar-emblem){text-align:center;padding:2em}
+.ar-stage .ar-emblem{width:clamp(90px,10vw,170px);margin-bottom:0}
+.ar-scene{width:100%;height:clamp(40px,6.5vh,90px)}
+.ar-blip{animation:ar-beacon 2.2s ease-in-out infinite}
+@keyframes ar-beacon{50%{opacity:.35}}
+.ar-options .ar-winner,.arena .ar-options button.ar-winner:disabled{background:var(--gold);border-color:var(--ink);color:var(--ink);box-shadow:0 4px 0 var(--ink);opacity:1}
+.ar-options .ar-winner small,.ar-options .ar-winner span{color:#3b2a08}
+.ar-stage:has(.ar-emblem) h1{color:var(--gold)}
+.ar-stage:has(.ar-emblem)+.ar-ranks .ar-list>div:first-child{border-color:var(--gold);background:#2a2717}
+.ar-host .ar-stage>.ar-row:first-child small{letter-spacing:.12em}
+@media(min-width:961px) and (max-height:850px){
+  .ar-shell{padding:.7em 0}
+  .ar-nav{padding-bottom:.5em}
+  .ar-match{margin-top:.8em}
+  .ar-stage{padding:1em 1.4em;gap:.55em}
+  .ar-stage h2{font-size:1.6em}
+  .ar-scene{height:5.2vh}
+  .ar-options>*{padding:.45em}
+  .ar-puzzle,.ar-options{gap:.55em}
+}
+.ar-player .ar-match{display:flex;flex-direction:column;max-width:950px;margin:1em auto}
+.ar-player .ar-match>*{width:100%}
+.ar-player .ar-setup{max-width:1050px}
+.ar-player .ar-hero{text-align:center}
+.ar-player button{touch-action:manipulation}
+@media(max-width:960px){
+  .ar-match,.ar-setup,.ar-lobby__top{grid-template-columns:minmax(0,1fr)}
+  .ar-setup{gap:1.2em;margin-top:1em;min-height:auto}
+  .ar-hero .ar-emblem{width:100px;margin-bottom:.4em}
+  .ar-invite{flex-direction:column;gap:1em}
+  .ar-nav{font-size:.92em}
+}
+@media(max-width:620px){
+  .ar-scene{height:30px}
+  .ar-orbit .ar-scene{width:36px}
+  .ar-shell{padding-top:12px}.ar-stage,.ar-box{padding:15px;gap:12px}
+  .ar-clues,.ar-options{gap:8px}
+  .ar-clues>div{padding:10px 6px;font-size:.78em}
+  .ar-signal .ar-options{grid-template-columns:repeat(4,1fr)}
+  .ar-lab .ar-options,.ar-council .ar-options{grid-template-columns:repeat(2,1fr)}
+  .ar-options>button{padding:.5em .25em;min-height:60px}
+  .ar-options b{font-size:1.5em}
+  .ar-orbit .ar-options{grid-template-columns:1fr}
+  .ar-orbit .ar-options>*{flex-direction:row;min-height:74px;flex-wrap:wrap}
+  .ar-orbit .ar-options b{font-size:1.55em}
+  .ar-orbit .ar-options span{display:none}
+  .ar-press .ar-options>*{font-size:1em;gap:.6em;padding:10px}
+  .ar-coast .ar-options small{font-size:.7em}
+  .ar-targets strong{font-size:.82em;padding:.5em}
+  .ar-water{display:grid;gap:6px}
+  .ar-modes span{font-size:.75em}
+  .ar-nav button{font-size:.85em}
+}
+@media(prefers-reduced-motion:reduce){.arena *{animation:none!important;transition:none!important}}
