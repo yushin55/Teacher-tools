@@ -1,11 +1,8 @@
-/* 게임 표지 · 게임 목록. 종이와 잉크 느낌: 빛 번짐·그라데이션 대신 평면 색과 얇은 선 */
-.game-art{position:relative;overflow:hidden;width:100%;aspect-ratio:1.6;background:var(--art-bg,#e6d8bd)}
-.game-art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.game-art__scene{transform-origin:50% 50%;transition:transform .5s ease}
-.game-art>span{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;padding:14px 18px 15px;background:var(--art-paper,#f6efdf);border-top:2px solid var(--art-ink,#1f2a26);font:900 clamp(20px,1.7vw,27px)/1.25 var(--serif);letter-spacing:-.04em;color:var(--art-ink,#1f2a26)}
-.game-art small,.show-strip small{font:600 14px/1.45 Pretendard,sans-serif;letter-spacing:-.02em;opacity:.85;word-break:keep-all}
-.show-strip{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;padding:14px 18px 15px;border-top:2px solid #1f2a26;background:#f6efdf;color:#1f2a26;font:900 clamp(20px,1.7vw,27px)/1.25 var(--serif);letter-spacing:-.04em}
-.show-strip small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 게임 표지 · 게임 목록. 표지는 화면을 꽉 채운 3D 장면이고, 제목은 아래쪽 어두운 면 위에 얹습니다 */
+.game-art{position:relative;overflow:hidden;width:100%;aspect-ratio:1.6;background:#14181f}
+.game-art__scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.show-strip{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;gap:3px;padding:64px 18px 15px;background:linear-gradient(to top,#070a10f2 0,#070a10d9 42%,#070a1000);color:#fff;font:900 clamp(23px,1.95vw,31px)/1.2 var(--serif);letter-spacing:-.04em;text-shadow:0 2px 10px #0009}
+.show-strip small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:600 14px/1.45 Pretendard,sans-serif;letter-spacing:-.02em;color:#e6e9ee;word-break:keep-all}
 .show-card .show-info{padding-bottom:6px}
 .show-card .game-facts{margin:0 18px 12px}
 .game-facts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;font-size:14px}
@@ -30,13 +27,19 @@
 .billboard{--bill-ink:#f3eee3;position:relative;background:#14211d;color:var(--bill-ink);border-bottom:1px solid #0b1311}
 .billboard .bill-content{padding-top:clamp(34px,4vw,60px);padding-bottom:10px}
 .bill-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:center}
-.bill-copy{animation:bill-in .45s ease-out}
+.bill-copies{display:grid}
+.bill-copy{grid-area:1/1;visibility:hidden}
+.bill-copy.is-on{visibility:visible;animation:bill-in .45s ease-out}
 @keyframes bill-in{from{opacity:.2;transform:translateY(9px)}}
 .bill-tag{color:#e6b85c;font-size:14px;font-weight:800;letter-spacing:.02em}
 .bill-copy h1{font:900 clamp(42px,4.6vw,72px)/1.2 var(--serif);color:var(--bill-ink);letter-spacing:-.05em;margin:10px 0 14px}
 .bill-copy strong{font-size:15px;color:#d9c9a3;line-height:1.6}
 .bill-copy p{font-size:clamp(16px,1.2vw,18px);line-height:1.7;color:#c4ccc6;margin:10px 0 26px;max-width:470px}
-.bill-art{animation:bill-in .45s ease-out}
+.bill-art{position:relative}
+.bill-art__in{animation:bill-in .45s ease-out}
+.bill-stop{position:absolute;right:12px;bottom:12px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#14211dcc;color:var(--bill-ink);cursor:pointer}
+.bill-stop:hover{background:#14211d}
+.bill-stop svg{width:20px;height:20px}
 .bill-art .game-art{border-radius:16px;box-shadow:0 1px 0 #ffffff14 inset,0 18px 40px -18px #000c}
 .bill-buttons,.shelf-heading,.shelf-tools,.show-actions,.show-info{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .bill-buttons .btn--dark{background:#e6b85c;color:#1b1408}
@@ -44,9 +47,22 @@
 .bill-buttons .btn--line{background:transparent;color:var(--bill-ink);border-color:#f3eee355}
 .bill-buttons .btn--line:hover{border-color:var(--bill-ink)}
 .bill-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:clamp(26px,3vw,44px)}
-.bill-switch button{border:none;border-top:2px solid #f3eee32e;color:#9aa8a1;min-height:62px;background:transparent;text-align:left;cursor:pointer;font-weight:700;font-size:16px}
+.bill-switch button{position:relative;border:none;border-top:2px solid #f3eee32e;color:#9aa8a1;min-height:62px;background:transparent;text-align:left;cursor:pointer;font-weight:700;font-size:16px}
 .bill-switch button span{font-size:12px;margin-right:14px;opacity:.8;font-variant-numeric:tabular-nums}
-.bill-switch button[aria-pressed=true],.bill-switch button:hover{border-color:#e6b85c;color:var(--bill-ink)}
+.bill-switch button[aria-pressed=true]{color:var(--bill-ink)}
+.is-stopped .bill-switch button[aria-pressed=true]{border-color:#e6b85c}
+/* 자동 넘김: 진행선이 다 차면 다음 게임. 가리키거나 키보드로 고르는 중, 창이 열린 동안에는 멈춥니다 */
+.billboard{--bill-time:6s}
+.bill-switch i{position:absolute;left:0;top:-2px;width:100%;height:2px;background:#e6b85c;transform-origin:0 50%;animation:bill-time var(--bill-time) linear both}
+.is-stopped .bill-switch i{display:none}
+.billboard:has(:focus-visible) .bill-switch i,body:has(dialog[open]) .bill-switch i{animation-play-state:paused}
+@media(hover:hover){
+  .bill-switch button:hover{color:var(--bill-ink);border-color:#e6b85c}
+  .bill-switch button[aria-pressed=true]:hover{border-color:#f3eee32e}
+  .is-stopped .bill-switch button[aria-pressed=true]:hover{border-color:#e6b85c}
+  .billboard:hover .bill-switch i{animation-play-state:paused}
+}
+@keyframes bill-time{from{transform:scaleX(0)}}
 .game-shelf .shelf-body{padding-top:36px;padding-bottom:72px}
 .shelf-heading,.show-info,.show-actions{justify-content:space-between}
 .shelf-heading h2{font-size:28px;letter-spacing:-.05em}
@@ -63,7 +79,8 @@
 .show-card{position:relative;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s}
 .show-card:hover{border-color:var(--line-strong);transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(15,37,64,.35)}
 .show-cover{position:relative;display:block;text-decoration:none}
-.show-cover:hover .game-art__scene{transform:scale(1.04)}
+.show-cover .cover img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.show-cover:hover .game-art__scene,.show-cover:hover .cover img{transform:scale(1.05)}
 .show-card .save-btn{position:absolute;top:12px;right:12px;background:#fffffff0;border:1px solid #0f254022;border-radius:50%;color:var(--ink)}
 .show-card .save-btn[aria-pressed=true]{color:var(--accent)}
 .show-info,.show-actions{margin:0 18px;padding:14px 0;font-size:14px}
@@ -110,7 +127,7 @@
   .ar-market .ar-options,.ar-relay .ar-options,.ar-case .ar-options{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ar-vault .ar-options>*{font-size:13px}
 }
-@media(prefers-reduced-motion:reduce){.bill-copy{animation:none}.game-art__scene{transition:none}}
+@media(prefers-reduced-motion:reduce){.bill-copy.is-on,.bill-art__in,.bill-switch i{animation:none}.bill-stop{display:none}.game-art__scene,.show-cover .cover img{transition:none}}
 .standard-choice { padding:14px; border:1px solid var(--line-strong); color:var(--body); background:var(--surface); border-radius:12px; font:inherit; line-height:1.55; text-align:left; cursor:pointer; }
 .standard-choice strong { display:block; margin-bottom:6px; font-size:14px; color:var(--accent); }
 .standard-choice:hover, .standard-choice[aria-pressed=true] { border-color:var(--accent); }
