@@ -10,18 +10,14 @@ export const SUBJECTS = [ALL, '국어', '수학', '사회', '과학', '영어', 
 export const SORTS = [
   { key: 'popular', label: '인기순', field: 'uses' },
   { key: 'latest', label: '최신순', field: 'createdAt' },
-  { key: 'remix', label: '리믹스순', field: 'remixes' },
 ];
 
-export const HOT_WORDS = ['받아쓰기', '타이머', '분수', '플래시카드', '시뮬레이션'];
+export const HOT_WORDS = ['토론', '추리', '수학', '국어', '사회'];
 
 // 스포트라이트에 보여 줄 개수 (인기순 상위)
 export const SPOTLIGHT_COUNT = 8;
 
-// ---- 자료 올리기 ----
-export const AI_TOOLS = ['Claude', 'ChatGPT', 'Gemini', 'Cursor', 'Copilot'];
-
-// 썸네일 모양 (Thumb.jsx 의 bodies, 백엔드 ThumbKind 와 같은 값)
+// 표지 그림 종류 (Poster.jsx 의 MOTIFS, 백엔드 ThumbKind 와 같은 값)
 export const THUMB_KINDS = [
   { key: 'quiz', label: '퀴즈' },
   { key: 'bars', label: '그래프' },
