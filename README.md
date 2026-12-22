@@ -1,6 +1,17 @@
 # 쌤메이드 (Teacher-tools)
 
-선생님이 바이브코딩으로 만든 수업 도구를 **실행하고, 프롬프트째로 나누고, 함께 고쳐 쓰는** 교사 커뮤니티입니다.
+선생님이 만든 수업 도구를 공유하고 교실에서 함께 플레이하는 교사 커뮤니티입니다.
+
+## 실시간 교실 대전
+
+1. 교사용 PC에서 백엔드(127.0.0.1 포트 8000, 단일 프로세스)와 프론트엔드 개발 서버를 실행합니다.
+2. 루트에서 별도 터미널로 `npm run classroom`을 실행합니다. 학생용 화면을 빌드하고 사설 네트워크의 4180 포트에 참가 페이지를 엽니다. 네트워크 어댑터가 여러 개면 `npm run classroom -- 192.168.0.15`처럼 교사용 PC의 실제 사설 주소를 지정합니다.
+3. [전략 게임 모음](http://localhost:5173/main?format=strategy)에서 **실시간 대전**을 누르고 모둠전(모둠당 한 기기, 최대 12팀)이나 개인전(최대 40명)을 고릅니다. 대기실을 열고 전체 화면으로 전환합니다.
+4. 학생들은 같은 네트워크에서 QR을 스캔하거나 표시된 참가 주소에 접속해 6자리 코드와 별명을 입력합니다. 게임을 시작하면 신규 참가가 마감됩니다. 학교 네트워크에서 기기 간 통신을 차단하면 접속할 수 없습니다.
+5. 선생님이 단서와 시간을 조절합니다. 답안은 한 번만 제출하며, 시간이 끝나면 제출이 잠깁니다. **결과 공개**를 눌러 채점한 뒤 다음 라운드로 넘어갑니다.
+6. 수업 후 **방 종료**를 누르고 학생용 서버 터미널에서 Ctrl+C를 누릅니다. 방 정보는 메모리에만 보관되고 서버가 재시작되거나 2시간 동안 접속이 없으면 만료됩니다.
+
+학생용 서버는 참가 화면과 입장·상태·제출 API만 전달합니다. 인터넷 공개용이 아니며 신뢰할 수 있는 교실망에서 별명을 사용하세요. 두 게임의 PDF 맞춤 설정은 기존 한 화면 실행 모드에서 이용할 수 있습니다.
 
 | 구분 | 기술 |
 | --- | --- |
@@ -9,7 +20,9 @@
 | 데이터 | Firebase Firestore (백엔드에서 Admin SDK로 접근), Firebase Auth (로그인) |
 | AI | Vertex AI (Gemini): 프롬프트 리믹스, 공개 전 점검 |
 
-> **키 없이도 바로 실행됩니다.** `.env`가 없으면 백엔드는 예시 데이터(메모리)로 동작하고 AI 기능만 꺼집니다.
+> **키 없이도 바로 실행됩니다.** Firebase가 없을 때 개인 업로드는 서버의 `backend/data/games.sqlite3`에 저장됩니다. 배포 시 이 디렉터리에 영구 볼륨을 연결하세요. 기본 예시와 베타 신청은 메모리에 보관됩니다.
+
+게임 등록은 `/upload`에서 진행합니다. HTML 또는 공개 링크를 올리고 학교급과 교과에 맞는 [2022 개정 성취기준](backend/app/STANDARDS.md)을 선택할 수 있습니다. 선택한 PDF 한 쪽은 브라우저에서만 읽어 검색에 활용합니다. 수정과 삭제에는 등록한 브라우저의 수정 키가 필요합니다.
 > 화면 작업만 하는 사람은 Firebase/Vertex 키 없이 개발해도 됩니다.
 
 ---
@@ -43,7 +56,7 @@ Teacher-tools/
 │  │  │  ├─ beta.py           /api/beta    베타 신청
 │  │  │  └─ ai.py             /api/ai      리믹스, 공개 전 점검
 │  │  └─ services/
-│  │     ├─ repository.py     저장소 (Firestore ↔ 메모리 자동 전환)
+│  │     ├─ repository.py     저장소 (Firestore 또는 로컬 SQLite)
 │  │     ├─ tool_filter.py    검색·필터·정렬
 │  │     └─ ai_service.py     AI 시스템 프롬프트 (문구 수정은 여기서)
 │  ├─ scripts/
@@ -125,7 +138,7 @@ uvicorn app.main:app --reload --port 8000
 ```
 
 - API 문서(Swagger): http://localhost:8000/docs
-- 상태 확인: http://localhost:8000/api/health → `storage`가 `firestore`면 DB 연결 성공, `memory`면 예시 데이터
+- 상태 확인: http://localhost:8000/api/health → `storage`에서 `firestore` 또는 `sqlite` 확인
 
 ### 2-3. 프론트엔드 실행: **`npm run dev`**
 
@@ -205,7 +218,7 @@ npm run build     # 빌드 오류 확인
 
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
-| GET | `/api/health` | 서버 상태, 저장소 종류(firestore/memory), AI 설정 여부 |
+| GET | `/api/health` | 서버 상태, 저장소 종류(firestore/sqlite), AI 설정 여부 |
 | GET | `/api/tools` | 수업 도구 목록. 쿼리: `level`, `subject`, `q`, `sort`(popular/latest/remix) |
 | GET | `/api/tools/{id}` | 수업 도구 1개 |
 | POST | `/api/tools` | 자료 올리기 → `status: pending`으로 저장 (점검 후 공개) |
