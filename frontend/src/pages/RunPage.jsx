@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { lessonHtml } from '../lessons/lessonHtml';
+import StrategyBook from '../lessons/StrategyBook';
+import { canAssess } from '../components/Assessment';
+import { LearningGoal } from '../components/CurriculumPicker';
+import RulesVideo from '../arena/RulesVideo';
+import { hasRulesVideo } from '../arena/rulesScripts';
+import { adaptStrategy, supportsBook } from '../lessons/strategy';
 import { useApiData } from '../hooks/useApiData';
 import { useTool } from '../hooks/useTool';
 import { api } from '../lib/api';
@@ -13,13 +20,18 @@ const SANDBOX = 'allow-scripts allow-forms allow-modals allow-popups allow-downl
 
 export default function RunPage() {
   const { id } = useParams();
+  const { rounds, fromSetup, book } = useLocation().state ?? {};
+  const [custom, setCustom] = useState(book || null);
   const { data: tool, error: toolError } = useTool(id);
   const html = useApiData(
     useCallback(() => api.getToolHtml(id, { token: getToken(id), adminKey: getAdminKey() }), [id]),
     null,
   );
   const [reloadKey, setReloadKey] = useState(0);
+  const game = id.startsWith('studio-') ? id.slice(7) : '';
+  const [rules, setRules] = useState(() => !fromSetup && hasRulesVideo(game));
   const stageRef = useRef(null);
+  const goal = useRef(null);
   const counted = useRef(false);
 
   useEffect(() => {
@@ -43,8 +55,8 @@ export default function RunPage() {
   return (
     <div className="run">
       <header className="run__bar">
-        <Link to={`/tools/${id}`} className="run__back">
-          ← 자세히 보기
+        <Link to={game ? '/arena/'+game : '/tools/'+id} className="run__back">
+          ← {game ? '진행 설정' : '자세히 보기'}
         </Link>
         <div className="run__title">
           <strong>{tool?.title ?? '불러오는 중…'}</strong>
@@ -55,6 +67,14 @@ export default function RunPage() {
           )}
         </div>
         <div className="run__actions">
+          {(tool?.standard || tool?.objective || tool?.unit) &&
+            <button type="button" className="btn btn--line btn--sm" onClick={()=>goal.current.showModal()}>수업 목표</button>}
+          {tool && canAssess(tool) && <Link to={`/assess/${id}`} className="btn btn--line btn--sm">평가표</Link>}
+          {hasRulesVideo(game) && <button type="button" className="btn btn--line btn--sm" onClick={() => setRules(true)}>규칙 영상</button>}
+          {supportsBook(id) && <StrategyBook key={id} id={id} book={custom} onApply={(value) => {
+            setCustom(value);
+            setReloadKey((k) => k + 1);
+          }} />}
           <button type="button" className="btn btn--line btn--sm" onClick={() => setReloadKey((k) => k + 1)}>
             처음부터
           </button>
@@ -65,6 +85,18 @@ export default function RunPage() {
       </header>
 
       <div className="run__stage" ref={stageRef}>
+        <dialog className="strategy-book" ref={goal} aria-label="수업 목표">
+          {tool && <LearningGoal tool={tool}/>}
+          <button type="button" className="btn btn--dark" onClick={()=>goal.current.close()}>게임으로 돌아가기</button>
+        </dialog>
+        {rules && (
+          <div className="run__rules" role="dialog" aria-label="게임 규칙 영상">
+            <div className="run__rules-box">
+              <RulesVideo game={game} onNext={() => setRules(false)} nextLabel="게임 시작" />
+              <button type="button" className="run__rules-skip" onClick={() => setRules(false)}>영상 닫고 바로 시작</button>
+            </div>
+          </div>
+        )}
         {error && (
           <div className="empty run__message">
             <strong>{error.status === 404 ? '실행할 수 있는 자료가 아닙니다' : '불러오지 못했습니다'}</strong>
@@ -90,7 +122,7 @@ export default function RunPage() {
             className="run__frame"
             title={tool?.title ?? '수업 도구'}
             sandbox={SANDBOX}
-            srcDoc={html.data.html}
+            srcDoc={adaptStrategy(lessonHtml(html.data.html, id, rounds), id, custom)}
             allow="fullscreen; autoplay"
           />
         )}
