@@ -1,10 +1,12 @@
 """API 요청/응답 모델."""
 
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
-from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
+from pydantic import BaseModel, EmailStr, Field, StringConstraints, computed_field, field_validator, model_validator
+from app.curriculum import STANDARDS
 
 Level = Literal["초등", "중학교", "고등학교"]
+Subject = Annotated[str, StringConstraints(min_length=1, max_length=20, strip_whitespace=True)]
 ThumbKind = Literal["quiz", "bars", "timer", "cards", "map", "pie", "notes", "wave"]
 SortKey = Literal["popular", "latest", "remix"]
 Status = Literal["pending", "published", "rejected"]
@@ -44,24 +46,79 @@ class AiReview(BaseModel):
 # ---------------- 수업 도구 ----------------
 
 
+class Players(BaseModel):
+    """함께 할 수 있는 인원 (min~max 명)."""
+
+    min: int = Field(..., ge=1, le=200)
+    max: int = Field(..., ge=1, le=200)
+
+    @model_validator(mode="after")
+    def _ordered(self):
+        if self.min > self.max:
+            raise ValueError("최대 인원은 최소 인원보다 작을 수 없습니다.")
+        return self
+
+
+class Criterion(BaseModel):
+    """평가 요소 하나와 수준별 모습. 생활기록부 초안에도 이 문장을 씁니다."""
+
+    name: str = Field(..., min_length=1, max_length=30)
+    high: str = Field(..., min_length=5, max_length=150)
+    mid: str = Field("", max_length=150)
+    low: str = Field("", max_length=150)
+
+    @field_validator("name", "high", "mid", "low", mode="before")
+    @classmethod
+    def _strip(cls, v):
+        return v.strip() if isinstance(v, str) else v
+
+
+class Assessment(BaseModel):
+    """평가요소: 수행평가·생활기록부에 쓸 수 있는지(O/X)와 평가 방법."""
+
+    performance: bool = False
+    record: bool = False
+    method: str = Field("", max_length=300)
+    criteria: list[Criterion] = Field(default_factory=list, max_length=5)
+
+    @model_validator(mode="after")
+    def _explain(self):
+        self.method = self.method.strip()
+        if not (self.performance or self.record):
+            self.method, self.criteria = "", []
+        elif len(self.method) < 5 or not self.criteria:
+            raise ValueError("평가요소를 O로 표시했다면 평가 방법과 평가 요소를 하나 이상 적어 주세요.")
+        return self
+
+
 class ToolInput(BaseModel):
     """자료 올리기 / 수정 요청. 로그인 없이 작성자 이름(별명)만 받습니다."""
 
     title: str = Field(..., min_length=2, max_length=60)
     level: Level
-    subject: str = Field(..., min_length=1, max_length=20)
+    subject: Subject
+    levels: list[Level] = Field(default_factory=list, max_length=3)
+    subjects: list[Subject] = Field(default_factory=list)
+    isGame: bool = False
+    standardKey: str = ""
+    unit: str = Field("", max_length=70)
+    objective: str = Field("", max_length=180)
+    players: Optional[Players] = None
+    minutes: Optional[int] = Field(None, ge=1, le=300, description="걸리는 시간(분)")
+    assessment: Optional[Assessment] = None
     desc: str = Field(..., min_length=5, max_length=200)
-    tool: str = Field(..., min_length=1, max_length=30, description="제작에 쓴 AI 도구")
-    prompt: str = Field(..., min_length=10, max_length=5000)
+    tool: str = Field("", max_length=30, description="제작에 쓴 AI 도구")
+    prompt: str = Field("", max_length=5000)
     memo: str = Field("", max_length=300)
     url: str = Field("", max_length=500, description="실행 링크 (url 또는 html 중 하나 필수)")
     html: str = Field("", max_length=MAX_HTML_LENGTH, description="HTML 파일 내용")
+    image: str = Field("", max_length=1000, description="대표 이미지 주소 (링크 미리보기에서 가져오거나 직접 입력)")
     author: str = Field(..., min_length=1, max_length=20, description="작성자 이름 또는 별명")
     thumb: Thumb = Thumb()
     remixOf: Optional[str] = Field(None, description="리믹스한 원작 도구 id")
     sourceConfirmed: bool = Field(False, description="다른 자료를 썼다면 출처를 밝혔다는 확인")
 
-    @field_validator("title", "subject", "desc", "tool", "author", "memo", "url")
+    @field_validator("title", "subject", "desc", "tool", "author", "memo", "url", "image", "unit", "objective")
     @classmethod
     def _strip(cls, v: str) -> str:
         return v.strip()
@@ -73,8 +130,21 @@ class ToolInput(BaseModel):
             raise ValueError("링크는 http:// 또는 https:// 로 시작해야 합니다.")
         return v
 
+    @field_validator("image")
+    @classmethod
+    def _check_image(cls, v: str) -> str:
+        if v and not v.startswith(("https://", "http://")):
+            raise ValueError("대표 이미지 주소는 http:// 또는 https:// 로 시작해야 합니다.")
+        return v
+
     @model_validator(mode="after")
     def _need_url_or_html(self):
+        self.levels = list(dict.fromkeys([self.level, *self.levels]))
+        self.subjects = list(dict.fromkeys([self.subject, *self.subjects]))
+        if self.standardKey:
+            row = STANDARDS.get(self.standardKey)
+            if not row or row["level"] not in self.levels or row["subject"] not in self.subjects:
+                raise ValueError("선택한 학교급과 교과에 맞는 성취기준을 선택해 주세요.")
         if not self.url and not self.html.strip():
             raise ValueError("실행 링크나 HTML 파일 중 하나는 있어야 합니다.")
         return self
@@ -89,18 +159,35 @@ class OriginalRef(BaseModel):
 
 
 class Tool(BaseModel):
+    isGame: bool = False
+    standardKey: str = ""
+    unit: str = ""
+    objective: str = ""
+    summary: str = Field("", description="표지에 쓰는 한 줄 소개. 비어 있으면 desc 를 씁니다.")
+    players: Optional[Players] = None
+    minutes: Optional[int] = None
+    assessment: Optional[Assessment] = None
+
+    @computed_field
+    @property
+    def standard(self) -> Optional[dict]:
+        return STANDARDS.get(self.standardKey)
+
     id: str
     title: str
     level: Level
     subject: str
+    levels: list[Level] = Field(default_factory=list)
+    subjects: list[str] = Field(default_factory=list)
     desc: str
-    tool: str
-    prompt: str
     memo: str = ""
     url: str = ""
+    image: str = Field("", description="대표 이미지 주소. 비어 있으면 thumb 그림을 씁니다.")
     author: str = ""
     thumb: Thumb = Thumb()
     uses: int = 0
+    views: int = 0
+    saves: int = 0
     remixes: int = 0
     badge: Optional[str] = None
     createdAt: str
@@ -109,6 +196,12 @@ class Tool(BaseModel):
     remixOf: Optional[str] = None
     original: Optional[OriginalRef] = None
     review: Optional[ReviewResult] = None
+
+    @model_validator(mode="after")
+    def _include_primary_categories(self):
+        self.levels = list(dict.fromkeys([self.level, *self.levels]))
+        self.subjects = list(dict.fromkeys([self.subject, *self.subjects]))
+        return self
 
 
 class ToolSaved(BaseModel):
@@ -136,6 +229,17 @@ class Faq(BaseModel):
 
 class BetaSignup(BaseModel):
     email: EmailStr
+
+
+class LinkPreview(BaseModel):
+    """링크의 대표 이미지·제목·설명 (페이지의 og:* 메타 태그)."""
+
+    url: str
+    title: str = ""
+    description: str = ""
+    image: str = ""
+    siteName: str = ""
+    favicon: str = ""
 
 
 class RemixRequest(BaseModel):
