@@ -7,7 +7,32 @@
 
 from pathlib import Path
 
+from app.strategy_games import build_games
+
 TOOLS = [
+    # 실제로 운영 중인 수업 도구 (링크로 등록). 대표 이미지는 사이트 첫 화면을 캡처한
+    # frontend/public/covers/whose-side.png 입니다. [ ] 안은 제작자에게 확인해 채울 값입니다.
+    {
+        "id": "whose-side",
+        "title": "whose side? 역할 추리형 토론 수업",
+        "level": "중학교",
+        "subject": "국어",
+        "desc": "역할 뒤에서 먼저 말해 보는 역할 추리형 토론 수업 게임. 선생님이 방을 만들고, 학생은 방 코드로 로그인 없이 들어옵니다. 4~8명, 약 15분.",
+        "summary": "숨은 역할을 추리하며 토론하기",
+        "players": {"min": 4, "max": 8},
+        "minutes": 15,
+        "tool": "[제작 도구]",
+        "uses": 0,
+        "remixes": 0,
+        "badge": "NEW",
+        "createdAt": "2026-12-22",
+        "thumb": {"kind": "cards", "color": "#B5651D"},
+        "image": "/covers/whose-side.png",
+        "prompt": "[만들 때 쓴 프롬프트를 제작자에게 받아 채워 주세요]",
+        "memo": "'이 테이블의 누군가는, 자기 역할이 아니다.' 학생마다 숨은 역할을 받고 토론하며 누가 어느 편인지 추리합니다. 컴퓨터와 혼자 연습하는 모드도 있습니다.",
+        "author": "익명",
+        "url": "https://yunan-henna.vercel.app/",
+    },
     {
         "id": "dictation-quiz",
         "title": "받아쓰기 연습 퀴즈",
@@ -253,31 +278,31 @@ FAQS = [
         "id": "faq-1",
         "order": 1,
         "q": "코딩을 전혀 몰라도 올릴 수 있나요?",
-        "a": "네. AI 도구로 만든 결과물의 링크나 HTML 파일, 그리고 만들 때 쓴 프롬프트만 있으면 됩니다. 코드를 직접 고칠 필요는 없습니다.",
+        "a": "네. 공개 링크나 HTML 파일을 첨부한 뒤 수업 자료를 간단히 소개해 주세요.",
     },
     {
         "id": "faq-2",
         "order": 2,
         "q": "학생 개인정보를 입력받는 도구도 올릴 수 있나요?",
-        "a": "이름, 연락처처럼 학생을 알아볼 수 있는 정보를 받거나 외부로 보내는 도구는 공개 전 점검에서 보완을 요청드립니다. [점검 기준 문서 링크]",
+        "a": "이름, 연락처처럼 학생을 알아볼 수 있는 정보를 받거나 외부로 보내는 도구는 공개 전 점검에서 보완을 요청드립니다.",
     },
     {
         "id": "faq-3",
         "order": 3,
         "q": "다른 선생님의 자료를 고쳐서 올려도 되나요?",
-        "a": "리믹스로 올리면 됩니다. 원작자 이름이 새 버전에 자동으로 함께 표시됩니다.",
+        "a": "수정과 공유가 허용된 자료인지 확인하고, 설명에 원작자와 출처를 밝혀 주세요.",
     },
     {
         "id": "faq-4",
         "order": 4,
         "q": "이용 요금이 있나요?",
-        "a": "[이용 요금 안내] 베타 기간에는 모든 기능을 무료로 쓸 수 있습니다.",
+        "a": "베타 기간에는 모든 기능을 무료로 쓸 수 있습니다.",
     },
     {
         "id": "faq-5",
         "order": 5,
         "q": "어떤 AI 도구로 만든 자료든 괜찮나요?",
-        "a": "Claude, ChatGPT, Gemini, Cursor 등 도구는 상관없습니다. 어떤 도구로 만들었는지 함께 적어 주시면 다른 선생님이 따라 하기 쉽습니다.",
+        "a": "네. 제작 도구와 관계없이 공개 링크나 HTML 파일로 올릴 수 있습니다.",
     },
 ]
 
@@ -286,6 +311,21 @@ FAQS = [
 _APP_DIR = Path(__file__).parent / "sample_apps"
 SAMPLE_HTML = {path.stem: path.read_text(encoding="utf-8") for path in _APP_DIR.glob("*.html")}
 
+_games, _apps = build_games()
+TOOLS = _games + TOOLS
+SAMPLE_HTML.update(_apps)
+
+_standards = {
+    "whose-side": "[9국01-08]", "studio-vault": "[2수01-08]", "studio-market": "[4사07-01]",
+    "studio-relay": "[4수01-06]", "studio-signal": "[6수01-04]", "studio-press": "[6국02-01]",
+    "studio-lab": "[9과08-01]", "studio-council": "[9사(일사)08-01]",
+    "studio-orbit": "[12확통03-02]", "studio-coast": "[10통사2-03-02]",
+    "studio-drawer": "[4과02-01]", "studio-words": "[6영01-03]", "studio-forge": "[6수01-01]",
+    "studio-robot": "[9정03-03]", "studio-atoll": "[9수02-05]", "studio-booth": "[9사(일사)09-01]",
+    "studio-marble": "[12확통02-04]", "studio-chain": "[4영02-03]",
+}
 for _tool in TOOLS:
+    if _tool["id"] in _standards:
+        _tool["standardKey"] = _standards[_tool["id"]]
     _tool.setdefault("status", "published")
     _tool["hasHtml"] = _tool["id"] in SAMPLE_HTML
