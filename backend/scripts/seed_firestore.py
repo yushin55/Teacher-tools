@@ -2,13 +2,16 @@
 
 사용법 (backend 폴더에서):
     python -m scripts.seed_firestore           # 없는 문서만 추가
-    python -m scripts.seed_firestore --force   # 같은 id 문서를 덮어쓰기
+    python -m scripts.seed_firestore --force   # 같은 id 문서를 덮어쓰기 (조회·저장·플레이 수는 유지)
 """
 
 import sys
 
 from app import seed_data
 from app.firebase import get_db
+
+
+COUNTERS = {"uses", "views", "saves", "remixes"}
 
 
 def main(force: bool) -> None:
@@ -21,8 +24,11 @@ def main(force: bool) -> None:
         for item in items:
             data = {k: v for k, v in item.items() if k != "id"}
             ref = db.collection(collection).document(item["id"])
-            if force or not ref.get().exists:
-                ref.set(data)
+            exists = ref.get().exists
+            if exists:
+                data = {k: v for k, v in data.items() if k not in COUNTERS}
+            if force or not exists:
+                ref.set(data, merge=exists)
                 added += 1
         print(f"{collection}: {added}/{len(items)}개 저장")
 
