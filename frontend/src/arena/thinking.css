@@ -1,0 +1,54 @@
+/* 사고 게임 일곱 개의 문제판. 색과 카드 모양은 arena.css 를 그대로 따른다. */
+.tk .ar-prompt b{font-size:1.5em;color:var(--gold)}
+.tk .ar-options b{font-size:1.45em}
+.tk-drawers{display:grid;grid-template-columns:1fr 1fr;gap:.7em}
+.tk-drawers>div{padding:.8em 1em;border:1px solid var(--felt-line);border-radius:10px;background:#0d1613}
+.tk-drawers .is-in{border-color:var(--gold)}
+.tk-drawers small,.tk-drawers b{display:block}
+.tk-drawers b{font-size:1.3em;margin-top:.2em}
+
+.tk-back{display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:50%;border:2px solid #1f262255;font-weight:900}
+.ar-words .ar-options>*{min-height:5.4em}
+
+.tk-formula{display:flex;justify-content:center;gap:.5em}
+.tk-formula span{display:grid;place-items:center;width:2.1em;height:2.1em;border:2px dashed #f3eee34d;border-radius:10px;font-size:1.6em;font-weight:900}
+.tk-formula .on{border:0;background:var(--paper);color:var(--ink)}
+.ar-forge .ar-options{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ar-forge .tk-signs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ar-options .tk-sign,.arena .ar-options>button.tk-sign:not([aria-pressed=true]):not(.ar-winner){background:#e3d6b8}
+
+.ar-robot .ar-options,.ar-marble .ar-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ar-options .tk-wall{background:repeating-linear-gradient(135deg,#1a2a25 0 9px,#24362f 9px 18px);box-shadow:none}
+.ar-options .tk-wall span{color:var(--soft)}
+.ar-options .tk-start{background:#6fbf8f}
+.ar-robot em{position:absolute;top:-.5em;right:-.3em;min-width:1.7em;padding:.1em .4em;border-radius:99px;background:#c4473a;color:#fff;font-size:.85em;font-style:normal;font-weight:900}
+
+.ar-atoll .ar-options{grid-template-columns:repeat(5,minmax(0,1fr));gap:.45em}
+.ar-atoll .ar-options>*{min-height:3em;padding:.3em}
+.ar-atoll .ar-options b{font-size:1.05em}
+.ar-options .tk-beacon,.arena .ar-options>button.tk-beacon:not([aria-pressed=true]){background:#8fc4e0}
+
+.ar-booth .ar-options{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ar-booth .ar-options>*{min-height:7em}
+
+.tk-balls{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.5em}
+.tk-balls i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;color:#fff;font-style:normal;font-weight:900;font-size:1.1em}
+.tk-balls .c0{background:#c4473a}
+.tk-balls .c1{background:#2f6fae}
+.tk-balls .c2{background:#d49a1c;color:#241905}
+
+@media(max-width:620px){
+  .tk .ar-options b{font-size:1.15em}
+  .ar-atoll .ar-options b{font-size:.82em}
+  .ar-booth .ar-options,.ar-marble .ar-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ar-booth .ar-options>*{min-height:5em}
+  .tk-balls{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .tk-formula span{font-size:1.25em}
+  .tk-drawers b{font-size:1.05em}
+}
+
+/* 고른 카드는 금색 테두리로, 정답은 금색 면으로 구분한다. */
+.arena .tk .ar-options>button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:1px;background:#ffe9b3}
+.arena .tk .ar-options>button.ar-winner:disabled{background:var(--gold)}
+.ar-atoll .ar-options b{white-space:nowrap}
+@media(max-width:620px){.ar-atoll .ar-options b{font-size:.74em;letter-spacing:-.06em}}
