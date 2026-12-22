@@ -1,0 +1,119 @@
+/* 게임 표지 · 게임 목록. 종이와 잉크 느낌: 빛 번짐·그라데이션 대신 평면 색과 얇은 선 */
+.game-art{position:relative;overflow:hidden;width:100%;aspect-ratio:1.6;background:var(--art-bg,#e6d8bd)}
+.game-art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.game-art__scene{transform-origin:50% 50%;transition:transform .5s ease}
+.game-art>span{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;padding:14px 18px 15px;background:var(--art-paper,#f6efdf);border-top:2px solid var(--art-ink,#1f2a26);font:900 clamp(20px,1.7vw,27px)/1.25 var(--serif);letter-spacing:-.04em;color:var(--art-ink,#1f2a26)}
+.game-art small,.show-strip small{font:600 14px/1.45 Pretendard,sans-serif;letter-spacing:-.02em;opacity:.85;word-break:keep-all}
+.show-strip{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;padding:14px 18px 15px;border-top:2px solid #1f2a26;background:#f6efdf;color:#1f2a26;font:900 clamp(20px,1.7vw,27px)/1.25 var(--serif);letter-spacing:-.04em}
+.show-strip small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.show-card .show-info{padding-bottom:6px}
+.show-card .game-facts{margin:0 18px 12px}
+.game-facts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;font-size:14px}
+.game-facts ul{display:flex;gap:12px;margin:0;padding:0;list-style:none;color:var(--muted);font-size:13px}
+.game-facts b{color:var(--body);font-variant-numeric:tabular-nums}
+.detail .game-facts{padding:12px 0;border-block:1px solid var(--line)}
+.game-intro{width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:0;overflow:auto;border:0;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 30px 70px -20px rgba(15,37,64,.5);word-break:keep-all}
+.game-intro::backdrop{background:rgba(15,37,64,.55)}
+.game-intro__art{position:relative}
+.game-intro__art .game-art,.game-intro__art .cover,.game-intro__art .poster{aspect-ratio:2}
+.game-intro__close{position:absolute;top:12px;right:12px;width:40px;height:40px;border:1px solid #0f254022;border-radius:50%;background:#fffffff0;color:#0f2540;font-size:15px;cursor:pointer}
+.game-intro__body{display:flex;flex-direction:column;gap:8px;padding:22px 24px 24px}
+.game-intro__meta{color:var(--accent);font-size:13px;font-weight:700}
+.game-intro h2{font:900 28px/1.3 var(--serif);letter-spacing:-.04em}
+.game-intro__body>strong{font-size:16px;line-height:1.5}
+.game-intro p{color:var(--body);font-size:15px;line-height:1.7}
+.game-intro .game-facts{margin:8px 0;padding:12px 0;border-block:1px solid var(--line)}
+.game-intro__actions{display:flex;gap:10px}
+.game-intro__actions .btn{flex:1;justify-content:center;text-align:center}
+.field-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.game-shelf{background:var(--bg-soft);color:var(--ink);min-height:90vh}
+.billboard{--bill-ink:#f3eee3;position:relative;background:#14211d;color:var(--bill-ink);border-bottom:1px solid #0b1311}
+.billboard .bill-content{padding-top:clamp(34px,4vw,60px);padding-bottom:10px}
+.bill-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:center}
+.bill-copy{animation:bill-in .45s ease-out}
+@keyframes bill-in{from{opacity:.2;transform:translateY(9px)}}
+.bill-tag{color:#e6b85c;font-size:14px;font-weight:800;letter-spacing:.02em}
+.bill-copy h1{font:900 clamp(42px,4.6vw,72px)/1.2 var(--serif);color:var(--bill-ink);letter-spacing:-.05em;margin:10px 0 14px}
+.bill-copy strong{font-size:15px;color:#d9c9a3;line-height:1.6}
+.bill-copy p{font-size:clamp(16px,1.2vw,18px);line-height:1.7;color:#c4ccc6;margin:10px 0 26px;max-width:470px}
+.bill-art{animation:bill-in .45s ease-out}
+.bill-art .game-art{border-radius:16px;box-shadow:0 1px 0 #ffffff14 inset,0 18px 40px -18px #000c}
+.bill-buttons,.shelf-heading,.shelf-tools,.show-actions,.show-info{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bill-buttons .btn--dark{background:#e6b85c;color:#1b1408}
+.bill-buttons .btn--dark:hover{background:#efc773}
+.bill-buttons .btn--line{background:transparent;color:var(--bill-ink);border-color:#f3eee355}
+.bill-buttons .btn--line:hover{border-color:var(--bill-ink)}
+.bill-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:clamp(26px,3vw,44px)}
+.bill-switch button{border:none;border-top:2px solid #f3eee32e;color:#9aa8a1;min-height:62px;background:transparent;text-align:left;cursor:pointer;font-weight:700;font-size:16px}
+.bill-switch button span{font-size:12px;margin-right:14px;opacity:.8;font-variant-numeric:tabular-nums}
+.bill-switch button[aria-pressed=true],.bill-switch button:hover{border-color:#e6b85c;color:var(--bill-ink)}
+.game-shelf .shelf-body{padding-top:36px;padding-bottom:72px}
+.shelf-heading,.show-info,.show-actions{justify-content:space-between}
+.shelf-heading h2{font-size:28px;letter-spacing:-.05em}
+.shelf-heading h2 span{font-size:18px;color:var(--accent);margin-left:4px}
+.shelf-heading .search{border:1px solid var(--line-strong);background:var(--surface)}
+.shelf-heading .search input{height:44px}
+.shelf-tools{margin:18px 0 14px}
+.shelf-subjects{display:flex;align-items:baseline;gap:14px;margin-bottom:26px}
+.shelf-subjects strong{flex:none;font-size:15px}
+.chips button:disabled{cursor:default}
+.shelf-tools .chips{margin-right:auto}
+.shelf-tools select{background:var(--surface);color:var(--ink);font:inherit;border:1px solid var(--line-strong);border-radius:8px;padding:8px 12px;font-size:14px;min-height:40px}
+.game-shelf .card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px}
+.show-card{position:relative;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s}
+.show-card:hover{border-color:var(--line-strong);transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(15,37,64,.35)}
+.show-cover{position:relative;display:block;text-decoration:none}
+.show-cover:hover .game-art__scene{transform:scale(1.04)}
+.show-card .save-btn{position:absolute;top:12px;right:12px;background:#fffffff0;border:1px solid #0f254022;border-radius:50%;color:var(--ink)}
+.show-card .save-btn[aria-pressed=true]{color:var(--accent)}
+.show-info,.show-actions{margin:0 18px;padding:14px 0;font-size:14px}
+.show-info span{color:var(--muted);font-size:13px}
+.show-card{display:flex;flex-direction:column;overflow-wrap:anywhere}
+.game-standard{margin:0 18px 14px;font-size:13px;color:var(--accent);font-weight:700}
+.show-actions{border-top:1px solid var(--line);margin-top:auto}
+.show-actions a,.show-actions>button:not(.show-launch){color:var(--body);text-decoration:none;font-weight:700}
+.show-actions>button:not(.show-launch){border:0;background:none;padding:0;cursor:pointer;font:inherit;font-weight:700}
+.show-actions>button:hover{text-decoration:underline}
+.show-launch{border:0;background:none;padding:0;cursor:pointer;font:inherit;font-weight:700}
+.show-actions a:first-child,.show-launch{color:var(--accent)}
+.show-actions a:hover,.show-launch:hover{text-decoration:underline}
+.ar-prompt{font-size:1.18em;font-weight:750;line-height:1.5;color:#f3eee3;padding:.8em 1em;border-left:4px solid var(--beam);background:#0d1613;border-radius:0 10px 10px 0}
+.ar-questions{display:flex;flex-wrap:wrap;gap:8px}
+.ar-questions button{flex:1 1 130px;font-size:.9em;padding:10px}
+.ar-questions button:disabled{opacity:1}
+.ar-questions strong{display:block}
+.ar-vault .ar-options{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ar-vault .ar-options>*{gap:2px;padding:.65em .25em}
+.ar-vault .ar-options span{font-size:2em;line-height:1.2}
+.ar-market .ar-options,.ar-relay .ar-options,.ar-case .ar-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+.challenge .ar-options>*{font-weight:750}
+@media(max-width:960px){
+  .game-shelf .card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bill-main{grid-template-columns:minmax(0,1fr)}
+  .bill-art{order:-1;max-width:560px}
+  .ar-vault .ar-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .game-shelf .card-grid{grid-template-columns:minmax(0,1fr)}
+  .field-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bill-copy h1{font-size:38px;margin:4px 0 8px}
+  .bill-copy strong{font-size:13px}
+  .bill-copy p{font-size:15px;margin:8px 0 18px}
+  .bill-buttons .btn{padding:0 16px}
+  .bill-switch{gap:7px}
+  .bill-switch button{font-size:12px;padding:8px 0;text-align:center}
+  .bill-switch button span{display:block;margin:0 0 4px}
+  .game-shelf .shelf-body{padding:26px 16px 50px}
+  .shelf-heading .search{width:100%}
+  .shelf-tools .chips{gap:6px}
+  .shelf-tools .chips button{padding:0 10px}
+  .ar-market .ar-options,.ar-relay .ar-options,.ar-case .ar-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ar-vault .ar-options>*{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.bill-copy{animation:none}.game-art__scene{transition:none}}
+.standard-choice { padding:14px; border:1px solid var(--line-strong); color:var(--body); background:var(--surface); border-radius:12px; font:inherit; line-height:1.55; text-align:left; cursor:pointer; }
+.standard-choice strong { display:block; margin-bottom:6px; font-size:14px; color:var(--accent); }
+.standard-choice:hover, .standard-choice[aria-pressed=true] { border-color:var(--accent); }
+.standard-picked .detail__tip { border-left:4px solid var(--accent); }
+.detail__tip small { display:block; margin-top:10px; }
+.cover-options__body input { max-width:100%; }
