@@ -5,6 +5,7 @@ Firestore 는 부분 문자열 검색을 지원하지 않으므로
 """
 
 from typing import Optional
+from app.curriculum import STANDARDS
 
 SORT_FIELDS = {
     "popular": "uses",
@@ -15,24 +16,28 @@ SORT_FIELDS = {
 
 def filter_tools(
     tools: list[dict],
-    level: Optional[str] = None,
-    subject: Optional[str] = None,
+    level: Optional[list[str] | str] = None,
+    subject: Optional[list[str] | str] = None,
     q: Optional[str] = None,
     sort: str = "popular",
 ) -> list[dict]:
     result = [t for t in tools if t.get("status", "published") == "published"]
 
     if level:
-        result = [t for t in result if t["level"] == level]
+        levels = {level} if isinstance(level, str) else set(level)
+        result = [t for t in result if levels.intersection(t.get("levels") or [t["level"]])]
     if subject:
-        result = [t for t in result if t["subject"] == subject]
+        subjects = {subject} if isinstance(subject, str) else set(subject)
+        result = [t for t in result if subjects.intersection(t.get("subjects") or [t["subject"]])]
     if q:
         keyword = q.strip().lower()
         result = [
             t
             for t in result
             if keyword in " ".join(
-                [t["title"], t["desc"], t["subject"], t["level"], t.get("prompt", "")]
+                [t["title"], t["desc"], *(t.get("subjects") or [t["subject"]]),
+                 *(t.get("levels") or [t["level"]]), t.get("author", ""), t.get("badge") or "",
+                 t.get("unit", ""), t.get("objective", ""), *STANDARDS.get(t.get("standardKey"), {}).values()]
             ).lower()
         ]
 
