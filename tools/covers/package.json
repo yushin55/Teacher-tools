@@ -1,0 +1,7 @@
+{
+  "name": "covers",
+  "private": true,
+  "type": "module",
+  "scripts": { "render": "node render.mjs ../../frontend/public/covers/games" },
+  "dependencies": { "three": "0.188.0" }
+}

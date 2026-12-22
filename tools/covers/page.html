@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import { render } from './kit.js'; import { scenes as a } from './scenes.js'; import { scenes as b } from './scenes2.js'; import { scenes as c } from './scenes3.js'; import { scenes as d } from './scenes4.js'; const scenes = { ...a, ...b, ...c, ...d };
+await Promise.all([...'0123456789+-×÷?!호외!먼저그래서러나마침내다음날왜냐하면결국때', 'apple'].map(c=>document.fonts.load('900 40px "Noto Serif KR"', c))).catch(()=>{});
+window.names = Object.keys(scenes); window.shoot = (n, o) => render(scenes[n], o); window.ready = true;
+</script>
