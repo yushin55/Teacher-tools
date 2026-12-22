@@ -6,7 +6,7 @@ import Marquee from './Marquee';
 
 const QUICK_LINKS = [
   { to: '/#archive', title: '수업 도구 둘러보기', sub: '학교급과 교과별로 찾기' },
-  { to: '/upload', title: '내 자료 올리기', sub: '링크나 HTML 파일과 프롬프트만 있으면 됩니다' },
+  { to: '/upload', title: '내 자료 올리기', sub: '공개 링크나 HTML 파일로 공유하기' },
   { to: '/#info', title: '처음 오셨나요', sub: '자주 묻는 질문 보기' },
 ];
 
@@ -27,15 +27,16 @@ export default function Hero({ tools, query, onSearch }) {
         <div className="hero__title">
           <span className="hero__eyebrow">교사가 만들고, 교사가 나누는 수업 도구</span>
           <h1>
-            선생님이 만든 수업 도구,
+            선생님이 만든
             <br />
-            한곳에서 찾고 나눕니다
+            수업 도구, <em className="hero__accent">한곳에서</em>
+            <br />
+            찾고 나눕니다
           </h1>
         </div>
         <div className="hero__side">
           <p>
-            바이브코딩으로 만든 수업용 웹앱과 퀴즈, 시뮬레이션을 설치 없이 실행해 보세요. 만들 때 쓴
-            프롬프트까지 함께 있어 우리 반에 맞게 고쳐 쓸 수 있습니다.
+            학교급과 교과별로 수업 도구를 찾아 바로 실행하고, 직접 만든 자료도 다른 선생님과 나눠 보세요.
           </p>
           <form className="search" role="search" onSubmit={submit}>
             <label className="search__field">
