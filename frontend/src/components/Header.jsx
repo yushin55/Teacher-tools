@@ -1,4 +1,5 @@
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import Account from './Account';
 
 export default function Header() {
   const landing = useLocation().pathname === '/';
@@ -14,9 +15,9 @@ export default function Header() {
         </div>
         <div className="header__actions">
           <Link to="/upload" className="header__login">게임 올리기</Link>
-          <Link to="/join" className="header__login">게임 참가</Link>
-          {landing ? <Link to="/main" className="btn btn--dark btn--sm">로그인</Link> :
-            <NavLink to="/my" className="btn btn--dark btn--sm">내 보관함</NavLink>}
+          {landing ? <Link to="/main" className="header__login">게임 둘러보기</Link>
+            : <NavLink to="/my" className="header__login">내 보관함</NavLink>}
+          <Account landing={landing} />
         </div>
       </nav>
     </header>

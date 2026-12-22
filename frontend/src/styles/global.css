@@ -100,6 +100,17 @@ input::placeholder { color: var(--muted); }
 .gnb a:hover { color: var(--muted); }
 .header__actions { display: flex; align-items: center; gap: 6px; }
 .header__login { font-size: 14px; color: var(--body); text-decoration: none; padding: 10px 12px; background: none; border: 0; cursor: pointer; }
+/* 로그인 · 계정 메뉴 (Account.jsx) */
+.account { position: relative; }
+.account__me { display: grid; place-items: center; width: 40px; height: 40px; margin-left: 6px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; overflow: hidden; background: var(--surface-2); color: var(--accent); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.account__me:hover, .account__me[aria-expanded="true"] { border-color: var(--accent); }
+.account__me img { display: block; width: 38px; height: 38px; object-fit: cover; }
+.account__panel { position: absolute; z-index: 5; top: calc(100% + 10px); right: 0; width: 240px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 32px rgba(15, 37, 64, .14); }
+.account__who { margin: 0 0 6px; padding: 10px 12px 14px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.account__who strong { display: block; margin-bottom: 2px; font-size: 15px; color: var(--ink); }
+.account__panel a, .account__panel button { display: block; width: 100%; padding: 11px 12px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; }
+.account__panel a:hover, .account__panel button:hover { background: var(--bg-soft); color: var(--accent); }
+.account__alert p { margin: 0; padding: 10px 12px; font-size: 14px; line-height: 1.6; color: var(--ink); }
 
 /* 첫 화면 */
 .hero__inner {

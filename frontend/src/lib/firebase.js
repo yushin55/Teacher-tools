@@ -1,20 +1,22 @@
-// Firebase 웹 SDK 초기화 (로그인용).
+// Firebase 웹 SDK (Google 로그인용). 용량이 커서 useAuth.js 가 필요할 때 따로 불러옵니다.
 // 데이터 읽기·쓰기는 백엔드가 Admin SDK 로 처리하므로 여기서는 Auth 만 씁니다.
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 
-const config = {
+const auth = getAuth(initializeApp({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
-};
+}));
+auth.languageCode = 'ko';
 
-// .env 에 키가 없으면 Firebase 없이 화면만 동작합니다.
-export const isFirebaseConfigured = Boolean(config.apiKey && config.projectId);
+// 학교 공용 PC 에서 다른 선생님 계정으로 바로 들어가지 않도록 매번 계정을 고르게 합니다.
+const google = new GoogleAuthProvider();
+google.setCustomParameters({ prompt: 'select_account' });
 
-export const firebaseApp = isFirebaseConfigured ? initializeApp(config) : null;
-export const auth = firebaseApp ? getAuth(firebaseApp) : null;
-export const googleProvider = new GoogleAuthProvider();
+export const watchUser = (onUser) => onAuthStateChanged(auth, onUser);
+export const login = () => signInWithPopup(auth, google);
+export const logout = () => signOut(auth);
