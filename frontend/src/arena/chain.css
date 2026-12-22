@@ -1,0 +1,24 @@
+/* 영어 끝말잇기: 낱말 카드가 기차처럼 이어진다. */
+.ch-train{display:flex;flex-wrap:wrap;gap:.6em .5em;max-height:15.5em;overflow:auto;padding:.2em .2em .5em}
+.ch-train.is-all{max-height:22em;justify-content:center}
+.ch-train>div{display:grid;gap:.1em;min-width:5.4em;padding:.5em .85em;border-radius:10px;background:var(--paper);box-shadow:0 3px 0 #0000004d;text-align:left}
+.arena .ch-train strong{color:var(--ink);font-size:1.3em;line-height:1.2;font-weight:850}
+.arena .ch-train strong b{color:#c4473a}
+.arena .ch-train small{color:#4a4238;font-size:.8em;font-weight:600}
+.ch-train span{color:#7a7060;font-size:.72em}
+.ch-train .is-open{background:#24362f}
+.arena .ch-train .is-open :is(strong,small,span){color:var(--cream)}
+.arena .ch-train .is-open strong b{color:var(--gold)}
+.ch-now{display:flex;align-items:center;gap:1.1em;padding:1em;border:1px solid var(--felt-line);border-radius:12px;background:#0d1613}
+.is-mine .ch-now{border-color:var(--gold)}
+.ch-letter{flex:none;display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:.25em;background:var(--gold);color:#1b1408;font-size:clamp(2.6rem,4.6vw,5rem);font-weight:900;line-height:1}
+.ch-form{display:flex;gap:.6em}
+.arena .ch-form input{flex:1;min-width:0;font-size:1.5em;font-weight:800;border:2px solid var(--gold);background:#0b1210}
+.ch-form button{flex:none}
+.arena .ch-help{justify-content:flex-start}
+.ar-list .is-turn{border-color:var(--gold)!important}
+@media(max-width:620px){
+  .ch-train{max-height:11em;font-size:.9em}
+  .ch-now{padding:.75em;gap:.8em}
+  .arena .ch-help button{flex:1;font-size:.9em;padding:.6em .4em}
+}
