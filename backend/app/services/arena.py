@@ -1,0 +1,274 @@
+"""One classroom match. Only the server holds solutions and sealed votes."""
+import random
+import secrets
+import time
+
+from fastapi import HTTPException
+
+from app.strategy_games import GAMES
+from app.services import textbook, thinking
+from app.services.challenges import COUNTS, NEWS, challenge, evidence_for, settle
+
+CATALOG = {game[0]: game for game in GAMES}
+STORIES = [
+    ["화단의 흙이 바싹 말랐다.", "그래서 빗물을 모으기로 했다.", "이를 위해 빈 통을 마당에 놓았다.", "다음 날 통에 고인 물을 화단에 주었다."],
+    ["도서관에서 낡은 지도를 찾았다.", "그 지도 뒤에는 암호가 있었다.", "암호를 풀자 종탑의 위치가 나왔다.", "그곳에 가 보니 편지가 있었다."],
+    ["강에 쓰레기가 늘었다.", "이를 조사하러 학생들이 강변에 갔다.", "조사 결과 가장 많은 쓰레기는 병이었다.", "이 결과를 바탕으로 병 수거함을 설치했다."],
+]
+PROJECTS = [
+    ["마을버스",4,5,0,2], ["도시 숲",4,0,6,1], ["돌봄 교실",4,0,1,6],
+    ["자전거길",3,3,3,0], ["무장애 보도",3,3,0,3], ["그늘 쉼터",3,0,3,3],
+    ["공유 정류장",2,2,1,1], ["텃밭 교실",2,0,2,2],
+]
+ROUTES = [
+    [[1,2,20,3],[3,4,16,4],[1,4,40,5]],
+    [[2,3,24,6],[1,3,45,3],[5,6,18,5]],
+    [[1,5,80,6],[3,5,25,4],[4,5,20,3]],
+    [[3,8,48,4],[1,2,34,2],[7,8,24,7]],
+]
+
+
+def require(condition, message):
+    if not condition:
+        raise HTTPException(409, message)
+
+
+class Match:
+    def __init__(self, game, mode, seconds, book=None):
+        self.book = book  # 교과서 내용으로 바꾼 문제. 없으면 기본 문제
+        self.game, self.mode, self.seconds = game, mode, seconds
+        self.owner = secrets.token_urlsafe(24)
+        self.touched = time.monotonic()
+        self.players = {}
+        self.reset()
+
+    def reset(self):
+        self.phase = "lobby"
+        self.index = 0
+        self.total = {"orbit": 4, "coast": 5, **COUNTS, **thinking.TOTAL}.get(self.game, 3)
+        if self.book:
+            self.total = textbook.total(self.game, self.book)
+        self.problem = {}
+        self.votes = {}
+        self.results = {}
+        self.history = {}  # 참가자별 라운드 기록. 끝난 뒤 진행자의 평가표에만 쓴다
+        self.feedback = ""
+        self.deadline = 0
+        self.stock = 0
+        self.hints = []
+        self.round = {}
+        self.study_until = 0
+        for p in self.players.values():
+            p["points"] = 0
+
+    def join(self, name):
+        require(self.phase == "lobby", "이미 시작한 경기입니다.")
+        require(len(self.players) < (12 if self.mode == "team" else 40), "참가 정원이 찼습니다.")
+        require(name and all(p["name"] != name for p in self.players.values()), "다른 별명을 입력하세요.")
+        token = secrets.token_urlsafe(24)
+        self.players[token] = {"name": name, "points": 0}
+        return token
+
+    def begin(self):
+        self.phase = "play"
+        self.index += 1
+        self.results, self.votes, self.feedback = {}, {}, ""
+        self.deadline = time.monotonic() + self.seconds
+        self.hints = []
+        i = self.index - 1
+        if self.game in thinking.TOTAL:
+            self.round = (textbook.make(self.game, self.book, i) if self.book else
+                          thinking.make(self.game, i, len(self.players)))
+            self.problem, self.answer, self.hints = self.round["problem"], self.round["answer"], self.round["hints"]
+            if self.game == "words":
+                self.study_until = time.monotonic() + thinking.STUDY
+                self.deadline += thinking.STUDY
+        elif self.game in COUNTS:
+            self.problem, self.answer, self.explanation = (
+                textbook.make_case(self.book, i) if self.book else challenge(self.game, i))
+            if self.game == "case":
+                self.evidence = textbook.answers(self.book[i]) if self.book else evidence_for(i)
+        elif self.game == "signal":
+            base = i * 12
+            self.answer = random.randrange(12)
+            n = self.answer + base + 1
+            self.hints = ["홀수" if n % 2 else "짝수", f"3으로 나눈 나머지 {n % 3}",
+                          f"{base+6}보다 큼" if n > base+6 else f"{base+6} 이하"]
+            self.problem = {"options": list(range(base+1, base+13)), "clues": self.hints[:1]}
+        elif self.game == "press":
+            lines = (self.book or STORIES)[i]
+            cards = random.sample(lines, len(lines))
+            if cards == lines:
+                cards.reverse()
+            self.answer = [cards.index(line) for line in lines]
+            self.problem = {"options": cards}
+        elif self.game == "lab":
+            self.answer = random.randrange(8)
+            lo, hi = 0, 7
+            for _ in range(3):
+                mid = (lo + hi) // 2
+                volume = random.choice([10, 20, 30])
+                mass = (9 + mid*2)*volume//10
+                floats = self.answer > mid
+                self.hints.append(f"{mass}g / {volume}mL  ·  " + ("↑ 뜸" if floats else "↓ 가라앉음"))
+                if floats:
+                    lo = mid + 1
+                else:
+                    hi = mid
+            self.problem = {"options": [f"{(8+2*j)/10:.1f}" for j in range(8)], "clues": self.hints[:1]}
+        elif self.game == "orbit":
+            options = random.sample((self.book or ROUTES)[i], 3)
+            self.values = [a*r/b-c for a,b,r,c in options]
+            self.answer = self.values.index(max(self.values))
+            self.problem = {"options": options}
+        elif self.game == "council":
+            self.problem = {"options": PROJECTS, "needs": [[5,5,5],[4,8,5],[5,4,8]][i]}
+        else:
+            count = len(self.players)
+            if i == 0:
+                self.stock = count * 10
+            self.problem = {"options": [1,2,3,4,5], "stock": self.stock, "goal": 5*count, "growth": 3*count}
+
+    def submit(self, token, index, picks):
+        require(self.phase == "play" and index == self.index and time.monotonic() < self.deadline,
+                "제출 시간이 끝났습니다.")
+        require(token not in self.votes, "이미 제출했습니다.")
+        n = len(self.problem["options"])
+        require(picks and len(set(picks)) == len(picks) and all(0 <= x < n for x in picks), "선택을 확인하세요.")
+        if self.game in thinking.TOTAL:
+            require(time.monotonic() >= self.study_until, "카드가 뒤집힌 뒤 선택하세요.")
+            message = thinking.check(self.game, self.problem, picks)
+            require(not message, message)
+        elif self.game == "vault":
+            require(len(picks) == 3, "세 장을 선택하세요.")
+        elif self.game == "council":
+            require(sum(PROJECTS[x][1] for x in picks) <= 12, "예산 12칸을 초과했습니다.")
+        else:
+            require(len(picks) == (n if self.game == "press" else 1), "선택을 완료하세요.")
+        self.votes[token] = (picks, len(self.problem.get("clues", [])))
+
+    def reveal(self):
+        self.phase = "reveal"
+        if self.game in thinking.TOTAL:
+            everyone = [picks for picks, _ in self.votes.values()]
+            for token, (picks, used) in self.votes.items():
+                gain, label = thinking.score(self.game, self.problem, self.answer, picks, used, everyone)
+                self.players[token]["points"] += gain
+                self.results[token] = {"gain": gain, "choice": label}
+            extra, self.feedback = thinking.settle(self.game, self.round, everyone)
+            self.problem = {**self.problem, **extra}
+            return
+        options = self.problem["options"]
+        if self.game in {"lab", "signal", "orbit"}:
+            self.problem["correct"] = self.answer
+        if self.game == "press":
+            self.problem["order"] = self.answer
+        if self.game in COUNTS:
+            self.problem["solution"] = self.answer
+            self.feedback = self.explanation
+            if self.game == "market":
+                self.problem["delta"] = NEWS[self.index-1][1]+[0]
+        elif self.game == "coast":
+            total = sum(p[0]+1 for p,_ in self.votes.values())
+            left = max(0, self.stock-total)
+            count = len(self.players)
+            growth = 0 if not left else (count if left < 3*count else 3*count)
+            self.stock = min(count*14, left+growth)
+            self.feedback = f"총 어획 {total} · 회복 {self.stock-left} · 남은 물고기 {self.stock}마리"
+            if not self.stock:
+                self.total = self.index
+        elif self.game == "press":
+            self.feedback = "원문 순서  " + " → ".join("ABCDE"[x] for x in self.answer)
+        elif self.game == "council":
+            self.feedback = "세 목표 충족 시 10점 + 남긴 예산, 미달 시 충족한 목표당 2점"
+        elif self.game == "orbit":
+            self.feedback = "기대 순이익  " + "   ·   ".join(f"{'ABC'[i]}  {v:g}" for i,v in enumerate(self.values))
+        else:
+            self.problem["clues"] = self.hints
+            self.feedback = "정답  " + str(options[self.answer]) + (" g/mL" if self.game == "lab" else "번 신호탑")
+        for token, (picks, used) in self.votes.items():
+            if self.game in COUNTS:
+                gain = settle(self.game, self.index-1, picks, self.answer)
+                label = "·".join(str(x+1) for x in sorted(picks)) if self.game=="vault" else str(options[picks[0]]).split(" · ")[0]
+                if self.game == "case":
+                    label = "ABCD"[picks[0]]
+            elif self.game == "coast":
+                gain = picks[0]+1 if total <= self.problem["stock"] else 0
+                label = f"{picks[0]+1}마리"
+            elif self.game == "council":
+                cost, *stats = [sum(PROJECTS[x][j] for x in picks) for j in range(1,5)]
+                hits = sum(v >= goal for v,goal in zip(stats, self.problem["needs"]))
+                gain = 22-cost if hits == 3 else hits*2
+                label = "·".join(str(x+1) for x in picks)
+            elif self.game == "press":
+                gain = 10 if picks == self.answer else sum(a == b for a,b in zip(picks,self.answer))
+                label = "".join("ABCDE"[x] for x in picks)
+            elif self.game == "orbit":
+                gain = 10 if picks[0] == self.answer else 0
+                label = "ABC"[picks[0]]
+            else:
+                gain = 12-2*used if picks[0] == self.answer else 0
+                label = str(options[picks[0]])
+            self.players[token]["points"] += gain
+            self.results[token] = {"gain":gain, "choice":label}
+
+    def control(self, action, index, phase):
+        require(self.index == index and self.phase == phase, "화면을 갱신한 뒤 다시 시도하세요.")
+        if action == "start" and self.phase == "lobby":
+            require(self.players, "참가자가 필요합니다.")
+            self.begin()
+        elif action.startswith("ask-") and self.phase == "play" and self.game == "case":
+            key = action[4:]
+            opened = self.problem["opened"]
+            require(key in ("0","1","2","3","4") and key not in opened and len(opened)<3, "질문을 확인하세요.")
+            opened[key] = self.evidence[int(key)]
+        elif action == "hint" and self.phase == "play":
+            shown = len(self.problem.get("clues", []))
+            require(shown < len(self.hints), "모든 단서가 공개되었습니다.")
+            self.problem["clues"] = self.hints[:shown+1]
+            if self.game == "atoll":
+                self.problem["shown"] = self.round["extra"]["beacons"][:shown+1]
+        elif action == "extend" and self.phase == "play":
+            self.deadline = max(self.deadline, time.monotonic())+30
+        elif action == "reveal" and self.phase == "play":
+            self.reveal()
+            for key in self.players:
+                self.keep(key, self.results.get(key))
+        elif action == "next" and self.phase == "reveal":
+            if self.index == self.total:
+                self.phase = "final"
+                if self.game == "coast":
+                    win = self.stock >= self.problem["goal"] and all(p["points"] >= 12 for p in self.players.values())
+                    self.feedback = ("공동 생존 성공" if win else "공동 목표 미달") + f" · 잔여 자원 {self.stock}마리"
+            else:
+                self.begin()
+        elif action == "restart" and self.phase == "final":
+            self.reset()
+        else:
+            raise HTTPException(409, "지금은 사용할 수 없습니다.")
+
+    def keep(self, token, result):
+        self.history.setdefault(token, []).append(result)
+
+    def view(self, token):
+        host = token == self.owner
+        if not host and token not in self.players:
+            raise HTTPException(403, "참가 정보를 확인하세요.")
+        self.touched = time.monotonic()
+        problem = self.problem
+        if self.game == "words" and self.phase == "play":
+            study = self.study_until - time.monotonic()
+            # 외우는 동안에는 문제를, 뒤집힌 뒤에는 낱말을 보내지 않는다.
+            problem = ({"options": problem["options"], "study": study} if study > 0 else
+                       {**problem, "options": [""]*len(problem["options"])})
+        players = [{**p, "submitted":key in self.votes, **self.results.get(key,{})}
+                   for key,p in self.players.items()]
+        if host and self.phase == "final":
+            for p, key in zip(players, self.players):
+                p["history"] = self.history.get(key, [])
+        return dict(game=self.game, book=bool(self.book), title=CATALOG[self.game][1], question=CATALOG[self.game][-1],
+                    phase=self.phase, mode=self.mode, index=self.index, total=self.total, host=host,
+                    me=None if host else self.players[token]["name"], seconds=self.seconds,
+                    remaining=max(0, self.deadline-time.monotonic()) if self.phase=="play" else 0,
+                    players=sorted(players,key=lambda p:-p["points"]), problem=problem, feedback=self.feedback)
+
