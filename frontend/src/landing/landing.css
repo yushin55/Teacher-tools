@@ -61,7 +61,9 @@ body:has(.lp) .header { background: rgba(255, 255, 255, .96); } /* 어두운 구
 .lp .lp-search input { flex: 1; min-width: 0; height: 50px; padding: 0 12px; border: 0; outline: 0; background: none; font: inherit; font-size: 17px; color: var(--ink); }
 .lp-search button { flex: none; height: 50px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 650; cursor: pointer; transition: background .2s; }
 .lp-search button:hover { background: var(--accent); }
-.lp-open__join { margin-top: 18px; padding: 6px; font-size: 15px; color: var(--muted); text-underline-offset: 4px; }
+.lp-open__go { margin-top: 24px; background: var(--accent); }
+.lp-open__go:hover { background: var(--accent-hover); }
+.lp-open__join { margin-top: 12px; padding: 6px; font-size: 15px; color: var(--muted); text-underline-offset: 4px; }
 
 /* 목록을 불러오기 전에도 표지 띠의 자리를 비워 둡니다 (.marquee 높이) */
 .lp-open__strip { flex: none; min-height: 249px; }

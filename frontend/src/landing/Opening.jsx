@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Marquee from '../components/Marquee';
-import { SearchIcon } from '../components/Icons';
+import { ArrowRightIcon, SearchIcon } from '../components/Icons';
 import Words from './Words';
 
 // 첫 화면: 한 문장 + 검색 + 흘러가는 게임 표지
@@ -36,6 +36,7 @@ export default function Opening({ tools }) {
           />
           <button type="submit">게임 찾기</button>
         </form>
+        <Link to="/main" className="lp-btn lp-open__go">게임 둘러보기 <ArrowRightIcon size={18} /></Link>
         <Link to="/join" className="lp-open__join">참가 코드를 받은 학생이라면</Link>
       </div>
       <div className="lp-open__strip"><Marquee tools={tools} /></div>
