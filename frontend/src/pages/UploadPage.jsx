@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import AssessmentFields, { assessmentPayload, EMPTY_ASSESSMENT } from '../components/AssessmentFields';
+import { AssessMarks } from '../components/Assessment';
+import Cover from '../components/Cover';
+import CategoryChoices from '../components/CategoryChoices';
 import ReviewBox from '../components/ReviewBox';
-import Thumb from '../components/Thumb';
+import Poster from '../components/Poster';
 import {
-  AI_TOOLS,
   LEVELS,
   MAX_HTML_LENGTH,
   STATUS_LABEL,
@@ -13,18 +16,32 @@ import {
 } from '../constants/filters';
 import { api } from '../lib/api';
 import { getAuthorName, getToken, saveMine, setAuthorName } from '../lib/storage';
+import { toolLevels, toolSubjects } from '../utils/tools';
+
+const SUBJECT_OPTIONS = [
+  ...SUBJECTS.slice(1), '도덕', '통합교과', '실과', '음악', '미술', '체육', '기술·가정',
+  '정보', '교양', '제2외국어', '한문', '과학계열전문', '체육계열전문', '예술계열전문',
+];
 
 const EMPTY_FORM = {
+  isGame: true,
+  unit: '',
+  objective: '',
+  standardKey: '',
   title: '',
-  level: '초등',
-  subject: '국어',
+  levels: ['초등'],
+  subjects: ['국어'],
+  standard: null,
+  playersMin: '',
+  playersMax: '',
+  minutes: '',
+  assessment: EMPTY_ASSESSMENT,
   desc: '',
   mode: 'html', // 'html' | 'url'
   html: '',
   htmlName: '',
   url: '',
-  tool: 'Claude',
-  prompt: '',
+  image: '', // 대표 이미지 주소 (링크 미리보기에서 가져오거나 직접 입력)
   memo: '',
   thumb: { kind: 'quiz', color: THUMB_COLORS[0] },
   author: '',
@@ -32,47 +49,50 @@ const EMPTY_FORM = {
 };
 
 // 서버로 보낼 값
-function toPayload(form, remixOf) {
+function toPayload(form) {
   return {
+    isGame: form.isGame,
+    unit: form.unit,
+    objective: form.objective,
+    standardKey: form.standardKey,
     title: form.title,
-    level: form.level,
-    subject: form.subject,
+    level: form.levels[0],
+    subject: form.subjects[0],
+    levels: form.levels,
+    subjects: form.subjects,
+    players: form.playersMin && form.playersMax ? { min: Number(form.playersMin), max: Number(form.playersMax) } : null,
+    minutes: Number(form.minutes) || null,
+    assessment: assessmentPayload(form.assessment),
     desc: form.desc,
-    tool: form.tool,
-    prompt: form.prompt,
     memo: form.memo,
     url: form.mode === 'url' ? form.url.trim() : '',
     html: form.mode === 'html' ? form.html : '',
+    image: form.image.trim(),
     author: form.author,
     thumb: form.thumb,
-    remixOf: remixOf || null,
     sourceConfirmed: form.sourceConfirmed,
   };
 }
 
-// 자료 올리기 / 리믹스해서 올리기(?remix=id) / 수정(?edit=id)
+// 수정할 때만 기존 자료를 불러옵니다.
 export default function UploadPage() {
   const [params] = useSearchParams();
   const editId = params.get('edit');
-  const remixId = params.get('remix');
-  // key: 주소가 바뀌면(새로 올리기 ↔ 수정) 폼을 처음부터
-  return <UploadForm key={`${editId}-${remixId}`} editId={editId} remixId={remixId} />;
+  return <UploadForm key={editId || 'new'} editId={editId} initialMode={params.get('mode') === 'url' ? 'url' : 'html'} />;
 }
 
-function UploadForm({ editId, remixId }) {
-  const location = useLocation();
-  const [form, setForm] = useState(() => ({ ...EMPTY_FORM, author: getAuthorName() }));
-  const [source, setSource] = useState({ loading: Boolean(editId || remixId), error: '', original: null });
+function UploadForm({ editId, initialMode }) {
+  const [form, setForm] = useState(() => ({ ...EMPTY_FORM, mode: initialMode, author: getAuthorName() }));
+  const [source, setSource] = useState({ loading: Boolean(editId), error: '', original: null });
   const [review, setReview] = useState(null);
   const [reviewedPayload, setReviewedPayload] = useState('');
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
   const [result, setResult] = useState(null);
+  const [preview, setPreview] = useState({ loading: false, error: '', data: null, url: '' });
 
   const editToken = editId ? getToken(editId) : null;
-  const remixOf = editId ? null : remixId;
 
-  // 수정 / 리믹스: 원래 자료 불러와서 채우기
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -84,7 +104,13 @@ function UploadForm({ editId, remixId }) {
           if (cancelled) return;
           setForm({
             ...EMPTY_FORM,
-            ...pick(tool, ['title', 'level', 'subject', 'desc', 'tool', 'prompt', 'memo', 'author', 'thumb']),
+            ...pick(tool, ['title', 'desc', 'memo', 'author', 'thumb', 'image', 'isGame', 'unit', 'objective', 'standardKey', 'standard']),
+            playersMin: tool.players?.min ?? '',
+            playersMax: tool.players?.max ?? '',
+            minutes: tool.minutes ?? '',
+            assessment: tool.assessment?.criteria.length ? tool.assessment : EMPTY_ASSESSMENT,
+            levels: toolLevels(tool),
+            subjects: toolSubjects(tool),
             mode: tool.hasHtml ? 'html' : 'url',
             html,
             htmlName: tool.hasHtml ? '지금 올라가 있는 HTML' : '',
@@ -92,33 +118,18 @@ function UploadForm({ editId, remixId }) {
             sourceConfirmed: true,
           });
           setSource({ loading: false, error: '', original: tool.original });
-        } else if (remixId) {
-          const original = await api.getTool(remixId);
-          if (cancelled) return;
-          setForm((prev) => ({
-            ...prev,
-            level: original.level,
-            subject: original.subject,
-            tool: original.tool,
-            thumb: original.thumb,
-            // AI 로 고친 프롬프트를 가져왔으면 그걸, 아니면 원작 프롬프트
-            prompt: location.state?.prompt || original.prompt,
-          }));
-          setSource({ loading: false, error: '', original });
         }
       } catch (err) {
         if (!cancelled) setSource({ loading: false, error: err.message, original: null });
       }
     }
-    if (editId || remixId) load();
+    if (editId) load();
     return () => {
       cancelled = true;
     };
-    // location.state 는 처음 한 번만 씁니다.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editId, remixId, editToken]);
+  }, [editId, editToken]);
 
-  const payload = useMemo(() => toPayload(form, remixOf), [form, remixOf]);
+  const payload = useMemo(() => toPayload(form), [form]);
   const reviewStale = review && reviewedPayload !== JSON.stringify(payload);
 
   const set = (patch) => {
@@ -126,6 +137,35 @@ function UploadForm({ editId, remixId }) {
     setMessage('');
   };
   const field = (name) => ({ value: form[name], onChange: (e) => set({ [name]: e.target.value }) });
+  function setCategories(levels, subjects) {
+    const { standard } = form;
+    const keepStandard = standard && levels.includes(standard.level) && subjects.includes(standard.subject);
+    set({ levels, subjects, standard: keepStandard ? standard : null, standardKey: keepStandard ? standard.key : '' });
+  }
+
+  // 링크의 대표 이미지·제목·설명을 가져와 비어 있는 칸만 채웁니다. (선생님이 쓴 내용은 덮어쓰지 않음)
+  const loadPreview = async () => {
+    const url = form.url.trim();
+    if (!/^https?:\/\/[^\s]+\.[^\s]+/.test(url)) {
+      setPreview({ loading: false, error: 'http:// 또는 https:// 로 시작하는 주소를 넣어 주세요.', data: null, url });
+      return;
+    }
+    setPreview({ loading: true, error: '', data: null, url });
+    try {
+      const data = await api.linkPreview(url);
+      setPreview({ loading: false, error: '', data, url });
+      setForm((prev) => prev.mode !== 'url' || prev.url.trim() !== url ? prev : ({
+        ...prev,
+        title: prev.title || data.title.slice(0, 60),
+        desc: prev.desc || data.description.slice(0, 200),
+        image: prev.image || data.image,
+      }));
+    } catch (err) {
+      setPreview({ loading: false, error: err.message, data: null, url });
+    }
+  };
+
+  const previewHint = preview.error || (preview.data ? '비어 있는 항목을 채웠습니다. 내용을 확인해 주세요.' : '');
 
   const readHtmlFile = (file) => {
     if (!file) return;
@@ -178,7 +218,7 @@ function UploadForm({ editId, remixId }) {
     }
   };
 
-  const heading = editId ? '자료 수정하기' : remixId ? '리믹스해서 올리기' : '자료 올리기';
+  const heading = (form.isGame ? '게임' : '자료') + (editId ? ' 수정하기' : ' 올리기');
 
   if (result) return <UploadResult result={result} edited={Boolean(editId)} />;
 
@@ -207,12 +247,8 @@ function UploadForm({ editId, remixId }) {
   return (
     <div className="container page">
       <div className="page-head">
-        <span className="eyebrow">UPLOAD</span>
         <h1>{heading}</h1>
-        <p>
-          로그인 없이 올릴 수 있습니다. 수정·삭제 권한은 <strong>지금 쓰는 브라우저</strong>에 저장되니, 같은 브라우저에서
-          관리해 주세요.
-        </p>
+        <p>수정과 삭제는 자료를 올린 브라우저에서만 가능합니다.</p>
       </div>
 
       {source.original && (
@@ -225,61 +261,19 @@ function UploadForm({ editId, remixId }) {
 
       <div className="upload">
         <form className="upload__form" onSubmit={submit}>
-          {/* 1. 기본 정보 */}
           <fieldset className="form-section">
-            <legend>기본 정보</legend>
-            <label className="field">
-              <span className="field__label">제목</span>
-              <input required minLength={2} maxLength={60} placeholder="예: 모둠 발표 타이머" {...field('title')} />
+            <legend>01  파일 또는 링크</legend>
+            <label className="check">
+              <input type="checkbox" checked={form.isGame} onChange={e=>set({isGame:e.target.checked})}/>
+              <span>공개 후 교실 게임 목록에 공유하기</span>
             </label>
-            <div className="field">
-              <span className="field__label">학교급</span>
-              <div className="seg" role="radiogroup" aria-label="학교급">
-                {LEVELS.slice(1).map((lv) => (
-                  <button
-                    key={lv}
-                    type="button"
-                    role="radio"
-                    aria-checked={form.level === lv}
-                    onClick={() => set({ level: lv })}
-                  >
-                    {lv}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <label className="field">
-              <span className="field__label">교과</span>
-              <select {...field('subject')}>
-                {SUBJECTS.slice(1).map((sb) => (
-                  <option key={sb}>{sb}</option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              <span className="field__label">
-                한 줄 설명 <small>{form.desc.length}/200</small>
-              </span>
-              <textarea
-                required
-                minLength={5}
-                maxLength={200}
-                rows={2}
-                placeholder="어떤 수업에서, 어떻게 쓰는 도구인지 적어 주세요."
-                {...field('desc')}
-              />
-            </label>
-          </fieldset>
-
-          {/* 2. 실행 방법 */}
-          <fieldset className="form-section">
-            <legend>실행 방법</legend>
+            <small className="field__hint">선택을 해제하면 일반 자료로 등록됩니다. 공개된 자료는 링크로 누구나 볼 수 있습니다.</small>
             <div className="seg" role="radiogroup" aria-label="실행 방법">
               <button type="button" role="radio" aria-checked={form.mode === 'html'} onClick={() => set({ mode: 'html' })}>
-                HTML 파일 올리기
+                HTML 파일
               </button>
               <button type="button" role="radio" aria-checked={form.mode === 'url'} onClick={() => set({ mode: 'url' })}>
-                링크로 올리기
+                공개 링크
               </button>
             </div>
 
@@ -291,7 +285,7 @@ function UploadForm({ editId, remixId }) {
                   <span>
                     {form.html
                       ? `${(form.html.length / 1000).toFixed(1)}KB · 다른 파일을 고르면 바뀝니다`
-                      : 'AI가 만들어 준 .html 파일 하나. 올리면 다른 선생님이 설치 없이 바로 실행할 수 있습니다.'}
+                      : '브라우저에서 실행할 .html 또는 .htm 파일 1개'}
                   </span>
                 </label>
                 <details className="paste">
@@ -309,81 +303,141 @@ function UploadForm({ editId, remixId }) {
               <label className="field">
                 <span className="field__label">실행 링크</span>
                 <input type="url" placeholder="https://" required {...field('url')} />
-                <span className="field__hint">Claude 아티팩트, Canva, 패들렛처럼 이미 공개된 주소를 넣어 주세요.</span>
+                <span className="field__hint">다른 선생님도 열 수 있는 공개 주소를 입력해 주세요.</span>
               </label>
+            )}
+            {form.mode === 'url' && (
+              <div className="link-fetch">
+                <div className="link-fetch__row">
+                  <button
+                    type="button"
+                    className="btn btn--line btn--sm"
+                    onClick={loadPreview}
+                    disabled={preview.loading}
+                  >
+                    {preview.loading ? '불러오는 중…' : '링크 정보 불러오기'}
+                  </button>
+                  <span className={`field__hint${preview.error ? ' status--error' : ''}`} role="status">
+                    {preview.url === form.url.trim() && previewHint}
+                  </span>
+                </div>
+              </div>
             )}
           </fieldset>
 
-          {/* 3. 만든 방법 */}
           <fieldset className="form-section">
-            <legend>만든 방법</legend>
+            <legend>02  {form.isGame?'게임':'자료'} 소개</legend>
             <label className="field">
-              <span className="field__label">제작에 쓴 AI 도구</span>
-              <input required maxLength={30} list="ai-tools" {...field('tool')} />
-              <datalist id="ai-tools">
-                {AI_TOOLS.map((t) => (
-                  <option key={t} value={t} />
-                ))}
-              </datalist>
-            </label>
-            <label className="field">
-              <span className="field__label">만들 때 쓴 프롬프트</span>
-              <textarea
-                required
-                minLength={10}
-                maxLength={5000}
-                rows={7}
-                placeholder={'예: 초등 3학년 분수 수업용 웹앱을 만들어 줘.\n- 조각을 누르면 색이 칠해지고\n- 두 분수의 크기를 비교'}
-                {...field('prompt')}
-              />
+              <span className="field__label">제목</span>
+              <input required minLength={2} maxLength={60} placeholder="예: 분수 카드 대결" {...field('title')} />
             </label>
             <label className="field">
               <span className="field__label">
-                제작자 메모 <small>선택</small>
+                한 줄 설명 <small>{form.desc.length}/200</small>
               </span>
-              <input maxLength={300} placeholder="수업에서 써 보니 어땠는지, 고쳐 쓸 때 팁" {...field('memo')} />
+              <textarea
+                required
+                minLength={5}
+                maxLength={200}
+                rows={2}
+                placeholder="어떤 수업에서, 어떻게 쓰는 도구인지 적어 주세요."
+                {...field('desc')}
+              />
+            </label>
+            <div className="field-row">
+              <label className="field">
+                <span className="field__label">최소 인원 {!form.isGame && <small>선택</small>}</span>
+                <input type="number" min={1} max={200} required={form.isGame || Boolean(form.playersMax)} placeholder="예: 2" {...field('playersMin')} />
+              </label>
+              <label className="field">
+                <span className="field__label">최대 인원 {!form.isGame && <small>선택</small>}</span>
+                <input type="number" min={form.playersMin || 1} max={200} required={form.isGame || Boolean(form.playersMin)} placeholder="예: 30" {...field('playersMax')} />
+              </label>
+              <label className="field">
+                <span className="field__label">걸리는 시간(분) <small>선택</small></span>
+                <input type="number" min={1} max={300} placeholder="예: 15" {...field('minutes')} />
+              </label>
+            </div>
+          </fieldset>
+          <fieldset className="form-section">
+            <legend>03  교육과정 연동</legend>
+            <small className="field__hint">학교급과 교과를 각각 하나 이상 선택해 주세요.</small>
+            <div className="field">
+              <span className="field__label">학교급 <small>복수 선택</small></span>
+              <CategoryChoices label="학교급" options={LEVELS.slice(1)} selected={form.levels}
+                onChange={levels => setCategories(levels, form.subjects)} required />
+            </div>
+            <details className="cover-options">
+              <summary>교과 <small>{form.subjects.join(' · ')}</small></summary>
+              <div className="cover-options__body">
+                <CategoryChoices label="교과" options={[...new Set([...SUBJECT_OPTIONS, ...form.subjects])]}
+                  selected={form.subjects} onChange={subjects => setCategories(form.levels, subjects)} required />
+              </div>
+            </details>
+            <label className="field">교과서 단원
+              <input maxLength={70} placeholder="예: 3단원 분수의 덧셈과 뺄셈" {...field('unit')}/>
+            </label>
+            <label className="field">수업 목표
+              <textarea rows={2} maxLength={180} placeholder="예: 분모가 같은 두 분수의 합을 카드로 설명할 수 있다." {...field('objective')}/>
+            </label>
+            <label className="field">
+              <span className="field__label">수업 활용 팁 <small>선택</small></span>
+              <input maxLength={300} placeholder="예: 모둠별로 3분씩 시간을 정해 발표해 보세요." {...field('memo')} />
             </label>
           </fieldset>
 
-          {/* 4. 미리보기 모양 */}
           <fieldset className="form-section">
-            <legend>목록에 보일 모양</legend>
-            <div className="thumb-picker" role="radiogroup" aria-label="모양">
-              {THUMB_KINDS.map((k) => (
-                <button
-                  key={k.key}
-                  type="button"
-                  role="radio"
-                  aria-checked={form.thumb.kind === k.key}
-                  onClick={() => set({ thumb: { ...form.thumb, kind: k.key } })}
-                >
-                  <Thumb thumb={{ kind: k.key, color: form.thumb.color }} />
-                  <span>{k.label}</span>
-                </button>
-              ))}
-            </div>
-            <div className="swatches" role="radiogroup" aria-label="색">
-              {THUMB_COLORS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  role="radio"
-                  aria-checked={form.thumb.color === c}
-                  aria-label={c}
-                  style={{ background: c }}
-                  onClick={() => set({ thumb: { ...form.thumb, color: c } })}
-                />
-              ))}
-            </div>
+            <legend>04  평가요소</legend>
+            <AssessmentFields value={form.assessment} onChange={(assessment) => set({ assessment })} />
           </fieldset>
 
-          {/* 5. 작성자 · 출처 */}
+          <details className="cover-options">
+            <summary>표지 설정 <small>선택</small></summary>
+            <div className="cover-options__body">
+              <label className="field">
+                <span className="field__label">
+                  대표 이미지 주소 <small>선택</small>
+                </span>
+                <input type="url" maxLength={1000} placeholder="https://… (.png, .jpg)" {...field('image')} />
+                <span className="field__hint">
+                  이미지 주소를 비우면 아래에서 선택한 표지가 보입니다.
+                </span>
+              </label>
+              <div className="thumb-picker" role="radiogroup" aria-label="모양">
+                {THUMB_KINDS.map((k) => (
+                  <button
+                    key={k.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={form.thumb.kind === k.key}
+                    onClick={() => set({ thumb: { ...form.thumb, kind: k.key } })}
+                  >
+                    <Poster thumb={{ kind: k.key, color: form.thumb.color }} />
+                    <span>{k.label}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="swatches" role="radiogroup" aria-label="색">
+                {THUMB_COLORS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    role="radio"
+                    aria-checked={form.thumb.color === c}
+                    aria-label={c}
+                    style={{ background: c }}
+                    onClick={() => set({ thumb: { ...form.thumb, color: c } })}
+                  />
+                ))}
+              </div>
+            </div>
+          </details>
+
           <fieldset className="form-section">
-            <legend>작성자</legend>
+            <legend>05  작성자 및 출처</legend>
             <label className="field">
               <span className="field__label">이름 또는 별명</span>
               <input required maxLength={20} placeholder="예: 햇살반 쌤" {...field('author')} />
-              <span className="field__hint">목록과 리믹스에 원작자로 표시됩니다. 실명이 아니어도 됩니다.</span>
             </label>
             <label className="check">
               <input
@@ -413,22 +467,20 @@ function UploadForm({ editId, remixId }) {
               {message}
             </span>
           </div>
-          <p className="note">
-            올리면 자동으로 공개 전 점검(개인정보·외부 전송·출처)을 합니다. 모두 통과하면 바로 공개되고, 확인이 필요하면 운영자가
-            본 뒤 공개됩니다.
-          </p>
+          <p className="note">개인정보·외부 전송·출처 점검을 통과하면 바로 공개됩니다. 그 외에는 운영자가 확인합니다.</p>
         </form>
 
         <aside className="upload__preview" aria-label="미리보기">
-          <span className="eyebrow">PREVIEW</span>
+          <strong>자료실 미리보기</strong>
           <div className="card">
             <div className="card__thumb">
-              <span className="card__level">{form.level}</span>
-              <Thumb thumb={form.thumb} />
+              <span className="card__level">{form.levels.join(' · ')}</span>
+              <Cover tool={{...form, level: form.levels[0], subject: form.subjects[0]}} />
+              <AssessMarks tool={form} />
             </div>
             <div className="card__body">
               <span className="card__subject">
-                {form.subject} · {form.author || '작성자'}
+                {form.subjects.join(' · ')} · {form.author || '작성자'}
               </span>
               <h3>{form.title || '제목을 입력해 주세요'}</h3>
               <p>{form.desc || '한 줄 설명이 여기에 보입니다.'}</p>
@@ -454,7 +506,7 @@ function UploadResult({ result, edited }) {
           수정·삭제 권한이 이 브라우저에 저장됐습니다. <Link to="/my">내 보관함</Link>에서 언제든 관리할 수 있습니다.
         </p>
       </div>
-      <ReviewBox review={review} />
+      {!published && <ReviewBox review={review} />}
       <div className="upload__actions">
         <Link to={`/tools/${tool.id}`} className="btn btn--dark">
           자세히 보기
@@ -469,6 +521,7 @@ function UploadResult({ result, edited }) {
             고쳐서 다시 올리기
           </Link>
         )}
+        <Link to={published && tool.isGame ? '/main?group=shared#archive' : '/main'} className="btn btn--line">{published && tool.isGame ? '공유 게임 보기' : '공유 자료실로'}</Link>
         <Link to="/upload" className="link-btn" reloadDocument>
           하나 더 올리기
         </Link>
