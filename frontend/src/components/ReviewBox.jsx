@@ -21,7 +21,6 @@ export default function ReviewBox({ review, title = '공개 전 점검 결과' }
       </ul>
       <p className="review__summary">
         {review.summary}
-        {!review.ai && <span className="muted"> (AI 점검은 꺼져 있어 규칙 점검만 했습니다)</span>}
       </p>
     </div>
   );
