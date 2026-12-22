@@ -6,10 +6,13 @@ import { api } from '../lib/api';
 //   링크로 올린 자료 → 새 탭으로 열고 사용 수 +1
 //   둘 다 없는 예시 자료 → 안내 문구
 export default function RunButton({ tool, onUsed, onMessage, className = 'btn btn--dark' }) {
+  if (tool.id.startsWith('studio-')) {
+    return <Link to={'/arena/' + tool.id.slice(7)} className={className}>게임 입장 →</Link>;
+  }
   if (tool.hasHtml) {
     return (
       <Link to={`/tools/${tool.id}/run`} className={className}>
-        실행하기
+        {tool.isGame ? '게임 입장 →' : '실행하기'}
       </Link>
     );
   }
@@ -25,7 +28,7 @@ export default function RunButton({ tool, onUsed, onMessage, className = 'btn bt
 
   return (
     <button type="button" className={className} onClick={open}>
-      실행하기{tool.url ? ' ↗' : ''}
+      {tool.isGame || tool.id === 'whose-side' ? '게임 입장' : '실행하기'}{tool.url ? ' ↗' : ''}
     </button>
   );
 }
