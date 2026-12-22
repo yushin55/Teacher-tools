@@ -10,7 +10,7 @@ import hashlib
 import hmac
 import secrets
 import uuid
-from datetime import date
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from app.schemas import ReviewResult, ToolInput
@@ -18,7 +18,8 @@ from app.services import review_service
 from app.services.repository import Repository
 
 # 사용자가 보낸 값 중 도구 문서에 그대로 저장하는 필드
-EDITABLE_FIELDS = ("title", "level", "subject", "desc", "tool", "prompt", "memo", "url", "author")
+EDITABLE_FIELDS = ("title", "level", "subject", "desc", "tool", "prompt", "memo", "url", "image", "author",
+                   "isGame", "standardKey", "unit", "objective", "levels", "subjects", "minutes")
 
 
 class ToolError(Exception):
@@ -39,6 +40,12 @@ def token_matches(tool: dict, token: Optional[str]) -> bool:
 
 def _editable(data: ToolInput) -> dict:
     fields = {k: getattr(data, k) for k in EDITABLE_FIELDS}
+    # 새 등록 폼에서 보내지 않는 이전 제작 정보는 수정 시 덮어쓰지 않습니다.
+    fields["players"] = data.players.model_dump() if data.players else None
+    fields["assessment"] = data.assessment.model_dump() if data.assessment else None
+    for key in ("tool", "prompt", "players", "minutes", "assessment"):
+        if key not in data.model_fields_set:
+            fields.pop(key)
     fields["thumb"] = data.thumb.model_dump()
     fields["hasHtml"] = bool(data.html.strip())
     return fields
@@ -66,9 +73,11 @@ def create_tool(repo: Repository, data: ToolInput) -> tuple[dict, str, ReviewRes
         **_editable(data),
         "id": uuid.uuid4().hex[:12],
         "uses": 0,
+        "views": 0,
+        "saves": 0,
         "remixes": 0,
         "badge": "NEW",
-        "createdAt": date.today().isoformat(),
+        "createdAt": datetime.now(timezone(timedelta(hours=9))).isoformat(),
         "status": "published" if review.passed else "pending",
         "remixOf": data.remixOf,
         "original": original,
