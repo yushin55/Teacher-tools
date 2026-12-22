@@ -1,0 +1,57 @@
+/* 평가요소 O/X, 평가 기준표, 학생 평가표 */
+.assess-marks{display:inline-flex;gap:10px;font-size:13px;font-weight:600;color:var(--body);white-space:nowrap}
+.assess-marks b{font-weight:900;color:var(--muted)}
+.assess-marks b.is-on{color:var(--accent)}
+.show-card>.assess-marks{position:absolute;top:12px;left:12px;padding:7px 11px;border:1px solid #0f254022;border-radius:20px;background:#fffffff0;font-size:12px;pointer-events:none}
+.card__thumb .assess-marks{position:absolute;right:12px;bottom:12px;z-index:2;padding:4px 9px;border-radius:14px;background:#fffffff0;font-size:12px}
+.assess-info h2{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.assess-info .btn{margin-top:12px}
+.game-intro__assess{margin-bottom:10px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--body)}
+.criteria-wrap{overflow-x:auto;margin-top:10px}
+.criteria{width:100%;min-width:560px;border-collapse:collapse;font-size:13px;line-height:1.55;word-break:keep-all;background:var(--surface)}
+.criteria th,.criteria td{padding:9px 10px;border:1px solid var(--line);text-align:left;vertical-align:top}
+.criteria thead th{background:var(--bg-soft)}
+.criteria tbody th{width:20%}
+/* 좁은 자리에서는 표를 세로로 풀어 씁니다 */
+.assess-info .criteria{min-width:0}
+.assess-info .criteria thead{display:none}
+.assess-info .criteria tr,.assess-info .criteria tbody th,.assess-info .criteria td{display:block;width:auto}
+.assess-info .criteria td{border-top:0;padding-left:34px;text-indent:-22px}
+.assess-info .criteria td::before{display:inline-block;width:22px;text-indent:0;font-weight:800;color:var(--accent);content:'상'}
+.assess-info .criteria td:nth-of-type(2)::before{content:'중'}
+.assess-info .criteria td:nth-of-type(3)::before{content:'하'}
+.assess-info .criteria tr+tr{margin-top:8px}
+@media(max-width:640px){
+  .criteria{min-width:0}
+  .criteria thead{display:none}
+  .criteria tr,.criteria tbody th,.criteria td{display:block;width:auto}
+  .criteria td{border-top:0;padding-left:34px;text-indent:-22px}
+  .criteria td::before{display:inline-block;width:22px;text-indent:0;font-weight:800;color:var(--accent);content:'상'}
+  .criteria td:nth-of-type(2)::before{content:'중'}
+  .criteria td:nth-of-type(3)::before{content:'하'}
+  .criteria tr+tr{margin-top:8px}
+}
+.assess-choices{display:flex;flex-wrap:wrap;gap:16px 32px}
+.upload__form .assess-choices .seg{grid-auto-columns:64px}
+.criterion{display:flex;flex-direction:column;gap:14px;min-width:0;margin:0;padding:16px 18px;border:1px solid var(--line-strong);border-radius:12px}
+.criterion legend{padding:0 6px;font-size:14px;font-weight:700}
+.criterion .link-btn{align-self:flex-start}
+.assess{display:flex;flex-direction:column;gap:20px;word-break:keep-all}
+.assess__bar,.assess__add,.assess__foot{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.assess__bar .field,.assess__add .field{flex:0 1 240px}
+.assess__add .field:first-child{flex:1 1 300px}
+.assess__bar .btn,.assess__add .btn{min-height:48px}
+.assess__points{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:0;padding:10px 16px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.assess__points input{width:68px;height:40px;margin:0 6px;padding:0 8px;border:1px solid var(--line-strong);border-radius:8px;font:inherit}
+.assess__rows{display:flex;flex-direction:column;gap:16px;margin:0;padding:0;list-style:none}
+.assess-row{display:flex;flex-direction:column;gap:14px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.assess-row__head{display:flex;gap:14px;align-items:center}
+.assess-row__head input{flex:0 1 220px;min-width:0;height:44px;padding:0 12px;border:1px solid var(--line-strong);border-radius:8px;font:inherit;font-weight:700}
+.assess-row__head strong{white-space:nowrap}
+.assess-row__head .link-btn{margin-left:auto}
+.assess-row__log{font-size:13px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.assess-row__levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;font-size:14px;font-weight:600}
+.assess-row__levels>div{display:flex;flex-direction:column;gap:6px}
+.assess-row__draft{padding:14px 16px;border-radius:10px;background:var(--bg-soft);font-size:15px;line-height:1.7}
+.assess-row__draft small{margin-right:12px;color:var(--muted)}
+.assess .notice-box p+p{margin-top:8px}
