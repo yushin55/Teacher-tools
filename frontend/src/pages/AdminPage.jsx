@@ -112,7 +112,7 @@ export default function AdminPage() {
               <div>
                 <strong>{tool.title}</strong>
                 <span className="muted">
-                  {tool.author} · {tool.level} {tool.subject} · {tool.createdAt} ·{' '}
+                  {tool.author} · {tool.level} {tool.subject} · {tool.createdAt.slice(0, 10)} ·{' '}
                   {tool.hasHtml ? 'HTML' : <a href={tool.url} target="_blank" rel="noopener noreferrer">링크 ↗</a>}
                   {tool.original && ` · 원작: ${tool.original.title}`}
                 </span>
@@ -146,10 +146,6 @@ export default function AdminPage() {
               </div>
             </div>
             <p className="admin-item__desc">{tool.desc}</p>
-            <details>
-              <summary>프롬프트 보기</summary>
-              <div className="prompt-box">{tool.prompt}</div>
-            </details>
             {tool.review && <ReviewBox review={tool.review} title="자동 점검 결과" />}
           </li>
         ))}
