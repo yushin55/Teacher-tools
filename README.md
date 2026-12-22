@@ -248,15 +248,14 @@ npm run build     # 빌드 오류 확인
 ### 브랜치
 
 ```
-main            배포 가능한 상태만. 직접 push 하지 않고 PR로 합칩니다.
+main            배포 가능한 상태만
 feat/<내용>     새 기능      예) feat/upload-form
 fix/<내용>      버그 수정    예) fix/search-empty
 docs/<내용>     문서
 ```
 
-1. `main`에서 최신을 받고 (`git pull origin main`) 새 브랜치를 만듭니다.
-2. 작업 후 push → GitHub에서 **Pull Request** 생성 → 팀원 1명 이상 리뷰 후 merge.
-3. PR 올리기 전에 `pytest`(백엔드)와 `npm run build`(프론트)가 통과하는지 확인합니다.
+1. `main`에서 최신을 받고 (`git pull origin main`) 작업합니다.
+2. push 하기 전에 `pytest`(백엔드)와 `npm run build`(프론트)가 통과하는지 확인합니다.
 
 ### 커밋 메시지
 
@@ -272,7 +271,7 @@ refactor: / style: / test: / chore:
 - **프론트 담당**: `frontend/src/components/`에서 작업. 백엔드는 키 없이 켜 두기만 하면 됩니다.
 - **백엔드 담당**: 새 API는 `routers/`에 파일 추가 → `main.py`에 `include_router`. DB 접근은 `services/repository.py`에만 둡니다.
 - **AI 담당**: 프롬프트 문구는 `services/ai_service.py`, 모델 호출 방식은 `vertex.py`.
-- API 형식을 바꾸면 `frontend/src/lib/api.js`도 같이 고치고 PR 설명에 적어 주세요.
+- API 형식을 바꾸면 `frontend/src/lib/api.js`도 같이 고치고 커밋 메시지에 적어 주세요.
 
 ---
 
