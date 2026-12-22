@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Thumb from '../components/Thumb';
+import Cover from '../components/Cover';
 import ToolCard from '../components/ToolCard';
+import { shelfIds } from '../components/GameArt';
 import { STATUS_LABEL } from '../constants/filters';
 import { useApiData } from '../hooks/useApiData';
 import { useSavedTools } from '../hooks/useSavedTools';
@@ -12,17 +13,13 @@ import { getMine, removeMine } from '../lib/storage';
 export default function MyPage() {
   const { saved, toggle } = useSavedTools();
   const allTools = useApiData(api.getTools);
-  const savedTools = allTools.data.filter((t) => saved.has(t.id));
+  const savedTools = allTools.data.filter((t) => (t.isGame || shelfIds.includes(t.id)) && saved.has(t.id));
 
   return (
     <div className="container page">
       <div className="page-head">
-        <span className="eyebrow">MY</span>
         <h1>내 보관함</h1>
-        <p>
-          로그인 없이 <strong>이 브라우저</strong>에 저장됩니다. 브라우저 기록(사이트 데이터)을 지우거나 다른 기기에서는 보이지
-          않습니다.
-        </p>
+        <p>이 브라우저에서 올리거나 저장한 자료입니다. 사이트 데이터를 지우면 목록과 수정 권한이 사라집니다.</p>
       </div>
 
       <MyUploads />
@@ -35,7 +32,7 @@ export default function MyPage() {
         {allTools.loading && <p className="note detail__empty">불러오는 중입니다…</p>}
         {!allTools.loading && savedTools.length === 0 && (
           <p className="note detail__empty">
-            목록에서 책갈피 버튼을 누르면 여기에 모입니다. <Link to="/#archive">수업 도구 둘러보기</Link>
+            목록에서 책갈피 버튼을 누르면 여기에 모입니다. <Link to="/main">수업 도구 둘러보기</Link>
           </p>
         )}
         <div className="card-grid">
@@ -88,7 +85,7 @@ function MyUploads() {
       <div className="info__head">
         <strong>내가 올린 자료</strong>
         <Link to="/upload" className="btn btn--dark btn--sm">
-          자료 올리기
+          게임 올리기
         </Link>
       </div>
       <span className="status" role="status">
@@ -99,13 +96,13 @@ function MyUploads() {
       <ul className="my-list">
         {items?.map((item) => (
           <li key={item.id} className="my-item">
-            <div className="my-item__thumb">{item.tool && <Thumb thumb={item.tool.thumb} />}</div>
+            <div className="my-item__thumb">{item.tool && <Cover tool={item.tool} />}</div>
             <div className="my-item__body">
               <strong>{item.tool?.title ?? item.title}</strong>
               {item.tool ? (
                 <span className="muted">
                   <span className={`badge badge--${item.tool.status}`}>{STATUS_LABEL[item.tool.status]}</span>{' '}
-                  {item.tool.level} · {item.tool.subject} · 사용 {item.tool.uses} · 리믹스 {item.tool.remixes}
+                  {item.tool.level} · {item.tool.subject} · 조회 {item.tool.views} · 저장 {item.tool.saves} · {item.tool.isGame ? '플레이' : '사용'} {item.tool.uses}
                 </span>
               ) : (
                 <span className="muted">
