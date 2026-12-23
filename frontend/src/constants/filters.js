@@ -6,6 +6,13 @@ export const LEVELS = [ALL, '초등', '중학교', '고등학교'];
 
 export const SUBJECTS = [ALL, '국어', '수학', '사회', '과학', '영어', '예술·체육', '창체'];
 
+// 게임 카드의 학교급·과목 태그 색. 학교급은 색을 채운 태그, 과목은 옅은 바탕 태그로 씁니다.
+export const LEVEL_COLORS = { 초등: '#C2410C', 중학교: '#0369A1', 고등학교: '#4338CA' };
+export const SUBJECT_COLORS = {
+  국어: '#BE123C', 수학: '#1D4ED8', 사회: '#B45309', 과학: '#047857',
+  영어: '#6D28D9', '예술·체육': '#BE185D', 창체: '#7C5A2E',
+};
+
 // key 는 백엔드 /api/tools?sort= 값과 같습니다.
 export const SORTS = [
   { key: 'popular', label: '인기순', field: 'uses' },

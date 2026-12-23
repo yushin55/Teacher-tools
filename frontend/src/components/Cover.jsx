@@ -9,7 +9,7 @@ import { toolSummary } from '../utils/tools';
 // tool 에는 image, thumb, title, level, subject 를 넣습니다 (자료 올리기 폼 값도 그대로 쓸 수 있음).
 export default function Cover({ tool, alt = '', plain = false }) {
   const [failed, setFailed] = useState('');
-  if (tool.id?.startsWith('studio-')) return <GameArt game={tool.id.slice(7)} title={tool.title} summary={toolSummary(tool)} plain={plain}/>;
+  if (tool.id?.startsWith('studio-')) return <GameArt game={tool.id.slice(7)} title={tool.title} summary={toolSummary(tool)} plain={plain} play/>;
   const image = tool.image?.trim();
   if (!image || failed === image) {
     return <Poster thumb={tool.thumb} title={tool.title} level={tool.level} subject={tool.subject} />;

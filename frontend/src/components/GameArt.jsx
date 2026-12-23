@@ -29,11 +29,13 @@ export const palettes = {
   chain:   { bg:'#f0c987', ink:'#2b2a3a', paper:'#fdf6e6', a:'#c9503c', b:'#3f7f8c' },
 };
 
-// 표지 그림은 tools/covers 의 3D 장면을 렌더링한 것입니다 (고치는 방법은 tools/covers/render.mjs 위쪽 설명).
-export function GameArt({ game, title, summary, plain = false }) {
+// 그림은 두 가지입니다.
+//   covers/games : tools/covers 의 3D 장면 (규칙 영상·랜딩에서 씀, 고치는 방법은 tools/covers/render.mjs 위쪽 설명)
+//   covers/play  : 게임을 실제로 진행하는 장면 캡처 (게임 목록 표지, play 를 넘기면 씀, 다시 찍는 방법은 tools/covers/play/shot.mjs)
+export function GameArt({ game, title, summary, plain = false, play = false }) {
   if (!series.includes(game)) return null;
   return <div className="game-art" aria-hidden="true">
-    <img className="game-art__scene" src={`/covers/games/${game}.webp`} alt="" width="1280" height="800" loading="lazy" decoding="async"/>
+    <img className="game-art__scene" src={`/covers/${play ? 'play' : 'games'}/${game}.webp`} alt="" width="1280" height="800" loading="lazy" decoding="async"/>
     {!plain && <span className="show-strip">{title}{summary && <small>{summary}</small>}</span>}
   </div>;
 }

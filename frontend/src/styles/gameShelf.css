@@ -107,9 +107,16 @@
 .show-cover{position:relative;display:block;text-decoration:none}
 .show-cover .cover img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .show-cover:hover .game-art__scene,.show-cover:hover .cover img{transform:scale(1.05)}
-.show-card .save-btn{position:absolute;top:12px;right:12px;background:#fffffff0;border:1px solid #0f254022;border-radius:50%;color:var(--ink)}
-.show-card .save-btn[aria-pressed=true]{color:var(--accent)}
-.show-info{margin:12px 14px 4px;color:var(--muted);font-size:13px;font-weight:600}
+.show-card .show-save{position:absolute;top:12px;right:12px;width:48px;height:48px;flex-direction:column;gap:1px;background:#fffffff0;border:1px solid #0f254022;border-radius:50%;color:var(--ink)}
+.show-save span{font-size:11px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.show-card .show-save[aria-pressed=true]{color:var(--accent)}
+.show-info{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:12px 14px 4px;color:var(--muted);font-size:13px;font-weight:600}
+.show-tags{display:flex;flex-wrap:wrap;gap:4px 10px;margin:0;padding:0;list-style:none}
+.show-tag{color:var(--c);font-size:13px;font-weight:700;text-decoration:none}
+.show-tag:hover,.show-tag:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.show-card .game-facts--compact{flex-direction:column;justify-content:flex-start;gap:6px}
+.show-card .game-facts--compact ul{gap:12px;color:#94a3b8;font-size:12px}
+.game-facts--compact b{color:inherit;font-weight:600}
 .show-actions{margin:0 14px;padding:11px 0;font-size:14px}
 .show-card{display:flex;flex-direction:column;overflow-wrap:anywhere}
 .game-standard{font-size:13px;color:var(--accent);font-weight:700}
