@@ -3,38 +3,46 @@ import { reducedMotion } from '../hooks/useReveal';
 import { ease, useScene } from './useScene';
 import Words from './Words';
 
-// 어두운 교실 앞쪽에 게임 화면이 켜져 있고, 학생들이 뒷모습으로 앉아 있는 장면.
+// 어두운 교실 앞쪽에 게임 화면이 켜져 있고, 학생들이 책상 네 개를 붙인 모둠 책상 양옆에 둘씩 마주 앉아 칠판 쪽을 보는 장면.
 //   스크롤에 따라 장면이 창 전체로 커진 뒤  화면을 봄 → 서로 돌아보며 토론 → 답 공개  로 넘어갑니다.
-//   화면은 실제 게임 한 판(좌표 섬 탐사대)의 캡처이고, 말풍선은 그 판의 단서로 추리하는 대화입니다.
+//   화면은 실제 게임 한 판(삼색 금고, 세 수의 합 7 · 색 2종류 · 도형 2종류)의 캡처이고, 말풍선은 그 판을 푸는 모둠 대화입니다.
 const ACTS = [
-  { shot: 'start', title: ['모두가 같은', '화면을 보고'], desc: '게임을 띄우면 규칙과 단서, 남은 시간이 한 화면에 나옵니다.' },
-  { shot: 'play', title: ['모둠끼리', '의견을 나누고'], desc: '단서가 하나씩 열릴 때마다 서로의 생각을 비교합니다.' },
+  { shot: 'start', title: ['모두가 같은', '화면을 보고'], desc: '게임을 띄우면 규칙과 조건, 남은 시간이 한 화면에 나옵니다.' },
+  { shot: 'play', title: ['모둠끼리', '의견을 나누고'], desc: '모둠끼리 카드를 하나씩 맞춰 보며 서로의 생각을 비교합니다.' },
   { shot: 'reveal', title: ['함께 고른 답을', '확인합니다'], desc: '정답과 모둠별 점수가 바로 공개됩니다.' },
 ];
 const DISCUSS = 1;
 
-// 학생: x, y 는 1600×900 장면 안의 목 위치, s 는 크기.
-//   turn: 장면마다 고개를 돌린 정도 (-1 왼쪽 ~ 1 오른쪽)  up: 마지막 장면에서 든 팔 (-1 왼팔, 1 오른팔)
-const FAR = [
-  { x: 706, y: 612, s: .6, hair: 'bob', dye: '#2b1d17', top: '#c4634a', turn: [0, .9, 0] },
-  { x: 826, y: 616, s: .6, hair: 'short', dye: '#1c1d24', top: '#4d7d97', turn: [0, -.9, 0], up: 1 },
-  { x: 1016, y: 612, s: .6, hair: 'tail', dye: '#2a1e19', top: '#74996f', turn: [0, 1, .3] },
-  { x: 1136, y: 617, s: .6, hair: 'short', dye: '#33231a', top: '#d9ad60', turn: [0, -1, -.3] },
-  { x: 1330, y: 612, s: .6, hair: 'short', dye: '#1f2028', top: '#8672ab', turn: [0, .9, 0], up: -1 },
-  { x: 1450, y: 616, s: .6, hair: 'bob', dye: '#2c1f19', top: '#d0c5ad', turn: [0, -.8, 0] },
+// 모둠: 책상 네 개를 2×2로 붙이고 양옆에 둘씩 앉습니다(교실 뒤에서 본 모습).
+//   몸은 책상 건너 앞사람을 향해 옆으로 앉고, 고개는 칠판 쪽으로 돌려 뒤통수가 보입니다. 두 팔은 책상 위에.
+//   cy 는 책상 가운데 높이, k 는 원근 크기(1600×900 장면 기준). 뒷줄 모둠 셋, 앞줄 모둠 둘.
+const ROWS = [
+  { cy: 650, k: .67, xs: [520, 960, 1400], depth: 'far' },
+  { cy: 795, k: 1.02, xs: [700, 1280], depth: 'mid' },
 ];
-const MID = [
-  { x: 560, y: 722, s: .98, hair: 'short', dye: '#241c18', top: '#5f8b7d', turn: [0, 1, 0], up: -1 },
-  { x: 762, y: 730, s: .98, hair: 'tail', dye: '#2e2019', top: '#d3c4a4', turn: [0, -1, -.2] },
-  { x: 1064, y: 726, s: .98, hair: 'bob', dye: '#1e1e25', top: '#b8604c', turn: [.1, .9, .2], up: 1 },
-  { x: 1262, y: 734, s: .98, hair: 'short', dye: '#30221b', top: '#4b7592', turn: [0, -1, 0] },
-  { x: 1540, y: 728, s: .98, hair: 'tail', dye: '#251d19', top: '#9583b8', turn: [0, -.8, 0] },
-];
-const NEAR = [
-  { x: 410, y: 896, s: 1.45, hair: 'bob', dye: '#1d1715', top: '#6b4a3e', turn: [0, .8, 0] },
-  { x: 914, y: 890, s: 1.45, hair: 'short', dye: '#17181d', top: '#35535f', turn: [0, .7, 0] },
-  { x: 1412, y: 898, s: 1.45, hair: 'short', dye: '#2a1c16', top: '#7a5240', turn: [0, -.7, 0], up: 1 },
-];
+const TOPS = ['#c4634a', '#4d7d97', '#74996f', '#d9ad60', '#8672ab', '#d0c5ad', '#5f8b7d', '#b8604c', '#9583b8', '#7a5240', '#4b7592', '#d3c4a4'];
+const DYES = ['#2b1d17', '#1c1d24', '#2a1e19', '#33231a', '#1f2028', '#2c1f19'];
+const HAIRS = ['bob', 'short', 'tail', 'short', 'bob', 'tail', 'short'];
+const SKIN = '#c4936f';
+
+// 책상 윗면의 반폭: 원근 때문에 앞쪽(아래)이 조금 넓습니다
+const halfWidth = (k, dy) => 79 * k + dy * .15;
+
+// 모둠 하나의 네 자리. dir: 몸이 향한 쪽(1 오른쪽, -1 왼쪽)  turn: 장면마다 고개 방향  up: 마지막 장면에서 손 드는 학생
+function seatGroup(cx, cy, k, g) {
+  return [-38, 38].flatMap((dz, row) => [-1, 1].map((side, col) => {
+    const n = g * 4 + row * 2 + col;
+    const dir = -side; // 왼쪽에 앉은 학생은 오른쪽(책상 건너편)을 봅니다
+    const s = k * (row ? .58 : .52);
+    const y = cy + dz * k;
+    const handX = cx + side * (halfWidth(k, dz * k) - 24 * k);
+    return {
+      hair: HAIRS[n % HAIRS.length], dye: DYES[n % DYES.length], top: TOPS[n % TOPS.length],
+      s, dir, x: handX - dir * 110 * s, y: y - 121 * s,
+      turn: [0, dir * .8, 0], up: (g + row + col * 2) % 4 === 1,
+    };
+  }));
+}
 
 const HAIR = {
   short: 'M-49 -34C-52 -76-28 -97 1 -97C32 -97 53 -74 49 -33C48 -14 41 -2 32 6L24 16L14 9L5 19L-5 9L-14 18L-23 8C-39 0-48 -14-49 -34Z',
@@ -49,73 +57,124 @@ const STRANDS = {
   tail: 'M-38 -34C-34 -56-22 -72-8 -82M38 -34C34 -56 22 -72 8 -82',
 };
 
+// 옆으로 앉은 학생: x, y 는 목 위치. 몸은 dir 쪽(앞사람)을 보고, 고개는 칠판 쪽이라 뒤통수가 보입니다.
 function Student({ kid, act, light, delay }) {
-  const { x, y, s, hair, dye, top, turn, up } = kid;
+  const { x, y, s, hair, dye, top, turn, up, dir } = kid;
   const t = turn[act];
+  const raised = up && act === 2;
   const ear = (side) => ({
     transform: `translateX(${-t * 17}px)`,
     opacity: t * side < -0.2 ? 0 : 1,
   });
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <g>
-        {up && (
-          <g className="kid__arm" style={{ transform: `rotate(${act === 2 ? 0 : up * 150}deg)`, transformOrigin: `${up * 74}px 96px`, transitionDelay: `${delay}s` }}>
-            <path d={`M${up * 74} 100L${up * 104} 8`} stroke={top} strokeWidth="36" strokeLinecap="round" />
-            <path d={`M${up * 105} 2L${up * 98} -66`} stroke="#c4936f" strokeWidth="20" strokeLinecap="round" />
-            <circle cx={up * 97} cy="-78" r="16" fill="#c4936f" />
+  // 팔: 어깨 → 팔꿈치 → 책상 위 손. 손을 들 땐 책상 위 팔이 사라지고, 같은 어깨에서 팔을 머리 위로 곧게 뻗습니다
+  const arm = (dx, dy, shade, lift) => {
+    const dim = shade ? { filter: 'brightness(.75)' } : undefined;
+    return (
+      <>
+        <g className="kid__part" style={{ opacity: lift ? 0 : 1 }}>
+          <path d={`M${dx + 6} ${dy + 62}L${dx + 40} ${dy + 126}L${dx + 102} ${dy + 120}`} stroke={top} strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" style={dim} />
+          <path d={`M${dx + 70} ${dy + 123}L${dx + 104} ${dy + 120}`} stroke={SKIN} strokeWidth="20" strokeLinecap="round" style={dim} />
+          <circle cx={dx + 112} cy={dy + 119} r="13" fill={SKIN} style={dim} />
+        </g>
+        {lift !== undefined && (
+          <g className="kid__arm" style={{ opacity: lift ? 1 : 0, transform: `scaleY(${lift ? 1 : .2})`, transformOrigin: `${dx + 6}px ${dy + 62}px`, transitionDelay: `${delay}s` }}>
+            <path d={`M${dx + 6} ${dy + 62}L${dx + 58} ${dy - 6}`} stroke={top} strokeWidth="26" strokeLinecap="round" />
+            <path d={`M${dx + 58} ${dy - 4}L${dx + 72} ${dy - 84}`} stroke={SKIN} strokeWidth="19" strokeLinecap="round" />
+            <ellipse cx={dx + 74} cy={dy - 98} rx="13" ry="17" fill={SKIN} />
           </g>
         )}
-        <path d="M-20 0H20V60H-20Z" fill="#9c7055" />
-        <path d="M-104 260C-108 128-92 84-34 56Q0 72 34 56C92 84 108 128 104 260Z" fill={top} />
-        <path d="M-34 56Q0 72 34 56L38 66Q0 86-38 66Z" fill="#000" opacity=".22" />
-        <g className="kid__head" style={{ transform: `rotate(${t * 5}deg)` }}>
-          <g className="kid__part" style={{ transform: `translateX(${t * 21}px)` }}>
-            <path d="M-43 -38C-43 -70-24 -84 0 -84S43 -70 43 -38C43 -8 22 20 0 20S-43 -8-43 -38Z" fill="#c4936f" />
-            <path d="M38 -46L50 -25Q51 -19 38 -15ZM-38 -46L-50 -25Q-51 -19-38 -15Z" fill="#c4936f" style={{ opacity: Math.abs(t) > .3 ? 1 : 0 }} />
-          </g>
-          <g className="kid__part" style={{ transform: `translateX(${-t * 7}px)` }}>
-            <path d={HAIR[hair]} fill={dye} />
-            <path d={HAIR[hair]} stroke={`url(#${light})`} strokeWidth="5" />
-            <path d={STRANDS[hair]} stroke="#f6e7c4" strokeOpacity=".15" strokeWidth="3" strokeLinecap="round" />
-          </g>
-          {hair !== 'bob' && [-1, 1].map((side) => (
-            <ellipse key={side} className="kid__part" style={ear(side)} cx={side * 48} cy="-26" rx="8" ry="13" fill="#b38260" />
-          ))}
-          {hair === 'tail' && (
-            <g className="kid__part" style={{ transform: `translateX(${-t * 16}px) rotate(${-t * 6}deg)` }}>
-              <path d="M-9 -88C-38 -84-34 -40-27 -6C-22 18-10 34 4 44C20 26 30 0 31 -30C32 -62 26 -86 9 -88Z" fill={dye} stroke={`url(#${light})`} strokeWidth="4" />
-              <path d="M-14 -70C-20 -40-14 -8-2 18M3 -72C4 -44 6 -16 6 12M17 -68C21 -44 20 -20 14 0" stroke="#f6e7c4" strokeOpacity=".16" strokeWidth="3" strokeLinecap="round" />
-              <ellipse cx="0" cy="-87" rx="15" ry="8" fill={top} />
-            </g>
-          )}
+      </>
+    );
+  };
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <g transform={`scale(${dir} 1)`}>
+        {/* 의자 등받이(몸 뒤쪽) */}
+        <path d="M-92 70Q-84 62-74 66V236H-92Z" fill="#241a13" />
+        <path d="M-92 70Q-84 62-74 66" stroke="#7b5c40" strokeWidth="4" fill="none" />
+        {arm(-10, -6, true)}
+        <path d="M-50 196H58Q70 200 70 214V230H-50Z" fill="#1c2430" />
+        <path d="M-16 0H16V52H-16Z" fill="#9c7055" />
+        <path d="M-52 50C-66 92-64 150-56 206H40C52 150 50 98 34 52Q-8 36-52 50Z" fill={top} />
+        <path d="M-52 50C-66 92-64 150-56 206H40C52 150 50 98 34 52Q-8 36-52 50Z" fill={`url(#${light}b)`} />
+        {arm(0, 0, false, up ? raised : undefined)}
+      </g>
+      <g className="kid__head" style={{ transform: `translateX(${dir * 6}px) rotate(${t * 5}deg)` }}>
+        <g className="kid__part" style={{ transform: `translateX(${t * 21}px)` }}>
+          <path d="M-43 -38C-43 -70-24 -84 0 -84S43 -70 43 -38C43 -8 22 20 0 20S-43 -8-43 -38Z" fill={SKIN} />
+          <path d="M38 -46L50 -25Q51 -19 38 -15ZM-38 -46L-50 -25Q-51 -19-38 -15Z" fill={SKIN} style={{ opacity: Math.abs(t) > .3 ? 1 : 0 }} />
         </g>
-        <path d="M-104 260C-108 128-92 84-34 56Q0 72 34 56C92 84 108 128 104 260Z" fill={`url(#${light}b)`} />
-        <path d="M-84 176Q0 160 84 176V262H-84Z" fill="#241a13" /><path d="M-84 176Q0 160 84 176" stroke="#7b5c40" strokeWidth="4" fill="none" />
+        <g className="kid__part" style={{ transform: `translateX(${-t * 7}px)` }}>
+          <path d={HAIR[hair]} fill={dye} />
+          <path d={HAIR[hair]} stroke={`url(#${light})`} strokeWidth="5" />
+          <path d={STRANDS[hair]} stroke="#f6e7c4" strokeOpacity=".15" strokeWidth="3" strokeLinecap="round" />
+        </g>
+        {hair !== 'bob' && [-1, 1].map((side) => (
+          <ellipse key={side} className="kid__part" style={ear(side)} cx={side * 48} cy="-26" rx="8" ry="13" fill="#b38260" />
+        ))}
+        {hair === 'tail' && (
+          <g className="kid__part" style={{ transform: `translateX(${-t * 16}px) rotate(${-t * 6}deg)` }}>
+            <path d="M-9 -88C-38 -84-34 -40-27 -6C-22 18-10 34 4 44C20 26 30 0 31 -30C32 -62 26 -86 9 -88Z" fill={dye} stroke={`url(#${light})`} strokeWidth="4" />
+            <path d="M-14 -70C-20 -40-14 -8-2 18M3 -72C4 -44 6 -16 6 12M17 -68C21 -44 20 -20 14 0" stroke="#f6e7c4" strokeOpacity=".16" strokeWidth="3" strokeLinecap="round" />
+            <ellipse cx="0" cy="-87" rx="15" ry="8" fill={top} />
+          </g>
+        )}
       </g>
     </g>
   );
 }
 
-function Row({ kids, act, depth }) {
+// 책상 네 개를 2×2로 붙인 모둠 책상과 학생마다 앞에 놓인 학습지
+function GroupDesk({ cx, cy, k }) {
+  const X = (v) => cx + v * k;
+  const Y = (v) => cy + v * k;
+  const w = (dy) => halfWidth(k, dy * k) / k;
+  const top = `M${X(-w(-72))} ${Y(-72)}H${X(w(-72))}L${X(w(60))} ${Y(60)}H${X(-w(60))}Z`;
+  return (
+    <g>
+      <path d={`M${X(-w(60) + 6)} ${Y(60)}V${Y(130)}M${X(w(60) - 6)} ${Y(60)}V${Y(130)}M${X(-w(-72) + 6)} ${Y(-72)}V${Y(40)}M${X(w(-72) - 6)} ${Y(-72)}V${Y(40)}`} stroke="#141c18" strokeWidth={7 * k} />
+      <path d={top} fill="#4a6657" />
+      <path d={top} fill="url(#lpDeskLight)" />
+      <path d={`M${X(-w(-72))} ${Y(-72)}H${X(w(-72))}`} stroke="#c9dccd" strokeOpacity=".45" strokeWidth={3 * k} />
+      {/* 네 책상이 맞닿은 줄 */}
+      <path d={`M${X(0)} ${Y(-72)}V${Y(60)}M${X(-w(-6))} ${Y(-6)}H${X(w(-6))}`} stroke="#1c2a23" strokeOpacity=".75" strokeWidth={2.5 * k} />
+      <path d={`M${X(-w(60))} ${Y(60)}H${X(w(60))}V${Y(70)}H${X(-w(60))}Z`} fill="#c9dccd" opacity=".5" />
+      <path d={`M${X(-w(60))} ${Y(70)}H${X(w(60))}V${Y(76)}H${X(-w(60))}Z`} fill="#1a2620" />
+      {[-1, 1].flatMap((side) => [-38, 30].map((dz) => (
+        <path key={`${side}${dz}`} d={`M${X(side * 14)} ${Y(dz - 20)}H${X(side * 58)}L${X(side * 60)} ${Y(dz + 18)}H${X(side * 14)}Z`} fill="#efe6d2" opacity=".88" />
+      )))}
+      <path d={`M${X(-8)} ${Y(-14)}H${X(8)}V${Y(4)}H${X(-8)}Z`} fill="#2f7a5a" />
+      <path d={`M${X(-4)} ${Y(-14)}L${X(-6)} ${Y(-28)}M${X(3)} ${Y(-14)}L${X(5)} ${Y(-30)}`} stroke="#e3b25c" strokeWidth={2.5 * k} strokeLinecap="round" />
+    </g>
+  );
+}
+
+// 한 줄의 모둠들: 책상 → 안쪽 두 명 → 바깥쪽 두 명 순으로 겹칩니다
+function GroupRow({ row, first, act }) {
   const light = useId().replace(/:/g, '');
   return (
-    <svg className={`lp-class__layer lp-class__layer--${depth}`} viewBox="0 0 1600 900" fill="none">
+    <svg className={`lp-class__layer lp-class__layer--${row.depth}`} viewBox="0 0 1600 900" fill="none" aria-hidden="true">
       <defs>
         {/* 화면 빛이 머리와 어깨 위쪽 가장자리에만 걸립니다 */}
         <linearGradient id={light} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f6e7c4" stopOpacity=".95" /><stop offset=".55" stopColor="#f6e7c4" stopOpacity=".12" /><stop offset="1" stopColor="#f6e7c4" stopOpacity="0" /></linearGradient>
-        <linearGradient id={`${light}b`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f6e7c4" stopOpacity=".34" /><stop offset=".22" stopColor="#0e1513" stopOpacity=".12" /><stop offset="1" stopColor="#0e1513" stopOpacity=".8" /></linearGradient>
+        <linearGradient id={`${light}b`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f6e7c4" stopOpacity=".3" /><stop offset=".22" stopColor="#0e1513" stopOpacity=".12" /><stop offset="1" stopColor="#0e1513" stopOpacity=".7" /></linearGradient>
+        <linearGradient id="lpDeskLight" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f6e7c4" stopOpacity=".14" /><stop offset="1" stopColor="#000" stopOpacity=".3" /></linearGradient>
       </defs>
-      {kids.map((kid, i) => <Student key={kid.x} kid={kid} act={act} light={light} delay={.15 + i * .08} />)}
+      {row.xs.map((cx, i) => (
+        <g key={cx}>
+          <GroupDesk cx={cx} cy={row.cy} k={row.k} />
+          {seatGroup(cx, row.cy, row.k, first + i).map((kid, j) => <Student key={j} kid={kid} act={act} light={light} delay={.15 + (i * 4 + j) * .05} />)}
+        </g>
+      ))}
     </svg>
   );
 }
 
 // 말풍선: 왼쪽 위 기준 자리(장면 폭·높이의 %)
 const TALK = [
-  { text: '(2, 0)에서 한 칸이래', left: 36.5, top: 57.5 },
-  { text: '(2, −2)에서도 한 칸이야', left: 64, top: 54.5 },
-  { text: '그럼 (2, −1)이네!', left: 82, top: 58 },
+  { text: '합이 7이면 1, 2, 4?', left: 33, top: 67 },
+  { text: '색은 노랑, 파랑 두 가지야', left: 52, top: 55 },
+  { text: '도형도 두 종류! 맞네!', left: 76, top: 67 },
 ];
 
 function stageScene(t, el) {
@@ -147,7 +206,7 @@ export default function Classroom() {
         </div>
         <div className="lp-curtain__screen">
           <div className={`lp-class is-act-${act}${live ? ' is-live' : ''}`} role="img"
-            aria-label="교실 앞 화면에 뜬 좌표 섬 탐사대 게임을 보며 학생들이 모둠끼리 의견을 나누는 모습">
+            aria-label="교실 앞 화면에 뜬 삼색 금고 게임을 보며 네 명씩 마주 보고 모둠 책상에 앉은 학생들이 의견을 나누는 모습">
             <div className="lp-class__wall" />
             <div className="lp-class__glow" />
             <div className="lp-class__glow lp-class__glow--gold" />
@@ -156,9 +215,7 @@ export default function Classroom() {
                 <img key={shot} src={`/landing/${shot}.webp`} alt="" className={i <= act ? 'is-on' : ''} />
               ))}
             </div>
-            <Row kids={FAR} act={act} depth="far" />
-            <Row kids={MID} act={act} depth="mid" />
-            <Row kids={NEAR} act={act} depth="near" />
+            {ROWS.map((row, i) => <GroupRow key={row.depth} row={row} first={i * 3} act={act} />)}
             {TALK.map(({ text, left, top }, i) => (
               <span key={text} className={`lp-class__talk${act === DISCUSS ? ' is-on' : ''}`} style={{ '--left': `${left}%`, top: `${top}%`, '--n': i }}>{text}</span>
             ))}

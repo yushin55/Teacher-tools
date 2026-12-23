@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const SCENES = [['top', '처음'], ['problem', '문제'], ['service', '해결'], ['value', '가치'], ['process', '나눔'], ['info', '질문'], ['join', '베타 신청']];
+const SCENES = [['top', '처음'], ['problem', '문제'], ['service', '해결'], ['subjects', '수업 예시'], ['value', '가치'], ['process', '나눔'], ['info', '질문'], ['join', '베타 신청']];
 
 // 왼쪽 가장자리의 눈금. 지금 보고 있는 구역을 알려 주고, 누르면 그 구역으로 갑니다 (넓은 화면에서만).
 export default function SceneNav() {

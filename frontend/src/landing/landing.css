@@ -4,7 +4,7 @@
    --t : 스크롤 진행도 0 ~ 1 (useScene.js 가 넣음)
    ========================================================= */
 .lp {
-  --hd: 77px;                /* 상단 메뉴 높이 */
+  --hd: 65px;                /* 상단 메뉴 높이 */
   --board: #0e1513;          /* 실시간 대전 화면(arena.css)과 같은 바탕 */
   --cream: #f3eee3;
   --gold: #e3b25c;
@@ -13,11 +13,15 @@
   overflow-x: clip;
   background: #fff;
 }
-body:has(.lp) .header { background: rgba(255, 255, 255, .96); } /* 어두운 구역 위에서 회색으로 뜨지 않게 */
+/* 상단바: 흰 바탕을 상단바 자체가 아니라 하나의 그라데이션으로 칠합니다.
+   메뉴 글자가 있는 위쪽 절반만 완전한 흰색이고, 그 아래부터 상단바 밖 24px까지 완만하게 옅어져 메인 화면이 더 많이 보입니다 */
+body:has(.lp) .header { background: transparent; border-bottom: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+body:has(.lp) .header__inner { min-height: 64px; }
+body:has(.lp) .header::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: calc(100% + 24px); pointer-events: none;
+  background: linear-gradient(#fff 0%, rgba(255,255,255,1.000) 50.0%, rgba(255,255,255,0.995) 54.2%, rgba(255,255,255,0.965) 58.3%, rgba(255,255,255,0.896) 62.5%, rgba(255,255,255,0.790) 66.7%, rgba(255,255,255,0.653) 70.8%, rgba(255,255,255,0.500) 75.0%, rgba(255,255,255,0.347) 79.2%, rgba(255,255,255,0.210) 83.3%, rgba(255,255,255,0.104) 87.5%, rgba(255,255,255,0.035) 91.7%, rgba(255,255,255,0.005) 95.8%, rgba(255,255,255,0.000) 100.0%); }
 .lp h1, .lp h2, .lp h3 { font-weight: 750; letter-spacing: -.045em; line-height: 1.2; }
 .lp h2 { font-size: clamp(34px, 5.2vw, 76px); }
 .lp-wrap { width: min(1200px, 100% - 48px); margin-inline: auto; }
-.lp-lead { margin-top: 24px; max-width: 34em; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.7; color: var(--body); }
 .lp-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 26px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 17px; font-weight: 650; text-decoration: none; transition: background .2s; }
 .lp-btn svg { transition: transform .3s var(--out); }
 .lp-btn:hover { background: var(--accent); color: #fff; }
@@ -28,8 +32,7 @@ body:has(.lp) .header { background: rgba(255, 255, 255, .96); } /* 어두운 구
 
 /* 낱말별로 흐림이 걷히는 문장 */
 .lp-words__line { display: block; text-wrap: balance; }
-.lp-words__word { display: inline-block; opacity: 0; filter: blur(14px); transform: translateY(.35em); transition: opacity .35s, filter .35s, transform .35s; }
-.is-on > .lp-words__line .lp-words__word { opacity: 1; filter: none; transform: none; transition: opacity .8s var(--out), filter .8s var(--out), transform .9s var(--out); transition-delay: calc(var(--n) * 75ms); }
+.lp-words__word { display: inline-block; }
 
 /* 스크롤 장면: 긴 구역 안에서 .lp-pin 한 화면이 고정됩니다 */
 .lp-scene { --t: 0; position: relative; }
@@ -52,8 +55,6 @@ body:has(.lp) .header { background: rgba(255, 255, 255, .96); } /* 어두운 구
 .lp-open { min-height: calc(100svh - var(--hd)); display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(#f4f9ff, #fff 70%); }
 .lp-open__copy { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: clamp(48px, 8vh, 96px) 24px clamp(36px, 6vh, 64px); text-align: center; }
 .lp-open__title { font-size: clamp(42px, 7.2vw, 108px); line-height: 1.12 !important; }
-.lp-open__title .lp-words__word { animation: lp-word .9s var(--out) backwards calc(var(--n) * 90ms); }
-@keyframes lp-word { from { opacity: 0; filter: blur(18px); transform: translateY(.35em); } }
 .lp-open__lead { margin-top: clamp(20px, 3vh, 32px); font-size: clamp(17px, 1.45vw, 21px); line-height: 1.65; color: var(--body); }
 .lp-search { width: min(520px, 100%); margin-top: clamp(24px, 4vh, 40px); display: flex; align-items: center; padding: 6px 6px 6px 22px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 44px -20px rgba(15, 37, 64, .28); transition: box-shadow .2s; }
 .lp-search:focus-within { box-shadow: 0 0 0 2px var(--accent), 0 18px 44px -20px rgba(15, 37, 64, .28); }
@@ -84,7 +85,9 @@ body:has(.lp) .header { background: rgba(255, 255, 255, .96); } /* 어두운 구
     scale(calc(var(--s) * var(--left) + var(--g)));
 }
 .lp-problem__lines p { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 24px; text-align: center; font-size: clamp(27px, 4.4vw, 64px); font-weight: 750; letter-spacing: -.045em; line-height: 1.32; }
-.lp-problem__lines .is-past .lp-words__word { transform: translateY(-.4em); }
+/* 겹쳐 놓은 문장 중 지금 문장만 보이게 (흐림 효과 없이 문장 전체가 바뀜) */
+.lp-problem .lp-words { opacity: 0; transition: opacity .4s; }
+.lp-problem .lp-words.is-on { opacity: 1; }
 .lp-problem__answer { position: absolute; inset: calc(var(--hd) + 8vh) 24px auto; text-align: center; }
 .lp-problem__answer p { margin-top: 18px; font-size: clamp(16px, 1.4vw, 20px); line-height: 1.6; color: var(--body); opacity: 0; transition: opacity .6s; }
 .lp-problem__answer p.is-on { opacity: 1; transition-delay: .5s; }
@@ -95,7 +98,8 @@ body:has(.lp) .header { background: rgba(255, 255, 255, .96); } /* 어두운 구
 .lp-curtain__copy { position: absolute; inset: calc(var(--hd) + 9vh) 24px auto; text-align: center; opacity: calc(1 - var(--grow) * 1.6); transform: translateY(calc(var(--grow) * -12vh)); }
 .lp-curtain__copy p { margin-top: 20px; font-size: clamp(17px, 1.4vw, 20px); color: var(--body); }
 .lp-curtain__screen {
-  position: absolute; inset: var(--hd) 0 0; overflow: hidden; background: var(--board); will-change: transform;
+  /* 위쪽 40px 은 상단바 밑으로 들어가 상단바 그라데이션에 덮입니다: 어두운 장면의 윗변이 흰 바탕 위에 선처럼 드러나지 않게 */
+  position: absolute; inset: calc(var(--hd) - 40px) 0 0; overflow: hidden; background: var(--board); will-change: transform;
   border-radius: calc((1 - var(--grow)) * 34px); transform-origin: 50% 0;
   transform: translateY(calc((1 - var(--grow)) * 46vh)) scale(calc(.62 + var(--grow) * .38));
 }
@@ -118,7 +122,6 @@ body:has(.lp) .header { background: rgba(255, 255, 255, .96); } /* 어두운 구
 .lp-class__layer { will-change: translate; animation: lp-breathe 4.6s ease-in-out infinite alternate; animation-play-state: paused; }
 .is-live .lp-class__layer { animation-play-state: running; } /* 화면에 보일 때만 움직입니다 */
 .lp-class__layer--mid { animation-duration: 5.4s; animation-delay: -2s; }
-.lp-class__layer--near { animation-duration: 6.3s; animation-delay: -3.4s; }
 @keyframes lp-breathe { from { translate: 0 0; } to { translate: .1% .55%; } }
 .lp-class__talk { left: var(--left); padding: .55em .95em .6em; border-radius: 1.1em 1.1em 1.1em .25em; background: var(--cream); color: #1b2a25; font-size: clamp(13px, 1.32cqw, 24px); font-weight: 700; letter-spacing: -.02em; white-space: nowrap; box-shadow: 0 .8cqw 2cqw -.6cqw #000; opacity: 0; transform: translateY(14px) scale(.86); transform-origin: 0 100%; transition: opacity .25s, transform .3s; }
 .lp-class__talk.is-on { opacity: 1; transform: none; transition: opacity .3s, transform .6s var(--out); transition-delay: calc(.35s + var(--n) * .55s); }
@@ -126,6 +129,9 @@ body:has(.lp) .header { background: rgba(255, 255, 255, .96); } /* 어두운 구
 .lp-class__copy { position: absolute; left: 8cqw; top: 38cqh; width: 28cqw; margin: 0; padding: 0; list-style: none; opacity: calc(var(--grow) * 4 - 3); }
 .lp-class__copy li { position: absolute; top: 0; left: 0; transform: translateY(-50%); }
 .lp-class__copy h3 { font-size: clamp(28px, 3.3cqw, 56px); }
+/* 겹쳐 놓은 단계 제목 중 지금 단계만 보이게: 이전 제목이 사라진 뒤 새 제목이 나타납니다 */
+.lp-class__copy h3 { opacity: 0; transform: translateY(12px); transition: opacity .25s, transform .25s; }
+.lp-class__copy .is-on h3 { opacity: 1; transform: none; transition: opacity .6s var(--out) .2s, transform .7s var(--out) .2s; }
 .lp-class__copy p { text-wrap: balance; margin-top: 18px; max-width: 19em; font-size: clamp(16px, 1.25cqw, 20px); line-height: 1.65; color: #c5cec8; opacity: 0; transition: opacity .3s; }
 .lp-class__copy .is-on p { opacity: 1; transition: opacity .7s .35s; }
 
@@ -197,35 +203,59 @@ body:has(.lp) .header { background: rgba(255, 255, 255, .96); } /* 어두운 구
 @keyframes tb-scan { 0% { opacity: 0; top: -14%; } 12%, 85% { opacity: 1; } 100% { opacity: 0; top: 84%; } }
 @keyframes tb-fly { 0% { opacity: 0; transform: none; } 18% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
 
-/* 교과별 패널 */
-.lp-subjects { padding: clamp(110px, 17vh, 190px) 0 clamp(80px, 12vh, 130px); }
-.lp-panels { display: flex; height: clamp(420px, 62vh, 600px); margin-top: clamp(48px, 7vh, 80px); }
-.lp-panel { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; background: var(--panel); color: var(--panel-ink); text-decoration: none; transition: flex-grow .8s var(--out); }
-.lp-panel:hover { color: var(--panel-ink); }
-.lp-panel.is-open { flex-grow: 5; }
-.lp .lp-panel:focus-visible { outline-offset: -6px; }
-.lp-panel .game-art { position: absolute; inset: 0 0 112px; width: auto; aspect-ratio: auto; }
-.lp-panel__label { position: absolute; inset: auto 0 0; height: 112px; padding: 20px 24px; overflow: hidden; background: var(--panel-paper); border-top: 2px solid var(--panel-ink); }
-.lp-panel__label strong { display: block; font-size: 25px; letter-spacing: -.04em; white-space: nowrap; }
-.lp-panel__more { display: flex; gap: 14px; margin-top: 6px; font-size: 16px; white-space: nowrap; opacity: 0; transition: opacity .2s; }
-.lp-panel__more em { font-style: normal; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-.lp-panel.is-open .lp-panel__more { opacity: 1; transition: opacity .5s .25s; }
-.lp-stats { margin-block: clamp(56px, 9vh, 96px) 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
-.lp-stats dt { font-size: 17px; color: var(--muted); }
-.lp-stats dd { margin: 8px 0 0; }
-.lp-stats .roll { font-family: inherit; font-weight: 750; font-size: clamp(44px, 6vw, 88px); letter-spacing: -.04em; }
+/* 교과별 수업 예시 */
+/* 구역 링크로 이동하면 앞 구역의 어두운 배경이 반투명 메뉴 아래 비치지 않게 합니다. */
+/* 교과별 예시: 고른 교과 카드가 크게, 나머지는 옆에 작고 흐리게 줄지어 있습니다. 자리는 Subjects.jsx 의 spot 이 정합니다 */
+.lp-subjects { scroll-margin-top: -40px; padding-block: clamp(76px, 11vh, 120px) clamp(64px, 10vh, 120px); }
+.lp-subjects h2 { font-size: clamp(30px, 3.6vw, 54px); }
+.lp-subjects__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: clamp(14px, 2.4vh, 28px); }
+.lp-subjects__choices { display: flex; flex-wrap: wrap; gap: 4px clamp(16px, 2.4vw, 36px); }
+.lp-subjects__choices label { cursor: pointer; }
+.lp-subjects__choices span { display: block; padding: 6px 0; color: #9aa4b4; font-size: clamp(17px, 1.6vw, 21px); font-weight: 650; transition: color .2s; }
+.lp-subjects__choices label:hover span { color: var(--body); }
+.lp-subjects__choices input:checked + span { color: var(--ink); font-weight: 800; }
+.lp-subjects__choices input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.lp-subjects__arrows { display: flex; gap: 10px; }
+.lp-subjects__arrows button { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #eef1f6; color: var(--ink); cursor: pointer; transition: background .2s, opacity .2s; }
+.lp-subjects__arrows button:hover:not(:disabled) { background: #dde3ec; }
+.lp-subjects__arrows button:disabled { opacity: .35; cursor: default; }
+.lp-cards { position: relative; height: clamp(420px, 58vh, 520px); margin-top: clamp(20px, 3vh, 36px); }
+.lp-card { position: absolute; left: 0; top: 0; height: 100%; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.15fr); align-items: center; gap: clamp(20px, 3vw, 44px); padding: clamp(24px, 3vw, 44px); border-radius: 24px; background: #f3f6fb; transform-origin: 0 0; cursor: pointer; transition: transform .7s var(--out), opacity .7s var(--out), box-shadow .7s; }
+.lp-card.is-on { cursor: auto; box-shadow: 0 30px 60px -36px rgba(20, 35, 60, .35); }
+.lp-card__copy { min-width: 0; color: var(--body); font-size: clamp(15px, 1.2vw, 17px); line-height: 1.65; text-wrap: pretty; }
+.lp-card h3 { margin: 6px 0 12px; color: var(--ink); font-size: clamp(24px, 2.3vw, 34px); }
+.lp-card__screen { width: 100%; height: auto; max-height: 100%; object-fit: contain; border-radius: 14px; }
+.lp-example__meta { color: var(--accent-hover); font-size: 15px; font-weight: 700; }
+.lp-example__question { margin-top: 18px; border-left: 3px solid var(--accent); padding-left: 14px; color: var(--ink); font-weight: 600; }
+.lp-example__question strong { display: block; font-size: 13px; color: var(--body); margin-bottom: 4px; }
+.lp-example__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin-top: 22px; }
+.lp-example__actions .lp-btn { min-height: 48px; padding-inline: 20px; font-size: 15px; }
+.lp-example__more { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 650; text-decoration: none; }
+.lp-example__more:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 4px; }
 
-/* 가치: 초대형 낱말이 그림 위를 지나갑니다 */
-.lp-values { position: relative; isolation: isolate; background: #fff; }
-.lp-value { --t: .5; position: relative; padding: 14vh 0 10vh; }
-.lp-value__art { width: min(42vw, 640px); height: min(74vh, 680px); margin-left: 50vw; overflow: hidden; }
-.lp-value__art .game-art { width: 100%; height: 124%; aspect-ratio: auto; transform: translateY(calc((var(--t) - 1) * 19%)); }
-.lp-value__word { position: absolute; left: 0; right: 0; top: calc(14vh + min(37vh, 340px)); text-align: center; font-size: 32vw; font-weight: 800; line-height: 1; letter-spacing: -.07em; white-space: nowrap; color: #fff; mix-blend-mode: difference; pointer-events: none; transform: translate(calc((.5 - var(--t)) * 46vw - 9vw), -50%); }
-.lp-value__copy { width: min(42vw, 640px); margin: 36px 0 0 50vw; }
-.lp-value h3 { font-size: clamp(28px, 3.2vw, 46px); }
-.lp-value__copy p { margin-top: 16px; max-width: 28em; font-size: 18px; line-height: 1.7; color: var(--body); }
-.lp-value--flip .lp-value__art, .lp-value--flip .lp-value__copy { margin-left: max(24px, 8vw); }
-.lp-value--flip .lp-value__word { transform: translate(calc((var(--t) - .5) * 46vw + 9vw), -50%); }
+/* 가치: 동그라미 하나만 크게 열리고 나머지는 작게 떠 있습니다. 너비가 바뀌며 이웃 동그라미가 옆으로 밀려납니다 */
+.lp-values { position: relative; background: #fff; padding: clamp(88px, 13vh, 140px) 0 clamp(48px, 8vh, 96px); }
+.lp-values h2 { font-size: clamp(30px, 3.6vw, 54px); text-align: right; }
+.lp-bubbles { position: relative; width: min(1280px, 100% - 48px); margin: clamp(24px, 5vh, 56px) auto 0; }
+/* 자리와 크기는 Values.jsx 의 layout 이 정하고, 여기서는 옮겨 가는 움직임만 줍니다 */
+.lp-bubble { --move: cubic-bezier(.08, .15, 0, 1); position: absolute; left: 0; top: 0; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: #dfe5ee; cursor: pointer; color: #fff;
+  /* 자리·크기: 처음 0.15초에 절반 넘게 확 옮겨 가고 나머지는 천천히 자리 잡기 (0.8초). 처음 보일 때는 0.08초 간격으로 차례로 떠오름 */
+  opacity: 0; scale: .6;
+  transition: width .8s var(--move), transform .8s var(--move), box-shadow .8s, opacity .6s calc(var(--i) * 80ms), scale .8s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 80ms); }
+.lp-bubbles.is-in .lp-bubble { opacity: 1; scale: 1; }
+.lp-bubble.is-open { z-index: 1; cursor: default; box-shadow: 0 34px 70px -34px rgba(15, 25, 45, .5); }
+.lp-bubble img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .75s var(--out); }
+.lp-bubble::after { content: ''; position: absolute; inset: 0; background: rgba(10, 18, 30, .38); transition: background .6s; }
+.lp-bubble.is-open::after { background: linear-gradient(180deg, rgba(10, 18, 30, 0) 28%, rgba(10, 18, 30, .55) 52%, rgba(10, 18, 30, .86) 80%); }
+.lp-bubble:not(.is-open):hover img { transform: scale(1.08); }
+.lp-bubble__word { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; font-size: clamp(17px, 1.7vw, 26px); font-weight: 750; letter-spacing: -.03em; text-shadow: 0 2px 10px rgba(0, 0, 0, .35); transition: opacity .3s .25s; }
+.lp-bubble.is-open .lp-bubble__word { opacity: 0; transition-delay: 0s; }
+/* 글자는 큰 동그라미 크기에 맞춰 두어, 동그라미가 자라는 동안 줄바꿈이 흔들리지 않습니다 */
+.lp-bubble__copy { position: absolute; z-index: 1; left: 50%; bottom: 13%; width: calc(var(--big) * .7); display: grid; justify-items: center; gap: 10px; text-align: center; opacity: 0; transform: translate(-50%, 14px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.lp-bubble.is-open .lp-bubble__copy { opacity: 1; transform: translate(-50%, 0); transition: opacity .5s .35s, transform .7s .35s var(--out); }
+.lp-bubble__copy b { padding: 5px 14px; border-radius: 999px; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .35); font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+.lp-bubble__copy strong { font-size: clamp(20px, 2vw, 31px); font-weight: 750; letter-spacing: -.045em; line-height: 1.25; text-wrap: balance; }
+.lp-bubble__copy span { font-size: clamp(13px, 1.05vw, 16px); line-height: 1.6; color: rgba(255, 255, 255, .86); text-wrap: pretty; }
 
 /* 나눔: 세 단계를 잇는 선이 스크롤에 따라 그려집니다 */
 .lp-share { --t: 0; margin-top: 8vh; padding: clamp(100px, 16vh, 170px) 0; background: #eaf4ff; }
@@ -239,8 +269,12 @@ body:has(.lp) .header { background: rgba(255, 255, 255, .96); } /* 어두운 구
 
 /* 질문 */
 .lp-faq { padding: clamp(100px, 16vh, 170px) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 48px; }
-.lp-faq h2 { font-size: clamp(30px, 3.4vw, 48px); }
+.lp-faq h2 { font-size: clamp(30px, 3.4vw, 48px); align-self: start; }
+.lp-faq__eyebrow { display: block; margin-bottom: 12px; font-size: 15px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
 .lp-faq details { border-bottom: 1px solid var(--line-strong); }
+/* 처음엔 흰 바탕만 보이고, 화면에 들어오면 질문(밑줄 포함)이 위에서부터 차례로 투명 → 진하게 나타납니다 */
+.lp-faq details { opacity: 0; transform: translateY(14px); transition: opacity 1s var(--out), transform .9s var(--out); transition-delay: calc(var(--i, 0) * 160ms); }
+.lp-faq.is-in details { opacity: 1; transform: none; }
 .lp-faq summary { display: flex; justify-content: space-between; gap: 20px; padding: 24px 0; font-size: 19px; font-weight: 650; letter-spacing: -.02em; cursor: pointer; list-style: none; }
 .lp-faq summary::-webkit-details-marker { display: none; }
 .lp-faq summary::after { content: ''; flex: none; width: 10px; height: 10px; margin: 6px 6px 0 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .3s var(--out); }
@@ -265,6 +299,9 @@ body:has(.lp) .header { background: rgba(255, 255, 255, .96); } /* 어두운 구
 
 /* 태블릿 이하 */
 @media (max-width: 960px) {
+  .lp-card { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .lp-card__screen { grid-row: 1; max-height: none; }
+  .lp-cards { height: 680px; }
   .lp-steps { display: block; padding: 90px 0 110px; }
   .lp-steps__device { display: none; }
   .lp-steps__list > li { min-height: 0; opacity: 1; }
@@ -289,18 +326,16 @@ body:has(.lp) .header { background: rgba(255, 255, 255, .96); } /* 어두운 구
   .tb__game { width: 84%; bottom: 9%; }
   .tb__steps { bottom: 3.5%; }
   .tb__fly { display: none; }
-  .lp-panels { flex-direction: column; height: 760px; }
-  .lp-panel .game-art { inset: 0 0 0 38%; }
-  .lp-panel__label { inset: 0 auto 0 0; width: 38%; height: auto; padding: 16px 18px; border-top: 0; border-right: 2px solid var(--panel-ink); }
-  .lp-panel__label strong { font-size: 21px; }
-  .lp-panel__more { display: none; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5; white-space: normal; }
-  .lp-panel.is-open .lp-panel__more { display: flex; }
-  .lp-stats { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .lp-value { padding: 8vh 0; }
-  .lp-value__art { width: 66vw; height: 56vh; margin-left: 34vw; }
-  .lp-value--flip .lp-value__art { margin-left: 0; }
-  .lp-value__word { top: calc(8vh + 28vh); font-size: 44vw; }
-  .lp-value__copy, .lp-value--flip .lp-value__copy { width: auto; margin: 28px 24px 0; }
+  .lp-subjects { padding-top: 62px; width: calc(100% - min(10vw, 48px)); }
+  .lp-subjects__arrows { display: none; }
+  .lp-subjects__choices { gap: 4px 18px; }
+  .lp-card { padding: 20px; gap: 16px; border-radius: 18px; }
+  .lp-cards { height: 640px; }
+  .lp-example__actions .lp-btn { min-height: 46px; padding-inline: 14px; }
+  .lp-values { padding: 9vh 0; }
+  .lp-bubble__copy { bottom: 12%; width: calc(var(--big) * .76); gap: 8px; }
+  .lp-bubble__copy strong { font-size: clamp(19px, 5.4vw, 26px); }
+  .lp-bubble__copy span { font-size: clamp(13px, 3.5vw, 15px); }
   .lp-share__steps { grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .lp-share__steps li { padding-left: 74px; }
   .lp-share__steps b { position: absolute; left: 0; }
@@ -313,7 +348,8 @@ body:has(.lp) .header { background: rgba(255, 255, 255, .96); } /* 어두운 구
 @media (prefers-reduced-motion: reduce) {
   .lp *, .lp *::before, .lp *::after { animation: none !important; transition: none !important; }
   .lp .marquee__track { transform: none; }
-  .lp-words__word { opacity: 1; filter: none; transform: none; }
+  .lp-problem .lp-words { opacity: 1; }
+  .lp-faq details { opacity: 1; transform: none; }
   .lp-problem, .lp-curtain { height: auto; }
   .lp-pin { position: static; height: auto; padding: 110px 24px; display: flex; flex-direction: column; gap: 56px; }
   .lp-problem__lines, .lp-problem__lines p, .lp-problem__answer, .lp-curtain__copy, .lp-curtain__screen { position: static; }

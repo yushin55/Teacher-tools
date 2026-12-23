@@ -4,6 +4,7 @@ import { ArrowRightIcon } from '../components/Icons';
 import Classroom from './Classroom';
 import Textbook from './Textbook';
 import { useScene } from './useScene';
+import { useStepSnap } from './useStepSnap';
 
 // 화면은 모두 실제 실행 화면을 캡처한 것입니다 (frontend/public/landing).
 const shot = (name) => `/landing/${name}.webp`;
@@ -37,6 +38,7 @@ export default function Solution() {
   const [active, setActive] = useState(0);
   const onChange = useCallback((t) => setActive(Math.round(t * (STEPS.length - 1))), []);
   useScene(ref, onChange);
+  useStepSnap(ref, '.lp-steps__list > li', '.lp-steps__device');
 
   return (
     <section id="service" className="lp-solution">

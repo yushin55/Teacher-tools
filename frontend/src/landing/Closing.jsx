@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRightIcon } from '../components/Icons';
 import { api } from '../lib/api';
 import { useScene } from './useScene';
+import { useReveal } from '../hooks/useReveal';
 import Words from './Words';
 
 const STEPS = [
@@ -31,14 +32,16 @@ export function Share() {
   );
 }
 
+// 화면에 들어오면 질문이 위에서부터 차례로 흐린 글씨 → 진한 글씨로, 살짝 아래에서 올라오며 나타납니다.
 export function Questions({ faqs, error }) {
+  const [ref, shown] = useReveal({ threshold: 0.25 });
   return (
-    <section id="info" className="lp-wrap lp-faq">
-      <h2>자주 묻는 질문</h2>
+    <section id="info" ref={ref} className={'lp-wrap lp-faq' + (shown ? ' is-in' : '')}>
+      <h2><small className="lp-faq__eyebrow">FAQ</small>자주 묻는 질문</h2>
       <div>
         {error && <p className="lp-faq__error">질문 목록을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>}
-        {faqs.map((faq) => (
-          <details key={faq.id}>
+        {faqs.map((faq, i) => (
+          <details key={faq.id} style={{ '--i': i }}>
             <summary>{faq.q}</summary>
             <p>{faq.a}</p>
           </details>
