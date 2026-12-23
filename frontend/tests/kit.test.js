@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { arrangeSeats, fillTeams, toggleRung, wheelItems, clampCount, clock, countVotes, deskMate, makeLadder, makeTeams, matesOf, numbered, parseNames, seatPlan, traceLadder } from '../src/kit/logic.js';
+import { arrangeSeats, fillTeams, toggleRung, wheelItems, clampCount, clock, countVotes, deskMate, explainPlan, makeLadder, makeTeams, matesOf, numbered, parseNames, seatPlan, traceLadder } from '../src/kit/logic.js';
 
 const ids = Array.from({ length: 25 }, (_, i) => `s${i}`);
 
@@ -28,6 +28,17 @@ test('자리: 모두 한 번씩 앉고 고정·앞자리·떨어뜨리기·지�
 test('자리: 지킬 수 없는 조건은 개수로 알려 준다', () => {
   assert.equal(seatPlan({ ids: ['a', 'b'], cols: 2, apart: [['a', 'b']] }).misses, 1);
   assert.deepEqual(seatPlan({ ids: [], cols: 4 }).seats, [null, null, null, null]);
+});
+
+test('자리: 지키지 못한 조건마다 무엇이 걸렸는지 알려 준다', () => {
+  const both = { ids, cols: 6, fixed: { 0: 's1', 1: 's2' }, apart: [['s1', 's2']] };
+  assert.deepEqual(explainPlan(both, seatPlan(both).broken).map((b) => [b.kind, b.ids, b.cause]), [['apart', ['s1', 's2'], 'pinned']]);
+  const busy = { ids: ids.slice(0, 12), cols: 4, apart: ids.slice(1, 12).map((x) => ['s0', x]) };
+  const why = explainPlan(busy, seatPlan(busy).broken);
+  assert.ok(why.length > 0 && why.every((b) => b.cause === 'apart' && b.who[0] === 's0' && b.many === 11));
+  const full = { ids, cols: 6, front: ids.slice(0, 6), fixed: Object.fromEntries(ids.slice(6, 12).map((id, s) => [s, id])) };
+  assert.ok(explainPlan(full, seatPlan(full).broken).every((b) => b.kind === 'front' && b.cause === 'fixed'));
+  assert.equal(explainPlan({ ids: ['a', 'b'], cols: 2, apart: [['a', 'b']] }, seatPlan({ ids: ['a', 'b'], cols: 2, apart: [['a', 'b']] }).broken)[0].cause, 'room');
 });
 
 test('짝꿍: 홀수 칸이면 끝자리는 짝이 없다', () => {

@@ -72,8 +72,10 @@ export function arrangeSeats({ saved, ids, cols, rows = 0, closed = [] }) {
   return seats;
 }
 
-// 자리 배치. slots 를 주면 그 자리들 안에서만 섞습니다. seats 는 앞줄 왼쪽부터 학생 id (빈자리는 null), misses 는 끝내 지키지 못한 조건 수
-export function seatPlan({ ids, cols, pair = true, fixed = {}, apart = [], front = [], last = [], slots, size = 0 }, rand = Math.random) {
+// 자리 배치. slots 를 주면 그 자리들 안에서만 섞습니다. seats 는 앞줄 왼쪽부터 학생 id (빈자리는 null)
+// broken 은 끝내 지키지 못한 조건: { kind: 'apart' | 'front' | 'last', ids }. misses 는 그 수
+export function seatPlan(opts, rand = Math.random) {
+  const { ids, cols, pair = true, fixed = {}, apart = [], front = [], last = [], slots, size = 0 } = opts;
   const rows = Math.max(1, Math.ceil(size / cols), Math.ceil(ids.length / cols), ...Object.keys(fixed).map((s) => Math.floor(s / cols) + 1));
   const locked = Object.entries(fixed).filter(([, id]) => ids.includes(id)).map(([s, id]) => [Number(s), id]);
   const taken = new Set(locked.map(([s]) => s)), held = new Set(locked.map(([, id]) => id));
@@ -81,24 +83,63 @@ export function seatPlan({ ids, cols, pair = true, fixed = {}, apart = [], front
   const usable = slots ?? Array.from({ length: rows * cols }, (_, s) => s);
   const open = usable.filter((s) => !taken.has(s)).slice(0, free.length);
   const frontRows = front.length ? Math.floor((usable[front.length - 1] ?? 0) / cols) + 1 : 0;
-  const cost = (place) => {
-    const at = {};
-    place.forEach((id, s) => { if (id) at[id] = s; });
-    const near = ([a, b]) => at[a] !== undefined && at[b] !== undefined
-      && Math.abs((at[a] % cols) - (at[b] % cols)) <= 1 && Math.abs(Math.floor(at[a] / cols) - Math.floor(at[b] / cols)) <= 1;
-    return apart.filter(near).length
-      + front.filter((id) => at[id] !== undefined && Math.floor(at[id] / cols) >= frontRows).length
-      + (pair ? last.filter(([a, b]) => at[a] !== undefined && deskMate(at[a], cols) === at[b]).length : 0);
+  const tests = (place) => {
+    const at = new Map();
+    place.forEach((id, s) => { if (id) at.set(id, s); });
+    const near = ([a, b]) => at.has(a) && at.has(b)
+      && Math.abs((at.get(a) % cols) - (at.get(b) % cols)) <= 1 && Math.abs(Math.floor(at.get(a) / cols) - Math.floor(at.get(b) / cols)) <= 1;
+    return [
+      ['apart', apart, near],
+      ['front', front.map((id) => [id]), ([id]) => at.has(id) && Math.floor(at.get(id) / cols) >= frontRows],
+      ['last', pair ? last : [], ([a, b]) => at.has(a) && deskMate(at.get(a), cols) === at.get(b)],
+    ];
   };
+  const cost = (place) => tests(place).reduce((n, [, list, bad]) => n + list.filter(bad).length, 0);
+  const broken = (place) => tests(place).flatMap(([kind, list, bad]) => list.filter(bad).map((ids) => ({ kind, ids })));
+  // 잘 안 풀리면 더 오래 찾아봅니다. 운이 나빠 못 지킨 것을 '지킬 수 없다'고 알리지 않으려고
   let best = null, misses = Infinity;
-  for (let i = 0; i < 30 && misses > 0; i++) {
+  for (let i = 0; i < 80 && misses > 0; i++) {
     const place = Array(rows * cols).fill(null);
     locked.forEach(([s, id]) => { place[s] = id; });
     shuffle(free, rand).forEach((id, k) => { place[open[k]] = id; });
     const c = improve(place, open, cost, rand);
     if (c < misses) { best = place; misses = c; }
   }
-  return { seats: best, misses };
+  return { seats: best, misses, broken: broken(best) };
+}
+
+// 지키지 못한 조건마다 걸림돌을 찾습니다. 다른 조건을 하나씩 빼고 다시 돌려 봐서, 빼면 풀리는 조건이 걸림돌입니다.
+// cause: 'pinned' 본인들이 고정됨 · 'fixed' 고정한 다른 자리 · 'front' 앞자리 친구 · 'apart' 다른 떨어뜨릴 친구 · 'last' 지난 짝 피하기 · 'room' 자리 모양
+// who: 까닭이 된 친구들 (pinned·fixed 는 고정된 친구, apart 는 떨어뜨릴 친구가 가장 많은 친구)
+export function explainPlan(opts, broken, rand = Math.random) {
+  if (!broken.length) return [];
+  const key = (b) => b.kind + ':' + b.ids.join('|');
+  const pinned = new Set(Object.values(opts.fixed ?? {}).filter((id) => opts.ids.includes(id)));
+  const apart = opts.apart ?? [];
+  const retry = (part) => { const left = new Set(seatPlan({ ...opts, ...part }, rand).broken.map(key)); return (b) => !left.has(key(b)); };
+  const has = (kind) => broken.some((b) => b.kind === kind);
+  // [까닭, 다시 돌리면 풀리는지, 어떤 조건에 맞춰 보는지]
+  const tests = [
+    pinned.size && ['fixed', retry({ fixed: {} }), () => true],
+    opts.front?.length && ['front', retry({ front: [] }), (k) => k !== 'front'],
+    has('apart') && apart.length > 1 && ['apart', retry({ apart: broken.filter((b) => b.kind === 'apart').map((b) => b.ids) }), (k) => k === 'apart'],
+    apart.length && (has('front') || has('last')) && ['apart', retry({ apart: [] }), (k) => k !== 'apart'],
+    opts.last?.length && ['last', retry({ last: [] }), (k) => k !== 'last'],
+  ].filter(Boolean);
+  const count = (id) => apart.filter((p) => p.includes(id)).length;
+  return broken.map((b) => {
+    const mine = b.ids.filter((id) => pinned.has(id));
+    if (mine.length === b.ids.length) return { ...b, cause: 'pinned', who: mine };
+    const hit = tests.find(([, ok, fits]) => fits(b.kind) && ok(b));
+    if (!hit) return { ...b, cause: 'room', who: [] };
+    const cause = hit[0];
+    if (cause === 'fixed') return { ...b, cause, who: mine };
+    if (cause === 'apart') {
+      const who = [...b.ids].sort((x, y) => count(y) - count(x))[0];
+      return { ...b, cause, who: [who], many: count(who) };
+    }
+    return { ...b, cause, who: [] };
+  });
 }
 
 // 모둠 나누기. 인원 차이는 한 명을 넘지 않습니다.
