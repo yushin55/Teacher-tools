@@ -1,7 +1,7 @@
 import { ALL } from '../constants/filters';
 
 export default function CategoryChoices({
-  label, options, selected, onChange, required = false, className = 'chips',
+  label, options, selected, onChange, required = false, className = 'chips', counts,
 }) {
   return (
     <div className={className} role="group" aria-label={label}>
@@ -14,7 +14,7 @@ export default function CategoryChoices({
           <button type="button" key={option} aria-pressed={checked}
             disabled={required && checked && selected.length === 1}
             onClick={() => onChange(checked ? selected.filter(value => value !== option) : [...selected, option])}>
-            {option}
+            {option}{counts && <small>{counts[option]}</small>}
           </button>
         );
       })}

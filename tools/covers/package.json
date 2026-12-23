@@ -2,6 +2,6 @@
   "name": "covers",
   "private": true,
   "type": "module",
-  "scripts": { "render": "node render.mjs ../../frontend/public/covers/games" },
+  "scripts": { "render": "node render.mjs ../../frontend/public/covers/games", "render:kit": "node render.mjs ../../frontend/public/covers/kit kit" },
   "dependencies": { "three": "0.188.0" }
 }

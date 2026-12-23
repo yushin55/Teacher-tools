@@ -46,7 +46,7 @@ export function MarqueeGame({ games, onIntro }) {
   const tool = featured[index] || featured[0];
   if (!tool) return null;
   const game = tool.id.slice(7);
-  return <section className={'billboard feature-'+game+(stopped ? ' is-stopped' : '')} aria-label="추천 전략 게임">
+  return <section className={'billboard feature-'+game+(stopped ? ' is-stopped' : '')} aria-label="추천 게임">
     <div className="container bill-content">
       <div className="bill-main">
         {/* 설명 길이가 달라도 배너 높이가 변하지 않게 네 게임을 겹쳐 두고 하나만 보입니다 */}

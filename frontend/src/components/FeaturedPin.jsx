@@ -16,7 +16,7 @@ function Preview({ index }) {
     <div className="class-demo__bar"><b>쌤메이드</b><span>수업 예시　/　0{index+1}</span></div>
     <div className="class-demo__screen" key={index}>
       {index === 0 && <>
-        <small>교실 전략 게임</small>
+        <small>게임 수업</small>
         <div className="class-demo__games">
           {['vault','case','market'].map((game,i) => <div key={game}>
             <GameArt game={game} plain/><b>{['삼색 금고','종이 울린 뒤','마지막 종가'][i]}</b>
