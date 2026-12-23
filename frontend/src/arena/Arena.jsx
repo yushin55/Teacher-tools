@@ -10,6 +10,8 @@ import { ChainPlay, Train } from './Chain';
 import { nextPicks, picksReady, thinkingGames } from './Thinking';
 import { supportsBook } from '../lessons/strategy';
 import StrategyBook from '../lessons/StrategyBook';
+import { useTool } from '../hooks/useTool';
+import ScreenPrep from './ScreenPrep';
 import './arena.css';
 
 const post = (path,body) => request('/api/arena'+path,{method:'POST',body});
@@ -35,7 +37,18 @@ const modes = [
   ['screen','교실 화면','학생 기기 없이 함께 풀기'],
 ];
 
-function Setup({host,game,code,enter,busy,book,setBook}) {
+// 진행 방법과 정리 질문. 자료의 memo 가 "진행 방법 정리 질문 · 질문" 형태입니다.
+function GuideNote({game}) {
+  const {data:tool}=useTool('studio-'+game);
+  if(!tool?.memo)return null;
+  const [guide,question]=tool.memo.split(' 정리 질문 · ');
+  return <div className="ar-guide">
+    <p>{guide}</p>
+    {question && <p><b>정리 질문</b>　{question}</p>}
+  </div>;
+}
+
+function Setup({host,game,code,enter,busy,book,setBook,onPrep}) {
   const [mode,setMode]=useState('team');
   const turns=game==='chain';
   const [seconds,setSeconds]=useState(turns?20:90);
@@ -45,8 +58,13 @@ function Setup({host,game,code,enter,busy,book,setBook}) {
   return <div className="ar-setup">
     <div className="ar-hero">{host?<RulesVideo game={game}/>:<Emblem game="signal"/>}
       <small>{host?info[1]:'PLAYER ACCESS'}</small>
-      <h1>{host?info[0]:'게임 참가'}</h1>
-      <p>{host?info[2]:'모둠전은 대표 한 명만 접속하세요.'}</p>
+      {host ? <>
+        <div className="ar-title"><h1>{info[0]}</h1><p>{info[2]}</p></div>
+        <GuideNote game={game}/>
+      </> : <>
+        <h1>게임 참가</h1>
+        <p>모둠전은 대표 한 명만 접속하세요.</p>
+      </>}
     </div>
     {host?<div className="ar-box">
       <small>어떻게 참여하나요?</small>
@@ -58,8 +76,8 @@ function Setup({host,game,code,enter,busy,book,setBook}) {
         <StrategyBook id={'studio-'+game} book={book} onApply={setBook} className=""/>
       </div>}
       {mode==='screen' ? <>
-        <p>선생님 화면을 전자칠판에 띄우고 함께 답을 정하세요. 참가 코드 없이 바로 진행합니다.</p>
-        <Link className="ar-go" to={'/tools/studio-'+game+'/run'} state={{fromSetup:true,book}}>교실 화면 열기　→</Link>
+        <p>선생님 화면을 전자칠판에 띄우고 함께 답을 정하세요. 다음 단계에서 점수를 받을 모둠·학생과 제한 시간을 정합니다.</p>
+        <button className="ar-go" onClick={onPrep}>시작 준비　→</button>
       </> : <>
         <small>{turns?'한 차례 제한 시간':'라운드 제한 시간'}</small>
         <div className="ar-times" role="group" aria-label="제한 시간">{(turns?[15,20,30,60]:[60,90,180,300]).map(t=><button key={t} disabled={busy} aria-pressed={seconds===t} onClick={()=>setSeconds(t)}>{t%60?t+'초':t/60+'분'}</button>)}</div>
@@ -109,6 +127,7 @@ export default function Arena({host=false}){
   const [offline,setOffline]=useState(false);
   const [picks,setPicks]=useState([]);
   const [book,setBook]=useState(null);
+  const [prep,setPrep]=useState(false); // 교실 화면의 시작 준비 단계
   const [time,setTime]=useState(0);
   const expires=useRef(0);
   const version=useRef(0);
@@ -201,10 +220,10 @@ export default function Arena({host=false}){
         </div>
       </header>
       {host && (!session || state?.phase==='lobby') && <div className="ar-steps">
-        <span aria-current={!session?'step':undefined}>01 진행 설정</span> → <span aria-current={session?'step':undefined}>02 시작 준비</span> → <span>03 게임 진행</span>
+        <span aria-current={!session&&!prep?'step':undefined}>01 진행 설정</span> → <span aria-current={session||prep?'step':undefined}>02 시작 준비</span> → <span>03 게임 진행</span>
       </div>}
       {(error||offline) && <p role="alert">{offline?'연결을 다시 시도합니다…':error}</p>}
-      {!session?<Setup {...{host,game,code,enter,busy,book,setBook}}/>:!state?<p>경기장 연결 중…</p>:
+      {!session?(host&&prep?<ScreenPrep game={game} book={book} onBack={()=>setPrep(false)}/>:<Setup {...{host,game,code,enter,busy,book,setBook}} onPrep={()=>{setPrep(true);window.scrollTo({top:0});}}/>):!state?<p>경기장 연결 중…</p>:
        state.phase==='lobby'?<Lobby {...{state,origin,control,busy}} code={session.code}/>:
        active&&state.game==='chain'?<ChainPlay {...{state,time,busy,send,control}} ranks={<Standings state={state}/>}/>:
        <div className="ar-match">

@@ -5,6 +5,8 @@ import StrategyBook from '../lessons/StrategyBook';
 import { canAssess } from '../components/Assessment';
 import { LearningGoal } from '../components/CurriculumPicker';
 import RulesVideo from '../arena/RulesVideo';
+import ScreenScore from '../arena/ScreenScore';
+import { classroomFrame } from '../arena/classroomFrame';
 import { hasRulesVideo } from '../arena/rulesScripts';
 import { adaptStrategy, supportsBook } from '../lessons/strategy';
 import { useApiData } from '../hooks/useApiData';
@@ -20,7 +22,9 @@ const SANDBOX = 'allow-scripts allow-forms allow-modals allow-popups allow-downl
 
 export default function RunPage() {
   const { id } = useParams();
-  const { rounds, fromSetup, book } = useLocation().state ?? {};
+  const { rounds, fromSetup, book, classroom } = useLocation().state ?? {};
+  const frameRef = useRef(null);
+  const [gameBox, setGameBox] = useState(null); // 정답 팝업을 게임판 위에 띄울 자리
   const [custom, setCustom] = useState(book || null);
   const { data: tool, error: toolError } = useTool(id);
   const html = useApiData(
@@ -117,15 +121,19 @@ export default function RunPage() {
         )}
         {!error && !html.data && <div className="empty run__message">불러오는 중입니다…</div>}
         {!error && html.data && (
-          <iframe
-            key={reloadKey}
-            className="run__frame"
-            title={tool?.title ?? '수업 도구'}
-            sandbox={SANDBOX}
-            srcDoc={adaptStrategy(lessonHtml(html.data.html, id, rounds), id, custom)}
-            allow="fullscreen; autoplay"
-          />
+          <div className="run__game" ref={setGameBox}>
+            <iframe
+              key={reloadKey}
+              ref={frameRef}
+              className="run__frame"
+              title={tool?.title ?? '수업 도구'}
+              sandbox={SANDBOX}
+              srcDoc={(game && classroom ? classroomFrame : (h) => h)(adaptStrategy(lessonHtml(html.data.html, id, rounds), id, custom))}
+              allow="fullscreen; autoplay"
+            />
+          </div>
         )}
+        {game && classroom && !error && html.data && <ScreenScore setup={classroom} frame={frameRef} host={gameBox} />}
       </div>
     </div>
   );

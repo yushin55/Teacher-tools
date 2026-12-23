@@ -1,0 +1,21 @@
+// 교실 화면(시작 준비를 거쳐 연 게임)에서만 게임판에 덧붙이는 배치.
+// 게임명은 왼쪽 위에 작게, 지금 문제는 가운데 위에 크게. 오른쪽 위(타이머)와 아래(달리기 순위)는 비워 둡니다.
+const CSS = `<style id="ssam-classroom">
+#unit,#desc,#sub{display:none}
+main{max-width:1240px;padding:18px clamp(16px,3vw,40px) 150px}
+header{justify-content:flex-start;gap:12px;min-height:40px;padding:0 230px 0 0;margin:0}
+.plaque{padding:5px 22px 6px;box-shadow:inset 0 1px 0 #ffffff26,inset 0 0 0 1px #000,0 0 0 1px #7d5f2b,0 0 0 3px #120f09,0 0 0 4px #c79a45,0 10px 24px #000b}
+.plaque::before{left:6px}.plaque::after{right:6px}
+.plaque::before,.plaque::after{width:6px;height:6px;margin-top:-3px}
+h1{font-size:18px;line-height:1.3;letter-spacing:-.01em}
+#score{position:static;padding:4px 13px;font-size:13px}
+section{border:0;background:transparent;box-shadow:none;padding:4px 0;animation:none}
+section::before{display:none}
+#stage>h2.vt-rule{font-size:clamp(22px,2.6vw,42px)}
+#stage>h2:first-child{text-align:center;font-size:clamp(26px,3.2vw,54px);line-height:1.2;text-wrap:balance;letter-spacing:-.04em;margin:10px 0 14px;
+  text-shadow:0 3px 0 #000,0 0 36px #e6b85c40}
+</style>`;
+
+export function classroomFrame(html) {
+  return /<\/head>/i.test(html) ? html.replace(/<\/head>/i, () => CSS + '</head>') : CSS + html;
+}

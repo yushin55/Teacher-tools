@@ -60,6 +60,35 @@
 .ar-box label{display:grid;gap:.5em}
 .ar-box input{min-width:0;width:100%;background:#0b1210}
 
+/* 게임 제목 + 한 줄 설명 (제목 오른쪽, 아랫줄 맞춤) */
+.ar-title{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.9em;row-gap:.2em;margin:.12em 0 .5em}
+.ar-hero .ar-title h1{margin:0}
+.ar-title p:where(:not(.rv p)){color:var(--cream);font-size:1.05em}
+/* 진행 방법과 정리 질문 (게임 제목 아래, 펼친 글) */
+.ar-guide{display:grid;gap:.5em}
+.ar-guide b{color:var(--gold)}
+
+/* 교실 화면 시작 준비 */
+.ar-prep{align-items:start}
+.ar-who{grid-template-columns:repeat(3,1fr)}
+.ar-who button{display:grid;gap:.15em;padding:.7em .5em;text-align:center}
+.ar-who span{font-size:.75em;color:var(--soft);font-weight:600}
+.ar-points{grid-template-columns:repeat(3,1fr)}
+.ar-clock-set{grid-template-columns:repeat(6,1fr)}
+.ar-stepper{gap:.5em}
+.arena .ar-stepper button{min-width:46px;padding:.3em .6em;font-size:1.1em}
+.ar-stepper b{min-width:4.2em;text-align:center}
+.ar-teamnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:.5em}
+.ar-teamnames input{min-height:42px;padding:.5em .8em}
+.ar-names-input{width:100%;min-height:9em;resize:vertical;font:inherit;font-size:.92em;line-height:1.6;color:var(--cream);background:#0b1210;border:1px solid var(--felt-line);border-radius:10px;padding:.7em .9em}
+.arena .ar-mini{min-height:36px;padding:.35em .8em;font-size:.8em;color:var(--gold);border-color:#e6b85c80}
+.ar-custom-time{justify-content:flex-start;font-size:.86em;color:var(--soft)}
+.ar-box .ar-custom-time{display:flex}
+.ar-custom-time input{width:6.5em;min-height:40px;padding:.4em .7em}
+.ar-prep__go{margin-top:.6em}
+.ar-prep__go .ar-go{flex:1}
+@media(max-width:700px){.ar-clock-set{grid-template-columns:repeat(3,1fr)}.ar-who{grid-template-columns:1fr}}
+
 .ar-book{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.85em 1em;border:1px dashed #e6b85c80;border-radius:10px;background:#0d1613}
 .ar-book b,.ar-book span{display:block}
 .ar-book span{margin-top:.25em;font-size:.82em;color:var(--soft)}
@@ -182,3 +211,4 @@
   .ar-nav button{font-size:.85em}
 }
 @media(prefers-reduced-motion:reduce){.arena *{animation:none!important;transition:none!important}}
+
