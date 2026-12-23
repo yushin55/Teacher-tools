@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ASSESSMENTS } from '../src/constants/assessments.js';
-import { byteLength, csvOf, draftOf, evidenceOf, newSheet, scoreOf } from '../src/lib/assess.js';
+import { adviceBatches, byteLength, csvOf, draftOf, evidenceOf, newSheet, openAdvice, scoreOf, withAdvice } from '../src/lib/assess.js';
 
 const cards = JSON.parse(readFileSync(new URL('../src/constants/gameCards.json', import.meta.url)));
 // '~함.'처럼 받침 ㅁ(ㄻ)으로 끝나는 문장인지
@@ -43,4 +43,28 @@ test('solo match becomes one row per student, team match keeps team evidence', (
   const team = newSheet('x', { mode: 'team', results });
   assert.equal(team.rows.length, 0);
   assert.match(evidenceOf(team, { result: '가' }), /^가 총 10점/);
+});
+
+test('AI advice request carries no names, and advice counts only after the teacher confirms', () => {
+  const results = Array.from({ length: 12 }, (_, i) => ({ name: `학생${i}`, points: 10, rounds: [{ choice: 'A', gain: 10, clues: 1 }, null] }));
+  const sheet = newSheet('studio-orbit', { mode: 'solo', results, log: [{ question: '문제', result: '정답 A' }] });
+  sheet.rows[0].memo = '학생3을 도와줌';
+  const batches = adviceBatches({ id: 'studio-orbit', title: '궤도 설계국', assessment: orbit }, sheet);
+  assert.deepEqual(batches.map((b) => b.body.records.length), [10, 2]);
+  assert.ok(!JSON.stringify(batches.map((b) => b.body)).includes('학생3') && !JSON.stringify(batches[0].body).includes('도와줌'));
+  assert.deepEqual(batches[1].body.records[1], { id: 2, rounds: [{ choice: 'A', gain: 10, clues: 1 }, null] });
+
+  const [a, b, c] = orbit.criteria.map((x) => x.name);
+  const items = [{ name: a, level: 'high', reason: '근거' }, { name: b, level: 'mid', reason: '근거' }, { name: c, level: 'unknown', reason: '확인 필요' }];
+  const rows = withAdvice(sheet.rows, batches[1].names, [{ id: 2, items }]);
+  assert.equal(rows[10].ai, undefined);
+  const row = { ...rows[11], memo: '식을 고쳐 줌' };
+  assert.deepEqual(row.levels, {});
+  assert.equal(scoreOf(orbit, sheet, row), null);
+  assert.equal(draftOf(orbit, '', row), '');
+  assert.deepEqual(openAdvice(row), { [a]: 'high', [b]: 'mid' });
+  assert.deepEqual(openAdvice({ ...row, levels: { [a]: 'low' } }), { [b]: 'mid' });
+  // 예전에 만든 평가표(문제 기록 없음)와 모둠을 고르지 않은 학생
+  assert.deepEqual(adviceBatches({ id: 'x', assessment: orbit }, { ...sheet, log: undefined })[0].body.log, []);
+  assert.deepEqual(adviceBatches({ id: 'x', assessment: orbit }, { ...sheet, rows: [{ ...row, result: '' }] }), []);
 });

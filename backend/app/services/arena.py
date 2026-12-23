@@ -6,7 +6,7 @@ import time
 from fastapi import HTTPException
 
 from app.strategy_games import GAMES
-from app.services import textbook, thinking
+from app.services import match_log, textbook, thinking
 from app.services.challenges import COUNTS, NEWS, challenge, evidence_for, settle
 
 CATALOG = {game[0]: game for game in GAMES}
@@ -52,6 +52,7 @@ class Match:
         self.votes = {}
         self.results = {}
         self.history = {}  # 참가자별 라운드 기록. 끝난 뒤 진행자의 평가표에만 쓴다
+        self.log = []      # 라운드마다 무엇을 물었고 답이 무엇이었는지. 역시 진행자에게만 준다
         self.feedback = ""
         self.deadline = 0
         self.stock = 0
@@ -232,8 +233,11 @@ class Match:
             self.deadline = max(self.deadline, time.monotonic())+30
         elif action == "reveal" and self.phase == "play":
             self.reveal()
+            self.log.append(match_log.describe(self.game, self.problem, self.feedback))
             for key in self.players:
-                self.keep(key, self.results.get(key))
+                result = self.results.get(key)
+                # 단서가 여럿인 게임은 몇 개를 보고 맞혔는지도 남긴다.
+                self.keep(key, {**result, "clues": self.votes[key][1]} if result and self.hints else result)
         elif action == "next" and self.phase == "reveal":
             if self.index == self.total:
                 self.phase = "final"
@@ -266,7 +270,8 @@ class Match:
         if host and self.phase == "final":
             for p, key in zip(players, self.players):
                 p["history"] = self.history.get(key, [])
-        return dict(game=self.game, book=bool(self.book), title=CATALOG[self.game][1], question=CATALOG[self.game][-1],
+        extra = {"log": self.log} if host and self.phase == "final" else {}
+        return dict(**extra, game=self.game, book=bool(self.book), title=CATALOG[self.game][1], question=CATALOG[self.game][-1],
                     phase=self.phase, mode=self.mode, index=self.index, total=self.total, host=host,
                     me=None if host else self.players[token]["name"], seconds=self.seconds,
                     remaining=max(0, self.deadline-time.monotonic()) if self.phase=="play" else 0,

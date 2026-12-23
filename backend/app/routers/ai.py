@@ -4,7 +4,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.schemas import RemixRequest, RemixResponse
+from app.schemas import AssessRequest, AssessResponse, RemixRequest, RemixResponse
 from app.services import ai_service
 from app.services.repository import Repository, get_repository
 from app.vertex import VertexNotConfigured
@@ -40,3 +40,11 @@ def remix(body: RemixRequest, repo: Repository = Depends(get_repository)):
         raise _ai_error(exc) from exc
     return RemixResponse(prompt=text)
 
+
+@router.post("/assess", response_model=AssessResponse)
+def assess(body: AssessRequest):
+    """게임 기록으로 평가 요소별 상·중·하를 추천합니다. 저장하지 않으며, 확정은 선생님이 화면에서 합니다."""
+    try:
+        return AssessResponse(records=ai_service.advise_levels(body))
+    except Exception as exc:  # noqa: BLE001
+        raise _ai_error(exc) from exc

@@ -23,13 +23,14 @@ export function removeSheet(id) {
 
 export const newRow = (name, result = '') => ({ id: crypto.randomUUID(), name, result, levels: {}, memo: '' });
 
-export function newSheet(toolId, { id = crypto.randomUUID(), label = '', mode = '', results = [] } = {}) {
+export function newSheet(toolId, { id = crypto.randomUUID(), label = '', mode = '', results = [], log = [] } = {}) {
   return {
     id,
     toolId,
     label: label || `${new Date().toLocaleDateString('ko-KR')} 평가`,
     mode,
     results, // 대전 결과 [{ name, points, rounds }]
+    log, // 라운드별 문제와 정답 [{ question, result }]. AI 추천에만 씁니다.
     // 개인전은 참가자가 곧 학생이고, 모둠전은 모둠 이름이라 학생을 따로 적습니다.
     rows: mode === 'solo' ? results.map((r) => newRow(r.name, r.name)) : [],
     points: { high: 5, mid: 4, low: 3 },
@@ -40,7 +41,7 @@ export function newSheet(toolId, { id = crypto.randomUUID(), label = '', mode = 
 export function sheetFromMatch(toolId, code, state) {
   const results = state.players.map((p) => ({ name: p.name, points: p.points, rounds: p.history ?? null }));
   const id = [code, ...results.map((r) => `${r.name}:${r.points}`)].join('|');
-  if (!readSheets().some((s) => s.id === id)) saveSheet(newSheet(toolId, { id, mode: state.mode, results }));
+  if (!readSheets().some((s) => s.id === id)) saveSheet(newSheet(toolId, { id, mode: state.mode, results, log: state.log ?? [] }));
   return id;
 }
 
@@ -54,6 +55,44 @@ export function evidenceOf(sheet, row) {
   return `${total} · 참여 ${done}/${result.rounds.length}회 · ${result.rounds
     .map((r) => (r ? `${r.choice}(${r.gain > 0 ? '+' : ''}${r.gain})` : '미제출')).join(', ')}`;
 }
+
+// AI 추천에 보낼 묶음. 이름 대신 묶음 안의 번호만 넣고, 어느 번호가 누구인지는 names 로 화면에만 둡니다.
+export const ADVICE_SIZE = 10;
+export function adviceBatches(tool, sheet) {
+  const used = new Set(sheet.rows.map((r) => r.result));
+  const played = sheet.results.filter((r) => r.rounds?.length && used.has(r.name));
+  const batches = [];
+  for (let i = 0; i < played.length; i += ADVICE_SIZE) {
+    const part = played.slice(i, i + ADVICE_SIZE);
+    batches.push({
+      names: part.map((r) => r.name),
+      body: {
+        toolId: tool.id,
+        activity: tool.assessment.activity || '',
+        team: sheet.mode === 'team',
+        criteria: tool.assessment.criteria.map(({ name, high, mid, low }) => ({ name, high, mid, low })),
+        log: sheet.log ?? [],
+        records: part.map((r, n) => ({
+          id: n + 1,
+          rounds: r.rounds.map((x) => (x ? { choice: String(x.choice), gain: x.gain, clues: x.clues ?? null } : null)),
+        })),
+      },
+    });
+  }
+  return batches;
+}
+
+// 추천은 row.ai 에 따로 둡니다. 선생님이 확정해야 row.levels 에 들어가고, 점수와 초안은 levels 만 봅니다.
+export function withAdvice(rows, names, records) {
+  const found = new Map(records.map((r) => [names[r.id - 1], r.items]));
+  return rows.map((row) => (found.has(row.result)
+    ? { ...row, ai: Object.fromEntries(found.get(row.result).map((i) => [i.name, { level: i.level, reason: i.reason }])) }
+    : row));
+}
+
+// 아직 확정하지 않은 추천 { 평가 요소: 수준 }
+export const openAdvice = (row) => Object.fromEntries(Object.entries(row.ai ?? {})
+  .filter(([name, a]) => a.level !== 'unknown' && !row.levels[name]).map(([name, a]) => [name, a.level]));
 
 const sentence = (text) => {
   const s = text.trim();

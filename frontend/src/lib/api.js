@@ -91,6 +91,10 @@ export const api = {
     request(`/api/users/${id(userId)}`, { login: true }).then((p) => ({ ...p, tools: p.tools.map(withCard) })),
   getMyTools: () => request('/api/users/me/tools', { login: true }).then((tools) => tools.map(withCard)),
 
+  // 학생 평가: 게임 기록으로 상·중·하 추천 (이름은 보내지 않음)
+  aiReady: () => request('/api/health').then((h) => Boolean(h.vertex)),
+  adviseLevels: (body) => request('/api/ai/assess', { method: 'POST', body }).then((r) => r.records),
+
   // 링크 미리보기 (대표 이미지·제목·설명)
   linkPreview: (url) => request(`/api/link-preview?url=${encodeURIComponent(url)}`),
 

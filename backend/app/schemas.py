@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal, Optional
 
-from pydantic import BaseModel, EmailStr, Field, StringConstraints, computed_field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, computed_field, field_validator, model_validator
 from app.curriculum import STANDARDS
 
 Level = Literal["초등", "중학교", "고등학교"]
@@ -258,6 +258,57 @@ class LinkPreview(BaseModel):
     image: str = ""
     siteName: str = ""
     favicon: str = ""
+
+
+class RoundNote(BaseModel):
+    """라운드 하나의 문제와 정답."""
+
+    question: str = Field("", max_length=2000)
+    result: str = Field("", max_length=600)
+
+
+class RoundRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    choice: str = Field("", max_length=300)
+    gain: float = 0
+    clues: Optional[int] = Field(None, ge=0, le=10, description="답을 낼 때까지 본 단서 수")
+
+
+class MatchRecord(BaseModel):
+    """참가자 한 명(모둠전이면 한 모둠)의 기록. 이름 대신 번호만 받습니다."""
+
+    # 이름 같은 다른 값이 섞여 오면 AI 로 보내지 않고 거절합니다.
+    model_config = ConfigDict(extra="forbid")
+
+    id: int = Field(..., ge=1, le=100)
+    rounds: list[Optional[RoundRecord]] = Field(..., max_length=30)
+
+
+class AssessRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    toolId: str = Field("", max_length=100)
+    activity: str = Field("", max_length=300)
+    team: bool = False
+    criteria: list[Criterion] = Field(..., min_length=1, max_length=5)
+    log: list[RoundNote] = Field(default_factory=list, max_length=30)
+    records: list[MatchRecord] = Field(..., min_length=1, max_length=10)
+
+
+class LevelAdvice(BaseModel):
+    name: str
+    level: Literal["high", "mid", "low", "unknown"]
+    reason: str
+
+
+class RecordAdvice(BaseModel):
+    id: int
+    items: list[LevelAdvice]
+
+
+class AssessResponse(BaseModel):
+    records: list[RecordAdvice]
 
 
 class RemixRequest(BaseModel):

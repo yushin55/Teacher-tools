@@ -55,3 +55,14 @@
 .assess-row__draft{padding:14px 16px;border-radius:10px;background:var(--bg-soft);font-size:15px;line-height:1.7}
 .assess-row__draft small{margin-right:12px;color:var(--muted)}
 .assess .notice-box p+p{margin-top:8px}
+/* AI 추천: 확정한 수준(채운 단추)과 헷갈리지 않게 추천은 점선으로만 보여 줍니다 */
+.assess-ai{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:16px 20px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface)}
+.assess-ai>div{flex:1 1 320px;font-size:14px;line-height:1.6;color:var(--body)}
+.assess-ai strong{font-size:16px;color:var(--ink)}
+.assess-ai .assess-ai__off{font-weight:700;color:var(--ink)}
+.assess-ai__state{flex-basis:100%;font-size:14px;font-weight:600}
+.assess-ai__state:empty{display:none}
+.assess-row .seg .is-advised{outline:2px dashed var(--accent);outline-offset:-3px}
+.assess-tip{font-size:13px;font-weight:400;line-height:1.55;color:var(--body)}
+.assess-tip b{color:var(--accent)}
+.assess-row__confirm{align-self:flex-start}

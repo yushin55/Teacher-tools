@@ -125,7 +125,7 @@ class ChainMatch(Match):
             gain = (gain + 1) // 2
         self.players[token]["points"] += gain
         self.results[token] = {"gain": gain, "choice": word}
-        self.keep(token, self.results[token])
+        self.keep(token, {**self.results[token], "clues": 1 if self.hint else 0})
         self.links.append({"word": word, "meaning": basic().get(word, ""), "name": self.players[token]["name"], "gain": gain})
         self.used.add(word)
         self.misses = 0
