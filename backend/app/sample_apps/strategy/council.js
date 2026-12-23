@@ -24,6 +24,7 @@ function draw(){
     score+=10+12-cost;
     stage.querySelectorAll('button').forEach(b=>b.disabled=true);
     $('score').textContent=progress(round,3,score);
+    verdict='right';
     outcome('세 위원회 합의 성공 · 기본 10점 + 절약 '+(12-cost)+'점. 선택하지 못한 사업 하나의 가치를 이야기해 보세요.',round===2,()=>{
       if(++round===3)finish('도시 계획 수립 · '+score+'점','같은 예산이라도 필요한 서비스에 따라 선택은 달라집니다. 포기한 대안 중 가장 가치 있는 것이 기회비용입니다.');
       else begin();

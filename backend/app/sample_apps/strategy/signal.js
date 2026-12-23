@@ -23,6 +23,7 @@ function draw(done=false){
   if(done){
     score+=points;
     $('score').textContent=progress(round,3,score);
+    verdict='right';
     outcome('신호탑 '+target+'번 · +'+points+'점<br>'+clues.map(c=>c[1]).join(' · '),round===2,()=>{
       if(++round===3) finish('신호 3개 복구 · '+score+'점','홀짝과 3으로 나눈 나머지가 같으면 6씩 떨어진 수가 남아요. 범위를 더하면 하나만 남습니다.');
       else begin();

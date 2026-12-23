@@ -20,6 +20,7 @@ function draw(){
     $('score').textContent=progress(round,3,score);
     stage.querySelectorAll('button').forEach(b=>b.disabled=true);
     stage.querySelector('[data-answer="'+liquids.indexOf(secret)+'"]').classList.add('active');
+    verdict=gain>0?'right':'wrong';
     outcome('선택 '+liquids[i]+' · 실제 밀도 '+secret+' g/mL · +'+gain+'점<br>'+tests.map(k=>{
       const s=samples[k];
       return s.mass+' ÷ '+s.volume+' = '+s.density+(s.density<secret?' &lt; ':' &gt; ')+secret;

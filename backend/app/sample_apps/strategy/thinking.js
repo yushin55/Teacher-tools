@@ -144,6 +144,7 @@ function judge(){
     if(key==='words')b.textContent=r.options[i];
     if(r.answer.includes(i)&&key!=='forge')b.className='right';
   });
+  verdict=gain>=10?'right':gain>0?'partial':'wrong';
   outcome('+'+gain+'점 · '+mine+escapeText(r.note),index===pools.length-1,()=>{
     if(++index===pools.length)finish(meta.title+' · '+points+'점',meta.guide);
     else begin();
