@@ -67,6 +67,7 @@ function Profile({ user, onLogout }) {
       {open && (
         <div className="account__panel">
           <p className="account__who"><strong>{name}</strong>{user.email}</p>
+          <Link to="/users/me">내 프로필</Link>
           <Link to="/my">내 보관함</Link>
           <button type="button" onClick={onLogout}>로그아웃</button>
         </div>

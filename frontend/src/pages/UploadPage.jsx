@@ -14,6 +14,7 @@ import {
   THUMB_COLORS,
   THUMB_KINDS,
 } from '../constants/filters';
+import { useAuth } from '../hooks/useAuth';
 import { api } from '../lib/api';
 import { getAuthorName, getToken, saveMine, setAuthorName } from '../lib/storage';
 import { toolLevels, toolSubjects } from '../utils/tools';
@@ -25,6 +26,7 @@ const SUBJECT_OPTIONS = [
 
 const EMPTY_FORM = {
   isGame: true,
+  private: false,
   unit: '',
   objective: '',
   standardKey: '',
@@ -52,6 +54,7 @@ const EMPTY_FORM = {
 function toPayload(form) {
   return {
     isGame: form.isGame,
+    private: form.private,
     unit: form.unit,
     objective: form.objective,
     standardKey: form.standardKey,
@@ -82,6 +85,7 @@ export default function UploadPage() {
 }
 
 function UploadForm({ editId, initialMode }) {
+  const { user } = useAuth();
   const [form, setForm] = useState(() => ({ ...EMPTY_FORM, mode: initialMode, author: getAuthorName() }));
   const [source, setSource] = useState({ loading: Boolean(editId), error: '', original: null });
   const [review, setReview] = useState(null);
@@ -98,13 +102,13 @@ function UploadForm({ editId, initialMode }) {
     async function load() {
       try {
         if (editId) {
-          if (!editToken) throw new Error('이 브라우저에서 올린 자료만 수정할 수 있습니다.');
           const tool = await api.getTool(editId, { token: editToken });
+          if (!tool.mine) throw new Error('직접 올린 자료만 수정할 수 있습니다. 올릴 때 쓴 계정으로 로그인했는지 확인해 주세요.');
           const html = tool.hasHtml ? (await api.getToolHtml(editId, { token: editToken })).html : '';
           if (cancelled) return;
           setForm({
             ...EMPTY_FORM,
-            ...pick(tool, ['title', 'desc', 'memo', 'author', 'thumb', 'image', 'isGame', 'unit', 'objective', 'standardKey', 'standard']),
+            ...pick(tool, ['title', 'desc', 'memo', 'author', 'thumb', 'image', 'isGame', 'private', 'unit', 'objective', 'standardKey', 'standard']),
             playersMin: tool.players?.min ?? '',
             playersMax: tool.players?.max ?? '',
             minutes: tool.minutes ?? '',
@@ -127,7 +131,7 @@ function UploadForm({ editId, initialMode }) {
     return () => {
       cancelled = true;
     };
-  }, [editId, editToken]);
+  }, [editId, editToken, user?.uid]);
 
   const payload = useMemo(() => toPayload(form), [form]);
   const reviewStale = review && reviewedPayload !== JSON.stringify(payload);
@@ -202,7 +206,7 @@ function UploadForm({ editId, initialMode }) {
     try {
       if (editId) {
         const res = await api.updateTool(editId, payload, editToken);
-        saveMine(res.tool.id, editToken, res.tool.title);
+        if (editToken) saveMine(res.tool.id, editToken, res.tool.title);
         setResult(res);
       } else {
         const res = await api.createTool(payload);
@@ -248,7 +252,9 @@ function UploadForm({ editId, initialMode }) {
     <div className="container page">
       <div className="page-head">
         <h1>{heading}</h1>
-        <p>수정과 삭제는 자료를 올린 브라우저에서만 가능합니다.</p>
+        <p>{user
+          ? '로그인한 계정으로 어느 기기에서나 수정하고 삭제할 수 있습니다.'
+          : '로그인하지 않으면 수정과 삭제는 자료를 올린 브라우저에서만 가능합니다.'}</p>
       </div>
 
       {source.original && (
@@ -438,6 +444,15 @@ function UploadForm({ editId, initialMode }) {
             <label className="field">
               <span className="field__label">이름 또는 별명</span>
               <input required maxLength={20} placeholder="예: 햇살반 쌤" {...field('author')} />
+              <span className="field__hint">
+                {user
+                  ? '이 이름을 누르면 내 프로필이 열리고, 내가 공개한 자료가 모두 보입니다. 구글 계정의 이름과 이메일은 공개되지 않습니다.'
+                  : '오른쪽 위에서 로그인하고 올리면 이름을 눌러 내가 올린 자료를 모아 볼 수 있는 프로필이 생깁니다.'}
+              </span>
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={form.private} onChange={(e) => set({ private: e.target.checked })} />
+              <span>비공개로 올리기 <small className="muted">나만 볼 수 있고, 목록·프로필·링크로는 보이지 않습니다. 언제든 바꿀 수 있습니다.</small></span>
             </label>
             <label className="check">
               <input
@@ -494,29 +509,30 @@ function UploadForm({ editId, initialMode }) {
 
 function UploadResult({ result, edited }) {
   const { tool, review } = result;
-  const published = tool.status === 'published';
+  const passed = tool.status === 'published';
+  const published = passed && !tool.private;
   return (
     <div className="container page">
       <div className="page-head">
         <span className="eyebrow">{edited ? 'UPDATED' : 'UPLOADED'}</span>
-        <h1>{published ? (edited ? '수정했습니다' : '공개되었습니다') : '운영자 확인 후 공개됩니다'}</h1>
+        <h1>{tool.private ? '비공개로 저장했습니다' : passed ? (edited ? '수정했습니다' : '공개되었습니다') : '운영자 확인 후 공개됩니다'}</h1>
         <p>
           <strong>{tool.title}</strong> · {STATUS_LABEL[tool.status]}
           <br />
-          수정·삭제 권한이 이 브라우저에 저장됐습니다. <Link to="/my">내 보관함</Link>에서 언제든 관리할 수 있습니다.
+          {tool.private && '나만 볼 수 있습니다. '}<Link to="/my">내 보관함</Link>에서 언제든 수정하거나 공개 여부를 바꿀 수 있습니다.
         </p>
       </div>
-      {!published && <ReviewBox review={review} />}
+      {!passed && <ReviewBox review={review} />}
       <div className="upload__actions">
         <Link to={`/tools/${tool.id}`} className="btn btn--dark">
           자세히 보기
         </Link>
-        {published && tool.hasHtml && (
+        {passed && tool.hasHtml && (
           <Link to={`/tools/${tool.id}/run`} className="btn btn--line">
             실행해 보기
           </Link>
         )}
-        {!published && (
+        {!passed && (
           <Link to={`/upload?edit=${tool.id}`} className="btn btn--line">
             고쳐서 다시 올리기
           </Link>

@@ -20,3 +20,4 @@ google.setCustomParameters({ prompt: 'select_account' });
 export const watchUser = (onUser) => onAuthStateChanged(auth, onUser);
 export const login = () => signInWithPopup(auth, google);
 export const logout = () => signOut(auth);
+export const idToken = () => auth.currentUser?.getIdToken();

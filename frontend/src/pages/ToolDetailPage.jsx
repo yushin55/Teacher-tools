@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AssessmentInfo } from '../components/Assessment';
+import Author from '../components/Author';
 import Cover from '../components/Cover';
 import GameFacts from '../components/GameFacts';
 import { LearningGoal } from '../components/CurriculumPicker';
@@ -9,6 +10,7 @@ import { hasRulesVideo } from '../arena/rulesScripts';
 import { BookmarkIcon } from '../components/Icons';
 import ReviewBox from '../components/ReviewBox';
 import RunButton from '../components/RunButton';
+import VisibilityButton from '../components/VisibilityButton';
 import { STATUS_LABEL } from '../constants/filters';
 import { useSavedTools } from '../hooks/useSavedTools';
 import { useTool } from '../hooks/useTool';
@@ -33,8 +35,8 @@ function ToolDetail({ id }) {
   const [status, setStatus] = useState('');
 
   const token = getToken(id);
-  const isMine = Boolean(token);
-  const published = tool?.status === 'published';
+  const isMine = Boolean(tool?.mine);
+  const published = tool?.status === 'published' && !tool.private; // 다른 사람도 볼 수 있는 상태
 
   // 공개된 자료를 다른 사람이 열면 조회 수 +1
   useEffect(() => {
@@ -47,7 +49,7 @@ function ToolDetail({ id }) {
       <div className="container page">
         <div className="empty">
           <strong>{error?.status === 404 ? '수업 도구를 찾을 수 없습니다' : '불러오지 못했습니다'}</strong>
-          <span>{error?.status === 404 ? '삭제됐거나 아직 공개되지 않은 자료입니다.' : error?.message}</span>
+          <span>{error?.status === 404 ? '삭제됐거나 비공개인 자료입니다.' : error?.message}</span>
           <Link to="/main" className="btn btn--line btn--sm">
             목록으로
           </Link>
@@ -84,14 +86,16 @@ function ToolDetail({ id }) {
       {isMine && (
         <div className={`owner-box owner-box--${tool.status}`}>
           <div className="owner-box__text">
-            <strong>내가 올린 자료 · {STATUS_LABEL[tool.status]}</strong>
+            <strong>내가 올린 자료 · {tool.private ? '비공개' : STATUS_LABEL[tool.status]}</strong>
             <span>
+              {tool.private && '나만 볼 수 있습니다. 목록과 프로필에 나오지 않고, 링크로도 열리지 않습니다. '}
               {tool.status === 'pending' && '점검에서 확인이 필요한 항목이 있어 운영자가 확인한 뒤 공개됩니다.'}
               {tool.status === 'rejected' && '공개되지 않았습니다. 아래 점검 결과를 보고 고쳐서 다시 올려 주세요.'}
-              {tool.status === 'published' && '이 브라우저에서 수정·삭제할 수 있습니다.'}
+              {published && '누구나 볼 수 있습니다.'}
             </span>
           </div>
           <div className="owner-box__actions">
+            <VisibilityButton tool={tool} onChange={setTool} onError={setStatus} />
             <Link to={`/upload?edit=${tool.id}`} className="btn btn--line btn--sm">
               수정
             </Link>
@@ -101,7 +105,7 @@ function ToolDetail({ id }) {
           </div>
         </div>
       )}
-      {isMine && !published && <ReviewBox review={tool.review} />}
+      {isMine && tool.status !== 'published' && <ReviewBox review={tool.review} />}
 
       <div className="spot detail">
         <div className="spot__stage">
@@ -119,7 +123,7 @@ function ToolDetail({ id }) {
           <h1 className="detail__title">{tool.title}</h1>
           <p className="detail__desc">{tool.desc}</p>
           <p className="detail__by">
-            <strong>{tool.author || '익명'}</strong> · {tool.createdAt.slice(0, 10)}{!isGame && ` · 사용 ${formatCount(tool.uses)}회`}
+            <strong><Author tool={tool} /></strong> · {tool.createdAt.slice(0, 10)}{!isGame && ` · 사용 ${formatCount(tool.uses)}회`}
           </p>
           {isGame && <GameFacts tool={tool}/>}
           {id.startsWith('studio-') && <p className="note">개인전은 40명, 모둠전은 12모둠까지 함께할 수 있습니다.</p>}

@@ -9,7 +9,7 @@ import logging
 from pathlib import Path
 
 import firebase_admin
-from firebase_admin import credentials, firestore
+from firebase_admin import auth, credentials, firestore
 
 from app.config import get_settings
 
@@ -46,3 +46,23 @@ def get_db():
     _db = firestore.client()
     logger.info("Firestore 연결 완료")
     return _db
+
+
+class LoginInvalid(Exception):
+    """만료됐거나 우리 프로젝트의 것이 아닌 로그인 토큰."""
+
+
+class LoginUnavailable(Exception):
+    """Firebase 키가 없거나 인증서를 받아 오지 못해 확인할 수 없음."""
+
+
+def verify_login(id_token: str) -> str:
+    """Firebase ID 토큰을 확인하고 사용자 uid 를 돌려줍니다."""
+    if get_db() is None:
+        raise LoginUnavailable("Firebase 키가 없습니다.")
+    try:
+        return auth.verify_id_token(id_token, clock_skew_seconds=10)["uid"]
+    except auth.CertificateFetchError as err:
+        raise LoginUnavailable(str(err)) from err
+    except (ValueError, auth.InvalidIdTokenError) as err:
+        raise LoginInvalid(str(err)) from err

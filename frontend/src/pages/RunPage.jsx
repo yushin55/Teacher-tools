@@ -43,7 +43,7 @@ export default function RunPage() {
 
   // 한 번 열 때마다 사용 수 +1 (공개된 자료만)
   useEffect(() => {
-    if (counted.current || tool?.status !== 'published' || !html.data) return;
+    if (counted.current || tool?.status !== 'published' || tool.private || !html.data) return;
     counted.current = true;
     api.countUse(id).catch(() => {});
   }, [id, tool?.status, html.data]);

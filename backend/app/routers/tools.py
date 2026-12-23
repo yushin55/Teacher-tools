@@ -1,4 +1,4 @@
-"""수업 도구 API. 로그인 없이 쓰고, 수정·삭제는 X-Edit-Token 헤더(수정 키)로 확인합니다."""
+"""수업 도구 API. 로그인 없이도 쓸 수 있고, 수정·삭제는 수정 키(X-Edit-Token 헤더)나 올린 계정(Authorization 헤더)으로 확인합니다."""
 
 from typing import Optional
 
@@ -6,10 +6,10 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 
 from app.config import get_settings
 from app.curriculum import STANDARDS
-from app.schemas import ReviewResult, SortKey, Tool, ToolCreated, ToolHtml, ToolInput, ToolSaved
-from app.services import review_service, tool_service
+from app.schemas import ReviewResult, SortKey, Tool, ToolCreated, ToolHtml, ToolInput, ToolSaved, Visibility
+from app.services import accounts, review_service, tool_service
 from app.services.repository import Repository, get_repository
-from app.services.tool_filter import filter_tools
+from app.services.tool_filter import filter_tools, is_public
 
 router = APIRouter(prefix="/api/tools", tags=["tools"])
 
@@ -25,16 +25,18 @@ def _visible_tool(
     tool_id: str,
     edit_token: Optional[str],
     admin_key: Optional[str],
+    owner: Optional[str],
 ) -> dict:
-    """공개된 도구는 누구나, 점검 대기·반려 도구는 올린 사람(수정 키)과 운영자만 볼 수 있습니다."""
+    """공개된 도구는 누구나, 비공개·점검 대기·반려 도구는 올린 사람과 운영자만 볼 수 있습니다."""
     tool = repo.get_tool(tool_id)
     if tool is None:
         raise HTTPException(404, NOT_FOUND)
-    if tool.get("status", "published") == "published":
-        return tool
+    mine = tool_service.can_edit(tool, edit_token, owner)
+    if mine or is_public(tool):
+        return {**tool, "mine": mine}
     settings = get_settings()
     is_admin = bool(settings.admin_key and admin_key == settings.admin_key)
-    if is_admin or tool_service.token_matches(tool, edit_token):
+    if is_admin:
         return tool
     raise HTTPException(404, NOT_FOUND)
 
@@ -58,14 +60,18 @@ def check_tool(body: ToolInput):
 
 
 @router.post("", response_model=ToolCreated, status_code=201)
-def create_tool(body: ToolInput, repo: Repository = Depends(get_repository)):
+def create_tool(
+    body: ToolInput,
+    repo: Repository = Depends(get_repository),
+    owner: Optional[str] = Depends(accounts.member),
+):
     """자료 올리기. 점검을 통과하면 바로 공개, 아니면 운영자 확인 대기(pending).
     응답의 editToken 은 수정·삭제에 필요하니 프론트가 보관해야 합니다."""
     try:
-        tool, token, review = tool_service.create_tool(repo, body)
+        tool, token, review = tool_service.create_tool(repo, body, owner)
     except tool_service.ToolError as err:
         _raise(err)
-    return {"tool": tool, "editToken": token, "review": review}
+    return {"tool": {**tool, "mine": True}, "editToken": token, "review": review}
 
 
 @router.get("/curriculum/standards")
@@ -79,8 +85,9 @@ def get_tool(
     repo: Repository = Depends(get_repository),
     x_edit_token: Optional[str] = Header(None),
     x_admin_key: Optional[str] = Header(None),
+    owner: Optional[str] = Depends(accounts.viewer),
 ):
-    return _visible_tool(repo, tool_id, x_edit_token, x_admin_key)
+    return _visible_tool(repo, tool_id, x_edit_token, x_admin_key, owner)
 
 
 @router.get("/{tool_id}/html", response_model=ToolHtml)
@@ -89,9 +96,10 @@ def get_tool_html(
     repo: Repository = Depends(get_repository),
     x_edit_token: Optional[str] = Header(None),
     x_admin_key: Optional[str] = Header(None),
+    owner: Optional[str] = Depends(accounts.viewer),
 ):
     """실행할 HTML. 프론트는 sandbox iframe(srcdoc) 안에서만 실행합니다."""
-    _visible_tool(repo, tool_id, x_edit_token, x_admin_key)
+    _visible_tool(repo, tool_id, x_edit_token, x_admin_key, owner)
     html = repo.get_html(tool_id)
     if html is None:
         raise HTTPException(404, "HTML 로 올린 자료가 아닙니다.")
@@ -111,13 +119,30 @@ def update_tool(
     body: ToolInput,
     repo: Repository = Depends(get_repository),
     x_edit_token: Optional[str] = Header(None),
+    owner: Optional[str] = Depends(accounts.member),
 ):
     """수정. 다시 점검해서 공개 여부를 정합니다."""
     try:
-        tool, review = tool_service.update_tool(repo, tool_id, body, x_edit_token)
+        tool, review = tool_service.update_tool(repo, tool_id, body, x_edit_token, owner)
     except tool_service.ToolError as err:
         _raise(err)
-    return {"tool": tool, "review": review}
+    return {"tool": {**tool, "mine": True}, "review": review}
+
+
+@router.patch("/{tool_id}/visibility", response_model=Tool)
+def set_visibility(
+    tool_id: str,
+    body: Visibility,
+    repo: Repository = Depends(get_repository),
+    x_edit_token: Optional[str] = Header(None),
+    owner: Optional[str] = Depends(accounts.member),
+):
+    """공개·비공개 바꾸기. 비공개 자료는 올린 사람에게만 보입니다."""
+    try:
+        tool = tool_service.set_private(repo, tool_id, body.private, x_edit_token, owner)
+    except tool_service.ToolError as err:
+        _raise(err)
+    return {**tool, "mine": True}
 
 
 @router.delete("/{tool_id}", status_code=204)
@@ -125,9 +150,10 @@ def delete_tool(
     tool_id: str,
     repo: Repository = Depends(get_repository),
     x_edit_token: Optional[str] = Header(None),
+    owner: Optional[str] = Depends(accounts.member),
 ):
     try:
-        tool_service.delete_tool(repo, tool_id, x_edit_token)
+        tool_service.delete_tool(repo, tool_id, x_edit_token, owner)
     except tool_service.ToolError as err:
         _raise(err)
     return Response(status_code=204)
@@ -135,7 +161,7 @@ def delete_tool(
 
 def _count(repo: Repository, tool_id: str, field: str, by: int = 1) -> dict:
     tool = repo.get_tool(tool_id)
-    if tool is None or tool.get("status", "published") != "published":
+    if tool is None or not is_public(tool):
         raise HTTPException(404, NOT_FOUND)
     return repo.increment(tool_id, field, by)
 

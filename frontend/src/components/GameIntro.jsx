@@ -5,6 +5,7 @@ import { countView } from '../lib/counts';
 import { getToken } from '../lib/storage';
 import { toolLevels, toolSubjects, toolSummary } from '../utils/tools';
 import { AssessMarks, canAssess } from './Assessment';
+import Author from './Author';
 import Cover from './Cover';
 import GameFacts from './GameFacts';
 import RunButton from './RunButton';
@@ -35,11 +36,12 @@ export default function GameIntro({ tool, onClose }) {
         </button>
       </div>
       <div className="game-intro__body">
-        <span className="game-intro__meta">{toolLevels(tool).join(' · ')} / {toolSubjects(tool).join(' · ')}</span>
+        <span className="game-intro__meta">{toolLevels(tool).join(' · ')} / {toolSubjects(tool).join(' · ')}{tool.ownerId && <> · <Author tool={tool} /></>}</span>
         <h2 id="game-intro-title">{tool.title}</h2>
         <strong>{toolSummary(tool)}</strong>
         {/* 기본 게임 설명의 첫 문장은 '주제 · 참여 방식 · 시간'이라 아래 인원 줄과 겹칩니다. */}
         {tool.desc !== toolSummary(tool) && <p>{studio ? tool.desc.split('. ').slice(1).join('. ') : tool.desc}</p>}
+        {(tool.standard || tool.unit) && <span className="game-standard">{tool.standard?.code} {tool.unit || tool.standard?.area}</span>}
         <GameFacts tool={tool} />
         <div className="game-intro__assess">
           <AssessMarks tool={tool} />

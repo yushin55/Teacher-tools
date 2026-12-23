@@ -117,6 +117,7 @@ class ToolInput(BaseModel):
     thumb: Thumb = Thumb()
     remixOf: Optional[str] = Field(None, description="리믹스한 원작 도구 id")
     sourceConfirmed: bool = Field(False, description="다른 자료를 썼다면 출처를 밝혔다는 확인")
+    private: bool = Field(False, description="비공개: 올린 사람만 볼 수 있음")
 
     @field_validator("title", "subject", "desc", "tool", "author", "memo", "url", "image", "unit", "objective")
     @classmethod
@@ -196,6 +197,9 @@ class Tool(BaseModel):
     remixOf: Optional[str] = None
     original: Optional[OriginalRef] = None
     review: Optional[ReviewResult] = None
+    ownerId: str = Field("", description="올린 사람의 프로필 id. 로그인하지 않고 올렸으면 비어 있습니다.")
+    private: bool = False
+    mine: bool = Field(False, description="요청한 사람이 고칠 수 있는 자료인지 (저장하지 않는 값)")
 
     @model_validator(mode="after")
     def _include_primary_categories(self):
@@ -211,6 +215,20 @@ class ToolSaved(BaseModel):
 
 class ToolCreated(ToolSaved):
     editToken: str = Field(..., description="수정·삭제용 키. 이 응답에서만 한 번 내려갑니다.")
+
+
+class Visibility(BaseModel):
+    private: bool
+
+
+class Profile(BaseModel):
+    """올린 사람 프로필. 이름은 자료를 올릴 때 적은 이름입니다."""
+
+    id: str
+    name: str = ""
+    mine: bool = False
+    hidden: int = Field(0, description="다른 사람에게 보이지 않는 자료 수 (본인에게만 알려 줌)")
+    tools: list[Tool] = Field(default_factory=list)
 
 
 class ToolHtml(BaseModel):

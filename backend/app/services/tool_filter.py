@@ -14,6 +14,11 @@ SORT_FIELDS = {
 }
 
 
+def is_public(tool: dict) -> bool:
+    """누구나 볼 수 있는 자료인지: 점검을 통과했고, 올린 사람이 비공개로 돌리지 않은 것."""
+    return tool.get("status", "published") == "published" and not tool.get("private")
+
+
 def filter_tools(
     tools: list[dict],
     level: Optional[list[str] | str] = None,
@@ -21,7 +26,7 @@ def filter_tools(
     q: Optional[str] = None,
     sort: str = "popular",
 ) -> list[dict]:
-    result = [t for t in tools if t.get("status", "published") == "published"]
+    result = [t for t in tools if is_public(t)]
 
     if level:
         levels = {level} if isinstance(level, str) else set(level)

@@ -1,5 +1,6 @@
 import { ASSESSMENTS } from '../constants/assessments';
 import cards from '../constants/gameCards.json';
+import { getIdToken } from '../hooks/useAuth';
 
 // 백엔드(FastAPI) 호출 모음. 주소는 VITE_API_BASE_URL, 비어 있으면 같은 주소의 /api.
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
@@ -14,7 +15,19 @@ function errorMessage(body) {
   return '요청을 처리하지 못했습니다.';
 }
 
-export async function request(path, { method = 'GET', body, headers = {} } = {}) {
+// login: 로그인했으면 계정도 함께 보냅니다. 읽을 때는 확인에 실패해도 공개 자료를 볼 수 있게 그냥 보냅니다.
+async function loginHeader(method) {
+  try {
+    const token = await getIdToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch (err) {
+    if (method === 'GET') return {};
+    throw new Error('로그인을 확인하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.', { cause: err });
+  }
+}
+
+export async function request(path, { method = 'GET', body, headers = {}, login = false } = {}) {
+  if (login) headers = { ...headers, ...(await loginHeader(method)) };
   const res = await fetch(`${BASE_URL}${path}`, {
     method,
     headers: { 'Content-Type': 'application/json', ...headers },
@@ -54,20 +67,29 @@ const withCard = (tool) => ({
 export const api = {
   // 수업 도구
   getTools: () => request('/api/tools').then((tools) => tools.map(withCard)),
-  getTool: (toolId, auth) => request(`/api/tools/${id(toolId)}`, { headers: authHeaders(auth) }).then(withCard),
-  getToolHtml: (toolId, auth) => request(`/api/tools/${id(toolId)}/html`, { headers: authHeaders(auth) }),
+  getTool: (toolId, auth) => request(`/api/tools/${id(toolId)}`, { headers: authHeaders(auth), login: true }).then(withCard),
+  getToolHtml: (toolId, auth) => request(`/api/tools/${id(toolId)}/html`, { headers: authHeaders(auth), login: true }),
   countUse: (toolId) => request(`/api/tools/${id(toolId)}/use`, { method: 'POST' }).then(withCard),
   countView: (toolId) => request(`/api/tools/${id(toolId)}/view`, { method: 'POST' }),
   countSave: (toolId) => request(`/api/tools/${id(toolId)}/save`, { method: 'POST' }),
   countUnsave: (toolId) => request(`/api/tools/${id(toolId)}/save`, { method: 'DELETE' }),
 
-  // 자료 올리기 (로그인 없음, 수정 키 사용)
+  // 자료 올리기 (로그인하지 않아도 되고, 수정 키나 올린 계정으로 고침)
   checkTool: (body) => request('/api/tools/check', { method: 'POST', body }),
-  createTool: (body) => request('/api/tools', { method: 'POST', body }),
+  createTool: (body) => request('/api/tools', { method: 'POST', body, login: true }),
   updateTool: (toolId, body, token) =>
-    request(`/api/tools/${id(toolId)}`, { method: 'PUT', body, headers: authHeaders({ token }) }),
+    request(`/api/tools/${id(toolId)}`, { method: 'PUT', body, headers: authHeaders({ token }), login: true }),
   deleteTool: (toolId, token) =>
-    request(`/api/tools/${id(toolId)}`, { method: 'DELETE', headers: authHeaders({ token }) }),
+    request(`/api/tools/${id(toolId)}`, { method: 'DELETE', headers: authHeaders({ token }), login: true }),
+  setPrivate: (toolId, isPrivate, token) =>
+    request(`/api/tools/${id(toolId)}/visibility`, {
+      method: 'PATCH', body: { private: isPrivate }, headers: authHeaders({ token }), login: true,
+    }).then(withCard),
+
+  // 올린 사람 프로필
+  getProfile: (userId) =>
+    request(`/api/users/${id(userId)}`, { login: true }).then((p) => ({ ...p, tools: p.tools.map(withCard) })),
+  getMyTools: () => request('/api/users/me/tools', { login: true }).then((tools) => tools.map(withCard)),
 
   // 링크 미리보기 (대표 이미지·제목·설명)
   linkPreview: (url) => request(`/api/link-preview?url=${encodeURIComponent(url)}`),

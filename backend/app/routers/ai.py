@@ -8,6 +8,7 @@ from app.schemas import RemixRequest, RemixResponse
 from app.services import ai_service
 from app.services.repository import Repository, get_repository
 from app.vertex import VertexNotConfigured
+from app.services.tool_filter import is_public
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +28,7 @@ def remix(body: RemixRequest, repo: Repository = Depends(get_repository)):
     original = body.prompt
     if body.tool_id:
         tool = repo.get_tool(body.tool_id)
-        if tool is None or tool.get("status", "published") != "published":
+        if tool is None or not is_public(tool):
             raise HTTPException(404, "수업 도구를 찾을 수 없습니다.")
         original = tool["prompt"]
     if not original:

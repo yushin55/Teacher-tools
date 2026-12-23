@@ -7,15 +7,16 @@ import LandingPage from './pages/LandingPage';
 import MainPage from './pages/MainPage';
 import LessonPage from './pages/LessonPage';
 import MyPage from './pages/MyPage';
+import ProfilePage from './pages/ProfilePage';
 import NotFoundPage from './pages/NotFoundPage';
 import RunPage from './pages/RunPage';
 import ToolDetailPage from './pages/ToolDetailPage';
 import UploadPage from './pages/UploadPage';
 import Arena from './arena/Arena';
-
 import KitPage from './kit/KitPage';
 
 const KitTool = lazy(() => import('./kit/KitTool'));
+
 // 페이지 주소
 //   /                  랜딩 (검색·목록·스포트라이트)
 //   /main              게임 수업 (공유 자료실)
@@ -26,6 +27,7 @@ const KitTool = lazy(() => import('./kit/KitTool'));
 //   /assess/:id        학생 평가표 (이 브라우저에만 저장)
 //   /upload            자료 올리기 (?edit=<id> 수정)
 //   /my                내 보관함 (저장한 도구, 내가 올린 자료)
+//   /users/:id         올린 사람 프로필 (공개한 자료 전체, /users/me 는 나)
 //   /admin             운영자 확인 (메뉴에 없음, ADMIN_KEY 필요)
 export default function App() {
   return (
@@ -33,19 +35,20 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<LandingPage />} />
         <Route path="main" element={<MainPage />} />
+        <Route path="kit" element={<KitPage />} />
         <Route path="lesson" element={<LessonPage />} />
         <Route path="tools/:id" element={<ToolDetailPage />} />
-        <Route path="kit" element={<KitPage />} />
         <Route path="assess/:id" element={<AssessPage />} />
         <Route path="upload" element={<UploadPage />} />
         <Route path="my" element={<MyPage />} />
+        <Route path="users/:id" element={<ProfilePage />} />
         <Route path="admin" element={<AdminPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="tools/:id/run" element={<RunPage />} />
+      <Route path="kit/:id" element={<Suspense fallback={null}><KitTool /></Suspense>} />
       <Route path="arena/:game" element={<Arena host />} />
       <Route path="join/:code?" element={<Arena />} />
     </Routes>
-      <Route path="kit/:id" element={<Suspense fallback={null}><KitTool /></Suspense>} />
   );
 }

@@ -23,7 +23,7 @@ export default function RunButton({ tool, onUsed, onMessage, className = 'btn bt
       return;
     }
     window.open(tool.url, '_blank', 'noopener,noreferrer');
-    if (tool.status === 'published') api.countUse(tool.id).then(onUsed).catch(() => {});
+    if (tool.status === 'published' && !tool.private) api.countUse(tool.id).then(onUsed).catch(() => {});
   };
 
   return (
