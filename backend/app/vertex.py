@@ -1,7 +1,8 @@
 """Vertex AI (Gemini) 호출.
 
-VERTEX_API_KEY 가 있으면 API 키 방식(express mode)으로,
-없으면 GOOGLE_CLOUD_PROJECT + 서비스 계정(ADC) 방식으로 연결합니다.
+GEMINI_API_KEY 가 있으면 Gemini API(Google AI Studio 키)로,
+없고 VERTEX_API_KEY 가 있으면 Vertex AI API 키 방식(express mode)으로,
+둘 다 없으면 GOOGLE_CLOUD_PROJECT + 서비스 계정(ADC) 방식으로 연결합니다.
 """
 
 import os
@@ -24,6 +25,8 @@ class VertexNotConfigured(RuntimeError):
 @lru_cache
 def _client() -> genai.Client:
     settings = get_settings()
+    if settings.gemini_api_key:
+        return genai.Client(api_key=settings.gemini_api_key)
     if settings.vertex_api_key:
         return genai.Client(vertexai=True, api_key=settings.vertex_api_key)
     if settings.google_cloud_project:
@@ -35,7 +38,7 @@ def _client() -> genai.Client:
             project=settings.google_cloud_project,
             location=settings.google_cloud_location,
         )
-    raise VertexNotConfigured("VERTEX_API_KEY 또는 GOOGLE_CLOUD_PROJECT 를 설정하세요.")
+    raise VertexNotConfigured("GEMINI_API_KEY, VERTEX_API_KEY, GOOGLE_CLOUD_PROJECT 중 하나를 설정하세요.")
 
 
 def generate_text(prompt: str, system: str, temperature: float = 0.7) -> str:

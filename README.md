@@ -180,11 +180,12 @@ npm run build     # 빌드 오류 확인
 | `FIREBASE_PROJECT_ID` | Firebase 프로젝트 ID |
 | `FIREBASE_CREDENTIALS_PATH` | 서비스 계정 JSON 경로. 기본값 `./secrets/firebase-service-account.json` |
 | `FIREBASE_CREDENTIALS_JSON` | (배포용) JSON 내용을 한 줄 문자열로 넣으면 경로보다 우선 |
+| `GEMINI_API_KEY` | Gemini API 키 (Google AI Studio 발급). **방법 0**: 있으면 가장 먼저 사용 |
 | `VERTEX_API_KEY` | Vertex AI API 키. **방법 1**: 가장 간단 |
 | `GOOGLE_CLOUD_PROJECT` | **방법 2**: API 키 대신 서비스 계정 사용 시 GCP 프로젝트 ID |
-| `GOOGLE_CLOUD_LOCATION` | 방법 2의 리전 (기본 `us-central1`) |
+| `GOOGLE_CLOUD_LOCATION` | 방법 2의 리전 (기본 `global`) |
 | `GOOGLE_APPLICATION_CREDENTIALS` | 방법 2의 서비스 계정 JSON 경로 |
-| `VERTEX_MODEL` | 사용할 Gemini 모델 (기본 `gemini-2.5-flash`) |
+| `VERTEX_MODEL` | 사용할 Gemini 모델 (기본 `gemini-3.5-flash`) |
 | `CORS_ORIGINS` | 허용할 프론트 주소 (쉼표 구분) |
 
 ### frontend/.env
