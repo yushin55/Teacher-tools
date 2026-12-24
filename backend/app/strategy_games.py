@@ -3,6 +3,7 @@ import json
 import re
 from os.path import commonprefix
 from pathlib import Path
+from app.game_details import DETAILS
 from app.services import thinking
 from app.services.challenges import COUNTS, standalone
 
@@ -125,7 +126,7 @@ def build_games():
         tools.append({
             "id": game_id, "title": title, "level": level, "subject": subject,
             "desc": f"{unit}. {desc}", "memo": f"{guide} 정리 질문 · {question}",
-            "summary": CARDS[key][0], "players": {"min": CARDS[key][1], "max": 40},
+            "summary": CARDS[key][0], "about": DETAILS[key], "players": {"min": CARDS[key][1], "max": 40},
             "minutes": int(re.search(r"(\d+)분$", unit)[1]),
             "author": "쌤메이드", "uses": 0, "remixes": 0, "badge": "전략 게임",
             "thumb": {"kind": kind, "color": color}, "createdAt": "2026-12-22",
@@ -148,6 +149,10 @@ def build_games():
             meta["key"] = key
         else:
             script = (ROOT / f"{key}.js").read_text(encoding="utf-8")
+        # 규칙은 위 파일에, 무대(그림·배치·연출)는 scenes/<게임>.js 에 있다.
+        scene = ROOT / "scenes" / f"{key}.js"
+        if scene.exists():
+            script = scene.read_text(encoding="utf-8") + "\n" + script
         apps[game_id] = template.replace("/*META*/", json.dumps(meta, ensure_ascii=False)).replace("/*GAME*/", script)
     return tools, apps
 
