@@ -12,6 +12,8 @@ import NotFoundPage from './pages/NotFoundPage';
 import RunPage from './pages/RunPage';
 import ToolDetailPage from './pages/ToolDetailPage';
 import UploadPage from './pages/UploadPage';
+import GuidePage from './pages/GuidePage';
+import RegisterPage from './pages/RegisterPage';
 import Arena from './arena/Arena';
 import KitPage from './kit/KitPage';
 
@@ -25,6 +27,8 @@ const KitTool = lazy(() => import('./kit/KitTool'));
 //   /tools/:id         게임 상세 (실행, 공유, 내 자료 관리)
 //   /tools/:id/run     게임 실행 (전체 화면)
 //   /assess/:id        학생 평가표 (이 브라우저에만 저장)
+//   /guide             이용 방법 (설명서)
+//   /register          게임 등록 안내 (신청 방법, 공개 후 쓰임)
 //   /upload            자료 올리기 (?edit=<id> 수정)
 //   /my                내 보관함 (저장한 도구, 내가 올린 자료)
 //   /users/:id         올린 사람 프로필 (공개한 자료 전체, /users/me 는 나)
@@ -39,6 +43,8 @@ export default function App() {
         <Route path="lesson" element={<LessonPage />} />
         <Route path="tools/:id" element={<ToolDetailPage />} />
         <Route path="assess/:id" element={<AssessPage />} />
+        <Route path="guide" element={<GuidePage />} />
+        <Route path="register" element={<RegisterPage />} />
         <Route path="upload" element={<UploadPage />} />
         <Route path="my" element={<MyPage />} />
         <Route path="users/:id" element={<ProfilePage />} />

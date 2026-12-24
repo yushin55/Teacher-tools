@@ -1,21 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 // 헤더 오른쪽 끝: 로그인 버튼, 로그인한 뒤에는 프로필과 메뉴
-export default function Account({ landing }) {
+export default function Account() {
   const { enabled, checking, user, login, logout } = useAuth();
   const [message, setMessage] = useState('');
-  const navigate = useNavigate();
 
-  if (!enabled) return landing ? <Link to="/main" className="btn btn--dark btn--sm">로그인</Link> : null;
+  if (!enabled) return null;
   if (user) return <Profile key={user.uid} user={user} onLogout={logout} />;
 
   const onLogin = async () => {
     setMessage('');
     const result = await login();
-    if (result.ok && landing) navigate('/main');
-    else if (result.message) setMessage(result.message);
+    if (!result.ok && result.message) setMessage(result.message);
   };
 
   return (

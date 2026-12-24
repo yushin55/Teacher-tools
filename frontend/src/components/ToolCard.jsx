@@ -1,12 +1,9 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatCount, isLinkTool, linkHost, toolLevels, toolSubjects, toolSummary } from '../utils/tools';
 import { AssessMarks } from './Assessment';
 import Author from './Author';
 import Cover from './Cover';
 import GameFacts from './GameFacts';
-import GameIntro from './GameIntro';
-import RunButton from './RunButton';
 import { BookmarkIcon } from './Icons';
 import { useCounts } from '../lib/counts';
 import { LEVEL_COLORS, SUBJECT_COLORS } from '../constants/filters';
@@ -16,7 +13,6 @@ const categoryLink = (key, value) => `/main?${new URLSearchParams({ [key]: value
 const scrollToArchive = () => setTimeout(() => document.getElementById('archive')?.scrollIntoView({ behavior: 'smooth' }), 50);
 
 export default function ToolCard({ tool, saved, onToggleSave }) {
-  const [intro, setIntro] = useState(false);
   const { saves } = useCounts(tool);
   const whoseSide = tool.id === 'whose-side';
   const levels = toolLevels(tool).join(' · ');
@@ -51,11 +47,6 @@ export default function ToolCard({ tool, saved, onToggleSave }) {
         {!whoseSide && !studio && tool.author && <span className="show-author"><Author tool={tool}/></span>}
       </div>
       <GameFacts tool={tool} compact/>
-      <div className="show-actions">
-        <RunButton tool={tool} className="show-launch"/>
-        <button type="button" aria-haspopup="dialog" onClick={()=>setIntro(true)}>게임 소개</button>
-      </div>
-      {intro && <GameIntro tool={tool} onClose={()=>setIntro(false)}/>}
     </article>;
   }
   return (

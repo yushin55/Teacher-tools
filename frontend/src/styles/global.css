@@ -96,11 +96,18 @@ input::placeholder { color: var(--muted); }
 .logo { font-family: var(--serif); font-weight: 900; font-size: 23px; letter-spacing: -0.04em; text-decoration: none; color: var(--ink); }
 .logo::after { content: '.'; color: var(--accent); }
 .gnb { display: flex; gap: 44px; font-size: 16px; font-weight: 600; }
-.gnb a { text-decoration: none; }
+.gnb a { text-decoration: none; white-space: nowrap; }
 .gnb a:hover { color: var(--muted); }
 .gnb a[aria-current="page"] { color: var(--accent); }
 .header__actions { display: flex; align-items: center; gap: 6px; }
 .header__login { font-size: 14px; color: var(--body); text-decoration: none; padding: 10px 12px; background: none; border: 0; cursor: pointer; }
+/* 메뉴가 여섯 개일 때: 좁아지면 간격을 줄이고, 더 좁으면 둘째 줄에 모두 펼칩니다 */
+@media (max-width: 1080px) { .gnb--all { gap: 22px; } }
+@media (max-width: 860px) {
+  .header .header__inner--all { row-gap: 0; padding-top: 10px; }
+  .gnb--all { order: 3; width: 100%; gap: 4px; justify-content: space-between; font-size: clamp(12.5px, 3.5vw, 16px); letter-spacing: -.03em; }
+  .gnb--all a { padding: 8px 0 12px; }
+}
 /* 로그인 · 계정 메뉴 (Account.jsx) */
 .account { position: relative; }
 .account__me { display: grid; place-items: center; width: 40px; height: 40px; margin-left: 6px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; overflow: hidden; background: var(--surface-2); color: var(--accent); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }

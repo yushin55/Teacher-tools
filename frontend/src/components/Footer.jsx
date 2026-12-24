@@ -10,7 +10,8 @@ export default function Footer() {
             <Link to="/">홈</Link>
             <Link to="/main">게임 수업</Link>
             <Link to="/kit">수업 도구</Link>
-            <Link to="/#process">이용 방법</Link>
+            <Link to="/register">게임 등록</Link>
+            <Link to="/guide">이용 방법</Link>
             <Link to="/join">게임 참가</Link>
           </div>
           <div className="footer__bottom">
