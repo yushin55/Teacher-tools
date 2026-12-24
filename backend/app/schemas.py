@@ -159,12 +159,22 @@ class OriginalRef(BaseModel):
     author: str
 
 
+class About(BaseModel):
+    """기본 게임의 자세한 설명 (app/game_details.py)."""
+
+    story: str
+    steps: list[str]
+    score: str
+    learn: str
+
+
 class Tool(BaseModel):
     isGame: bool = False
     standardKey: str = ""
     unit: str = ""
     objective: str = ""
     summary: str = Field("", description="표지에 쓰는 한 줄 소개. 비어 있으면 desc 를 씁니다.")
+    about: Optional[About] = None
     players: Optional[Players] = None
     minutes: Optional[int] = None
     assessment: Optional[Assessment] = None
