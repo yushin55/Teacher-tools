@@ -7,10 +7,11 @@ import { toolLevels, toolSubjects, toolSummary } from '../utils/tools';
 import { AssessMarks, canAssess } from './Assessment';
 import Author from './Author';
 import Cover from './Cover';
+import GameAbout from './GameAbout';
 import GameFacts from './GameFacts';
 import RunButton from './RunButton';
 
-// '게임 소개'를 누르면 뜨는 간단한 소개 창. 규칙 영상·수업 목표 등은 '자세히 보기'(/tools/:id)에 있습니다.
+// '게임 소개'를 누르면 뜨는 간단한 소개 창. 소개 영상·수업 목표 등은 '자세히 보기'(/tools/:id)에 있습니다.
 export default function GameIntro({ tool, onClose }) {
   const dialog = useRef(null);
   const studio = tool.id.startsWith('studio-');
@@ -40,7 +41,8 @@ export default function GameIntro({ tool, onClose }) {
         <h2 id="game-intro-title">{tool.title}</h2>
         <strong>{toolSummary(tool)}</strong>
         {/* 기본 게임 설명의 첫 문장은 '주제 · 참여 방식 · 시간'이라 아래 인원 줄과 겹칩니다. */}
-        {tool.desc !== toolSummary(tool) && <p>{studio ? tool.desc.split('. ').slice(1).join('. ') : tool.desc}</p>}
+        {tool.desc !== toolSummary(tool) && <p>{tool.about?.story || (studio ? tool.desc.split('. ').slice(1).join('. ') : tool.desc)}</p>}
+        <GameAbout tool={tool} />
         {(tool.standard || tool.unit) && <span className="game-standard">{tool.standard?.code} {tool.unit || tool.standard?.area}</span>}
         <GameFacts tool={tool} />
         <div className="game-intro__assess">
