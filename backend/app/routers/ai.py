@@ -5,7 +5,9 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.schemas import AssessRequest, AssessResponse, RemixRequest, RemixResponse
-from app.services import ai_service
+from pydantic import BaseModel, Field
+
+from app.services import ai_service, choice
 from app.services.repository import Repository, get_repository
 from app.vertex import VertexNotConfigured
 from app.services.tool_filter import is_public
@@ -39,6 +41,32 @@ def remix(body: RemixRequest, repo: Repository = Depends(get_repository)):
     except Exception as exc:  # noqa: BLE001
         raise _ai_error(exc) from exc
     return RemixResponse(prompt=text)
+
+
+class ChoiceScene(BaseModel):
+    era: str = Field("", max_length=40)
+    role: str = Field(max_length=80)
+    facts: list[str] = Field(min_length=1, max_length=5)
+    options: list[str] = Field(min_length=2, max_length=4)
+    history: str = Field(max_length=500)
+    keys: list[str] = Field(max_length=6)
+
+
+class ChoiceRequest(BaseModel):
+    scene: ChoiceScene
+    pick: int = Field(ge=0, le=3)
+    reason: str = Field(min_length=1, max_length=600)
+
+
+@router.post("/choice")
+def judge_choice(body: ChoiceRequest):
+    """그날의 선택: 고른 행동과 근거를 판정합니다. 장면은 교과서로 바꾼 것일 수 있어 화면이 보냅니다. 저장하지 않습니다."""
+    if body.pick >= len(body.scene.options):
+        raise HTTPException(422, "선택을 확인하세요.")
+    try:
+        return choice.judge(body.scene.model_dump(), body.pick, body.reason)
+    except Exception as exc:  # noqa: BLE001
+        raise _ai_error(exc) from exc
 
 
 @router.post("/assess", response_model=AssessResponse)

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { playersText } from '../utils/tools';
 import '../styles/gameShelf.css';
 
-export const series = ['vault','case','market','relay','signal','press','lab','council','orbit','coast','drawer','words','forge','robot','atoll','booth','marble','chain'];
+export const series = ['vault','case','market','relay','signal','press','lab','council','orbit','coast','drawer','words','forge','robot','atoll','booth','marble','chain','riddle','choice','rhythm','teach'];
 export const shelfIds = ['whose-side', ...series.map(key => 'studio-' + key)];
 
 // 규칙 영상과 랜딩의 교과 패널에서 쓰는 게임별 색.
@@ -26,7 +26,11 @@ export const palettes = {
   atoll:   { bg:'#7fc0bd', ink:'#1d4650', paper:'#f7eed6', a:'#d0573f', b:'#3f8f96' },
   booth:   { bg:'#e9a98a', ink:'#3d2320', paper:'#fbf3e2', a:'#c4473a', b:'#2f6f86' },
   marble:  { bg:'#c3bddc', ink:'#2c2745', paper:'#f7f3ea', a:'#c4473a', b:'#2f6fae' },
+  choice:  { bg:'#c08a5b', ink:'#3a2416', paper:'#f6ecd4', a:'#8a3b2a', b:'#2f5f6f' },
+  riddle:  { bg:'#7fb8a4', ink:'#173a33', paper:'#f4efe0', a:'#e7b54e', b:'#c4573a' },
   chain:   { bg:'#f0c987', ink:'#2b2a3a', paper:'#fdf6e6', a:'#c9503c', b:'#3f7f8c' },
+  rhythm:  { bg:'#8a5aa8', ink:'#2a1838', paper:'#f7efe6', a:'#f0c35a', b:'#5fbfb2' },
+  teach:   { bg:'#4f93b8', ink:'#142c3a', paper:'#f4eedd', a:'#e8803f', b:'#5d8a4f' },
 };
 
 // 그림은 두 가지입니다.

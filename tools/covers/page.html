@@ -1,8 +1,8 @@
 <!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
 <script type="module">
-import { render } from './kit.js'; import { scenes as a } from './scenes.js'; import { scenes as b } from './scenes2.js'; import { scenes as c } from './scenes3.js'; import { scenes as d } from './scenes4.js'; import { scenes as kit } from './scenesKit.js';
-const games = { ...a, ...b, ...c, ...d }, scenes = { ...games, ...kit };
+import { render } from './kit.js'; import { scenes as a } from './scenes.js'; import { scenes as b } from './scenes2.js'; import { scenes as c } from './scenes3.js'; import { scenes as d } from './scenes4.js'; import { scenes as e } from './scenes5.js'; import { scenes as kit } from './scenesKit.js'; import { scenes as vault } from './scenesVault.js';
+const games = { ...a, ...b, ...c, ...d, ...e }, scenes = { ...games, ...kit };
 await Promise.all([...'0123456789+-×÷?!호외!먼저그래서러나마침내다음날왜냐하면결국때', 'apple'].map(c=>document.fonts.load('900 40px "Noto Serif KR"', c))).catch(()=>{});
-window.names = Object.keys(games); window.kitNames = Object.keys(kit); window.shoot = (n, o) => render(scenes[n], o); window.ready = true;
+window.names = Object.keys(games); window.kitNames = Object.keys(kit); window.vault3dNames = Object.keys(vault); window.shoot = (n, o) => render(scenes[n] ?? vault[n], o); window.ready = true;
 </script>

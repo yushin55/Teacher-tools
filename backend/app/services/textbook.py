@@ -8,7 +8,7 @@ import random
 import re
 
 from app import vertex
-from app.services import thinking
+from app.services import choice, riddle, thinking
 
 MAX_TEXT = 6000
 MAX_PAGE_TEXT = 12000
@@ -115,7 +115,51 @@ def parse_case(text):
     return result
 
 
+def parse_riddle(text):
+    rounds = blocks(text)
+    ensure(1 <= len(rounds) <= 5, "문제는 1~5개까지 넣을 수 있습니다. 문제 사이는 빈 줄로 나눠 주세요.")
+    result = []
+    for n, lines in enumerate(rounds, 1):
+        row, questions = {}, []
+        for line in lines:
+            key, mark, value = line.replace("：", ":").partition(":")
+            key, value = key.replace(" ", ""), value.strip()
+            ensure(mark and value and key in ("주제", "후보", "정답", "질문", "해설", "질문수"),
+                   f"{n}번째 문제의 ‘{line[:20]}’ 줄을 읽지 못했습니다.")
+            if key == "질문":
+                ask, bar, names = value.rpartition("/")
+                ensure(bar and ask.strip(), f"{n}번째 문제의 질문 끝에 ‘/ 예라고 답할 후보’를 적어 주세요. 없으면 ‘/ 없음’.")
+                yes = [] if names.strip() == "없음" else [item.strip() for item in re.split(r"[,，、]", names) if item.strip()]
+                questions.append((ask.strip(), yes))
+            else:
+                ensure(key not in row, f"{n}번째 문제에 ‘{key}’ 줄이 두 번 있습니다.")
+                row[key] = value
+        missing = [key for key in ("주제", "후보", "정답", "해설") if key not in row]
+        ensure(not missing, f"{n}번째 문제에 {', '.join(missing)} 줄이 없습니다.")
+        options = [item.strip() for item in re.split(r"[,，、]", row["후보"]) if item.strip()]
+        ensure(4 <= len(options) <= 8 and len(set(options)) == len(options), f"{n}번째 문제의 후보는 서로 다른 4~8개를 쉼표로 나눠 적어 주세요.")
+        ensure(all(len(item) <= 16 for item in options), f"{n}번째 문제에 16자가 넘는 후보가 있습니다.")
+        ensure(row["정답"] in options, f"{n}번째 문제의 정답 ‘{row['정답'][:16]}’이(가) 후보에 없습니다.")
+        ensure(3 <= len(questions) <= 8, f"{n}번째 문제의 질문은 3~8개여야 합니다. 지금은 {len(questions)}개입니다.")
+        for ask, yes in questions:
+            unknown = [item for item in yes if item not in options]
+            ensure(not unknown, unknown and f"{n}번째 문제의 질문 ‘{ask[:20]}’에 후보에 없는 ‘{unknown[0][:16]}’이(가) 있습니다.")
+        limit = riddle.LIMIT
+        if "질문수" in row:
+            ensure(row["질문수"].rstrip("번개회").isdigit() and 1 <= int(row["질문수"].rstrip("번개회")) <= 5, f"{n}번째 문제의 질문 수는 1~5로 적어 주세요.")
+            limit = int(row["질문수"].rstrip("번개회"))
+        ensure(limit <= len(questions), f"{n}번째 문제의 질문 수({limit})가 질문 개수보다 많습니다.")
+        ensure(all(len(value) <= 300 for value in [*row.values(), *(q for q, _ in questions)]), f"{n}번째 문제에 300자가 넘는 줄이 있습니다.")
+        item = dict(topic=row["주제"], answer=row["정답"], options=options, questions=questions, proof=row["해설"], limit=limit)
+        need = riddle.fewest(item)
+        ensure(need is not None, f"{n}번째 문제는 질문을 모두 해도 정답과 다른 후보를 가려낼 수 없습니다. 둘을 구분하는 질문을 더해 주세요.")
+        ensure(need <= limit, f"{n}번째 문제는 질문을 {need}개 해야 정답을 가려낼 수 있습니다. 질문 수를 {need} 이상으로 늘리거나 질문을 고쳐 주세요.")
+        result.append(item)
+    return result
+
+
 PARSERS = {
+    "riddle": parse_riddle, "choice": choice.parse,
     "press": parse_press, "orbit": parse_orbit, "forge": parse_forge, "case": parse_case,
     "words": lambda text: parse_groups(text, 3), "drawer": lambda text: parse_groups(text, 4),
 }
@@ -190,6 +234,10 @@ def standalone(game, book):
     """교실 화면 HTML 의 문제 목록과 바꿔 끼울 값."""
     if game in ("press", "orbit"):
         return book
+    if game == "riddle":
+        return riddle.standalone(book)
+    if game == "choice":
+        return choice.standalone(book)
     if game == "case":
         rows = []
         for index, row in enumerate(book):
@@ -219,6 +267,12 @@ FORMATS = {
     "case": "본문의 개념으로 설명할 수 있는 관찰 사건 2~3개를 만들어. 사건마다 아래 10줄을 쓰고, 사건 사이에는 빈 줄 하나.\n"
             "제목: 짧은 제목\n상황: 관찰한 사실 두세 문장(정답을 말하지 말 것)\n정답: 옳은 설명\n오답: 설명 / 설명 / 설명\n"
             "질문: 예·아니요로 답할 수 있는 질문? / 예\n(질문은 모두 5줄, 끝에 ‘/ 예’ 또는 ‘/ 아니요’)\n해설: 본문의 개념으로 푼 까닭 한두 문장",
+    "choice": choice.FORMAT,
+    "riddle": "본문에 나온 현상이나 물질을 정답으로 하는 추리 문제 2~4개를 만들어. 문제마다 아래 줄을 쓰고, 문제 사이에는 빈 줄 하나.\n"
+              "주제: 단원이나 개념을 나타내는 짧은 키워드(정답을 말하지 말 것)\n후보: 같은 주제에 속하는 현상이나 물질 5~8개를 쉼표로(14자 이하)\n"
+              "정답: 후보 중 하나\n질문: 예·아니요로 답할 수 있는 질문? / 그 질문에 ‘예’인 후보를 쉼표로(없으면 ‘없음’)\n"
+              "(질문은 5~7줄. 후보 이름을 그대로 묻는 질문은 쓰지 말고 성질·조건·위치를 물어. 정답 하나만 남기려면 질문이 셋 이하로 충분해야 해)\n"
+              "해설: 질문의 대답으로 다른 후보가 빠지는 까닭을 본문의 개념으로 한두 문장",
 }
 
 

@@ -21,10 +21,12 @@ function draw(){
     stage.querySelectorAll('button').forEach(b=>b.disabled=true);
     stage.querySelector('[data-answer="'+liquids.indexOf(secret)+'"]').classList.add('active');
     verdict=gain>0?'right':'wrong';
-    outcome('선택 '+liquids[i]+' · 실제 밀도 '+secret+' g/mL · +'+gain+'점<br>'+tests.map(k=>{
+    const steps=tests.map(k=>{
       const s=samples[k];
       return s.mass+' ÷ '+s.volume+' = '+s.density+(s.density<secret?' &lt; ':' &gt; ')+secret;
-    }).join('<br>'),round===2,()=>{
+    }).join('<br>');
+    solution={answer:secret.toFixed(1)+' g/mL',steps};
+    outcome('선택 '+liquids[i]+' · 실제 밀도 '+secret+' g/mL · +'+gain+'점<br>'+steps,round===2,()=>{
       if(++round===3)finish('시료 분석 완료 · '+score+'점','남은 밀도 후보의 가운데에 있는 시료를 고르면 매번 후보를 절반으로 줄일 수 있습니다.');
       else begin();
     });

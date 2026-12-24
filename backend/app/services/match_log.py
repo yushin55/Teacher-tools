@@ -21,6 +21,7 @@ SCORING = {
     "atoll": "맞으면 12점에서 본 단서 하나에 2점씩 뺀다. 틀리면 0점.",
     "booth": "손님 수를 같은 부스를 고른 사람 수로 나눈 몫이 점수다. 다른 참가자의 선택에 따라 달라진다.",
     "marble": "가장 그럴듯한 설명이면 10점, 아니면 0점.",
+    "riddle": "맞히면 10점에서 공개한 질문 하나에 2점씩 빼되 최소 4점, 틀리면 0점. 질문을 적게 보고 맞힐수록 높다.",
     "chain": "이은 낱말의 글자 수가 점수다(최고 10점). 힌트를 보면 절반이다. 미제출은 시간 안에 잇지 못했거나 통과한 차례다.",
 }
 
@@ -46,7 +47,7 @@ def options(game, p):
 
 def describe(game, p, feedback):
     """결과를 공개한 라운드 하나. {question, result}"""
-    lines = [p.get("prompt", "")]
+    lines = [("주제: " if game == "riddle" else "") + p.get("prompt", "")]
     if game == "council":
         lines.append("목표: 교통 {}, 환경 {}, 복지 {} 이상, 예산 12칸 이하".format(*p["needs"]))
     elif game == "coast":
@@ -64,6 +65,8 @@ def describe(game, p, feedback):
     shown = options(game, p)
     if shown:
         lines.append("보기: " + shown)
+    if game == "riddle":
+        feedback = f"정답 {p['options'][p['solution'][0]]}. {feedback}"
     if game == "case":
         feedback = f"정답 {'ABCD'[p['solution'][0]]}. {feedback}"
     elif game == "marble":

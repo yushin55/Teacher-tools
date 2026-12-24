@@ -14,8 +14,12 @@ section::before{display:none}
 #stage>h2.vt-rule{font-size:clamp(22px,2.6vw,42px)}
 #stage>h2:first-child{text-align:center;font-size:clamp(26px,3.2vw,54px);line-height:1.2;text-wrap:balance;letter-spacing:-.04em;margin:10px 0 14px;
   text-shadow:0 3px 0 #000,0 0 36px #e6b85c40}
+.is-final #stage{min-height:70vh;align-content:center;gap:28px}
+.has-podium.is-final #stage{visibility:hidden}
 </style>`;
 
-export function classroomFrame(html) {
-  return /<\/head>/i.test(html) ? html.replace(/<\/head>/i, () => CSS + '</head>') : CSS + html;
+// podium: 모둠 점수를 기록하는 수업. 마지막 화면에 순위 단상(ScreenScore)이 뜨므로 게임판 자체의 결과는 감춥니다.
+export function classroomFrame(html, podium = false) {
+  const page = podium ? html.replace(/<body>/i, '<body class="has-podium">') : html;
+  return /<\/head>/i.test(page) ? page.replace(/<\/head>/i, () => CSS + '</head>') : CSS + page;
 }

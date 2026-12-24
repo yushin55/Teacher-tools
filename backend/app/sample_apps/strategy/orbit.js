@@ -24,6 +24,9 @@ function begin(){
     board('<h2>항로 '+('ABC'[i])+' · 탐사 '+(success?'성공':'실패')+'</h2><p>이번 실제 수익 '+gain+' · 누적 실제 수익 '+net+'</p>'+
       options.map((route,k)=>'<div class="tile">항로 '+('ABC'[k])+' · '+route[0]+'/'+route[1]+' × '+route[2]+' − '+route[3]+' = '+fmt(expected(route))+(Math.abs(expected(route)-best)<1e-9?' <strong>최적</strong>':'')+'</div>').join(''),progress(round,missions.length,score));
     verdict=optimal?'right':'wrong';
+    const top=options.map((route,k)=>Math.abs(expected(route)-best)<1e-9?'항로 '+('ABC'[k]):'').filter(Boolean);
+    solution={answer:top.join(', '),steps:'성공 확률 × 보상 − 연료비<br>'+options.map((route,k)=>
+      '항로 '+('ABC'[k])+' · '+route[0]+'/'+route[1]+' × '+route[2]+' − '+route[3]+' = '+fmt(expected(route))).join('<br>')};
     outcome(optimal?'최대 기댓값을 찾았습니다. +3점':'실제 성공 여부와 별개로 기댓값이 가장 큰 항로를 확인하세요.',round===missions.length-1,()=>{
       if(++round===missions.length)finish('탐사 종료 · '+score+' / '+missions.length*3+'점','누적 실제 수익 '+net+'입니다. 기댓값은 같은 조건을 여러 번 반복했을 때의 장기 평균입니다.');
       else begin();

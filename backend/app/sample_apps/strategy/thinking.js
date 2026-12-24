@@ -144,6 +144,9 @@ function judge(){
     if(key==='words')b.textContent=r.options[i];
     if(r.answer.includes(i)&&key!=='forge')b.className='right';
   });
+  const right=r.answer.map(i=>r.options[i]);
+  solution={steps:mine+escapeText(r.note),answer:key==='forge'?right.join(' ')+' = '+r.target:
+    key==='robot'?'가장 빠른 길 '+minutes(r.answer)+'분':key==='marble'?'ABCD'[r.answer[0]]+'. '+right[0]:right.join(' · ')};
   verdict=gain>=10?'right':gain>0?'partial':'wrong';
   outcome('+'+gain+'점 · '+mine+escapeText(r.note),index===pools.length-1,()=>{
     if(++index===pools.length)finish(meta.title+' · '+points+'점',meta.guide);

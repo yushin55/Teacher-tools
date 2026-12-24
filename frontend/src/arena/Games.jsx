@@ -18,8 +18,14 @@ export const catalog = {
   atoll: ['좌표 섬 탐사대','중학교 수학','보물이 묻힌 점의 좌표를 찾으세요','거리는 가로와 세로로 움직인 칸 수의 합입니다. 단서를 1 · 2 · 3개 보고 맞히면 10 · 8 · 6점입니다.','#62bccb'],
   booth: ['축제 거리의 빈자리','중학교 사회','어느 부스를 열까요?','같은 부스를 고른 팀끼리 손님을 똑같이 나눕니다. 나눈 손님 수가 점수입니다. 제출 전 협상은 자유입니다.','#e58c6c'],
   marble: ['안개 속 구슬','고등학교 수학','조건을 듣고 가장 그럴듯한 설명을 고르세요','조건에 맞는 구슬만 남기고 그 안에서 확률을 비교합니다. 맞히면 10점입니다.','#a39ce6'],
+  choice: ['그날의 선택','중학교 역사','그 사람이라면 어떻게 했을까요?','인물의 처지와 그때 알 수 있었던 사실을 읽고 행동을 고른 뒤 까닭을 적습니다. 그 사람이 했을 법한 행동이면 최대 4점, 근거가 당시 상황에 맞으면 최대 6점입니다.','#c08a5b'],
+  riddle: ['정체를 밝혀라','중학교 과학','주제 속에 숨은 정답을 질문으로 좁히세요','진행자가 모둠이 추천한 예·아니요 질문을 하나씩 공개합니다. 맞히면 10점에서 공개한 질문 하나에 2점씩 빠지고(최소 4점), 틀리면 0점입니다.','#7fb8a4'],
   chain: ['끝말잇기 특급','초등 영어','마지막 글자로 시작하는 영어 낱말을 이으세요','모둠이 차례로 낱말을 잇습니다. 한 글자에 1점, 한 번에 최대 10점입니다. 이미 나온 낱말은 쓸 수 없습니다.','#e2705a'],
+  rhythm: ['사라진 한 마디','중학교 음악','빈칸의 박자를 손뼉으로 채우세요','리듬을 듣고 비어 있는 박이나 이어질 마디를 손뼉으로 칩니다. 한 번에 맞히면 10점, 두 번째에 맞히면 7점입니다.','#b07ac8'],
+  teach: ['분류기를 가르쳐라','중학교 정보','AI에게 내릴 명령을 정확하게 고치세요','조건을 골라 명령을 만들고 세 번까지 연습시킵니다. 처음 보는 자료 10개 가운데 맞힌 개수가 점수입니다.','#5fa8d3'],
 };
+// 선생님 화면 하나로만 하는 게임. 마이크를 쓰거나(학생 기기는 교실 주소가 https 가 아니라 마이크를 못 씀) 함께 보며 고쳐 가는 게임입니다.
+export const screenOnly = ['rhythm', 'teach', 'choice'];
 
 const glyphs = {
   vault:<path d="M47 52h106v96H47zM70 100a30 30 0 1 0 60 0 30 30 0 1 0-60 0M100 77v23l18 10"/>,
@@ -39,7 +45,11 @@ const glyphs = {
   atoll:<><path d="M100 42v116M42 100h116M71 94v12M129 94v12M94 71h12M94 129h12"/><path d="m122 64 14 14m0-14-14 14"/></>,
   booth:<path d="M48 78 60 48h80l12 30zM56 78v70h88V78M56 112h88M74 48l-6 30M100 48v30M126 48l6 30"/>,
   marble:<><circle cx="78" cy="112" r="24"/><circle cx="126" cy="116" r="20"/><circle cx="106" cy="70" r="18" fill="currentColor"/><path d="M44 152h112"/></>,
+  choice:<><path d="M100 40v120M100 70 58 52v34l42 18M100 70l42-18v34l-42 18"/><path d="M62 146h76"/></>,
+  riddle:<><path d="M70 70q0-28 30-28t30 26q0 18-22 26-8 4-8 16v8"/><circle cx="100" cy="146" r="6" fill="currentColor"/><path d="M40 52h14M146 52h14M48 120l10-6M152 120l-10-6"/></>,
   chain:<><path d="M42 82h44v42H42zM98 82h44v42H98zM86 112h12M142 112h14M50 82V66h18v16"/><circle cx="54" cy="134" r="9"/><circle cx="76" cy="134" r="9"/><circle cx="110" cy="134" r="9"/><circle cx="132" cy="134" r="9"/></>,
+  rhythm:<><path d="M78 126V58l54-10v68"/><path d="M78 74l54-10"/><ellipse cx="66" cy="128" rx="13" ry="10" fill="currentColor"/><ellipse cx="120" cy="118" rx="13" ry="10" fill="currentColor"/><path d="M44 60q-8 14 0 28M156 60q8 14 0 28" strokeDasharray="2 7"/></>,
+  teach:<><path d="M58 66h84v62H58zM100 66V48M82 128v14M118 128v14"/><circle cx="100" cy="43" r="6" fill="currentColor"/><path d="M76 97q14-16 32 0-18 16-32 0zM108 97l14-10v20z"/></>,
 };
 export function Emblem({ game }) {
   return <svg className="ar-emblem" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
@@ -88,12 +98,12 @@ export function Board({ state, picks, toggle, locked, ask, busy }) {
   const council=game==='council';
   const {prompt, questions, opened, delta, solution}=state.problem;
   if (prompt) return <div className={'ar-puzzle challenge ar-'+game}>
-    <div className="ar-prompt">{prompt}</div>
+    <div className="ar-prompt">{game==='riddle' && <small>주제　</small>}{prompt}</div>
     {questions && <>
-      <small>질문 공개 {Object.keys(opened).length} / 3</small>
+      <small>질문 공개 {Object.keys(opened).length} / {state.problem.limit || 3}</small>
       <div className="ar-questions">{questions.map((q,i)=>
-        <button key={i} disabled={!state.host||busy||state.phase!=='play'||!!opened[i]||Object.keys(opened).length>=3}
-          onClick={()=>ask('ask-'+i)}>{q} <strong>{opened[i]}</strong></button>)}</div>
+        <button key={i} disabled={!state.host||busy||state.phase!=='play'||!!opened[i]||Object.keys(opened).length>=(state.problem.limit || 3)}
+          onClick={()=>ask('ask-'+i)}>{q} <strong>{opened[i] || state.problem.evidence?.[i]}</strong></button>)}</div>
     </>}
     <div className="ar-options">{options.map((option,i)=>{
       const picked=picks.includes(i);

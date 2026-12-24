@@ -5,11 +5,11 @@ import time
 
 from fastapi import HTTPException
 
-from app.strategy_games import GAMES
-from app.services import match_log, textbook, thinking
+from app.strategy_games import GAMES, SCREEN_ONLY
+from app.services import match_log, riddle, textbook, thinking
 from app.services.challenges import COUNTS, NEWS, challenge, evidence_for, settle
 
-CATALOG = {game[0]: game for game in GAMES}
+CATALOG = {game[0]: game for game in GAMES if game[0] not in SCREEN_ONLY}
 STORIES = [
     ["화단의 흙이 바싹 말랐다.", "그래서 빗물을 모으기로 했다.", "이를 위해 빈 통을 마당에 놓았다.", "다음 날 통에 고인 물을 화단에 주었다."],
     ["도서관에서 낡은 지도를 찾았다.", "그 지도 뒤에는 암호가 있었다.", "암호를 풀자 종탑의 위치가 나왔다.", "그곳에 가 보니 편지가 있었다."],
@@ -45,7 +45,7 @@ class Match:
     def reset(self):
         self.phase = "lobby"
         self.index = 0
-        self.total = {"orbit": 4, "coast": 5, **COUNTS, **thinking.TOTAL}.get(self.game, 3)
+        self.total = {"orbit": 4, "coast": 5, "riddle": len(riddle.ROUNDS), **COUNTS, **thinking.TOTAL}.get(self.game, 3)
         if self.book:
             self.total = textbook.total(self.game, self.book)
         self.problem = {}
@@ -89,6 +89,8 @@ class Match:
                 textbook.make_case(self.book, i) if self.book else challenge(self.game, i))
             if self.game == "case":
                 self.evidence = textbook.answers(self.book[i]) if self.book else evidence_for(i)
+        elif self.game == "riddle":
+            self.problem, self.answer, self.explanation, self.evidence = riddle.make(self.book or riddle.ROUNDS, i)
         elif self.game == "signal":
             base = i * 12
             self.answer = random.randrange(12)
@@ -146,7 +148,8 @@ class Match:
             require(sum(PROJECTS[x][1] for x in picks) <= 12, "예산 12칸을 초과했습니다.")
         else:
             require(len(picks) == (n if self.game == "press" else 1), "선택을 완료하세요.")
-        self.votes[token] = (picks, len(self.problem.get("clues", [])))
+        # 단서·질문을 몇 개 본 뒤에 냈는지도 남긴다.
+        self.votes[token] = (picks, len(self.problem.get("opened") or self.problem.get("clues", [])))
 
     def reveal(self):
         self.phase = "reveal"
@@ -164,9 +167,11 @@ class Match:
             self.problem["correct"] = self.answer
         if self.game == "press":
             self.problem["order"] = self.answer
-        if self.game in COUNTS:
+        if self.game in COUNTS or self.game == "riddle":
             self.problem["solution"] = self.answer
             self.feedback = self.explanation
+            if self.game == "riddle":
+                self.problem["evidence"] = self.evidence  # 공개하지 않은 질문의 대답까지 보여 준다
             if self.game == "market":
                 self.problem["delta"] = NEWS[self.index-1][1]+[0]
         elif self.game == "coast":
@@ -193,6 +198,9 @@ class Match:
                 label = "·".join(str(x+1) for x in sorted(picks)) if self.game=="vault" else str(options[picks[0]]).split(" · ")[0]
                 if self.game == "case":
                     label = "ABCD"[picks[0]]
+            elif self.game == "riddle":
+                gain = riddle.gain(picks == self.answer, used)
+                label = str(options[picks[0]])
             elif self.game == "coast":
                 gain = picks[0]+1 if total <= self.problem["stock"] else 0
                 label = f"{picks[0]+1}마리"
@@ -218,10 +226,12 @@ class Match:
         if action == "start" and self.phase == "lobby":
             require(self.players, "참가자가 필요합니다.")
             self.begin()
-        elif action.startswith("ask-") and self.phase == "play" and self.game == "case":
+        elif action.startswith("ask-") and self.phase == "play" and self.game in ("case", "riddle"):
             key = action[4:]
             opened = self.problem["opened"]
-            require(key in ("0","1","2","3","4") and key not in opened and len(opened)<3, "질문을 확인하세요.")
+            limit = self.problem.get("limit", 3)
+            require(key in [str(n) for n in range(len(self.evidence))] and key not in opened and len(opened) < limit,
+                    "질문을 확인하세요.")
             opened[key] = self.evidence[int(key)]
         elif action == "hint" and self.phase == "play":
             shown = len(self.problem.get("clues", []))

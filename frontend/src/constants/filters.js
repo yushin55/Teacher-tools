@@ -11,6 +11,7 @@ export const LEVEL_COLORS = { 초등: '#C2410C', 중학교: '#0369A1', 고등학
 export const SUBJECT_COLORS = {
   국어: '#BE123C', 수학: '#1D4ED8', 사회: '#B45309', 과학: '#047857',
   영어: '#6D28D9', '예술·체육': '#BE185D', 창체: '#7C5A2E',
+  정보: '#0E7490', 음악: '#A21CAF',
 };
 
 // key 는 백엔드 /api/tools?sort= 값과 같습니다.

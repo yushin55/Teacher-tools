@@ -2,6 +2,7 @@
 //   처음 한 번: npm install
 //   전부 다시: npm run render            하나만: npm run render -- vault
 //   수업 도구 표지: npm run render:kit   (장면은 scenesKit.js)
+//   삼색 금고 게임 안의 3D 금고·열쇠: npm run render:vault   (장면은 scenesVault.js)
 //   빠른 미리보기: node render.mjs preview vault,forge 16   (저장 폴더, 장면, 샘플 수)
 // Chrome 을 화면 없이 띄워 그립니다. 설치 위치가 다르면 환경 변수 CHROME 에 경로를 넣으세요.
 import { spawn } from 'node:child_process'; import { createServer } from 'node:http'; import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { extname, join } from 'node:path';
@@ -19,6 +20,6 @@ const send = (method, params = {}) => new Promise((r) => { const i = ++id; wait.
 const ev = async (x) => { const m = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (m.result?.exceptionDetails) console.log('오류', m.result.exceptionDetails.exception?.description?.slice(0, 600)); return m.result?.result?.value; };
 await send('Runtime.enable'); await send('Page.enable'); await send('Page.navigate', { url: `http://127.0.0.1:${srv.address().port}/page.html` });
 for (let i = 0; i < 60 && !(await ev('window.ready')); i++) await new Promise((r) => setTimeout(r, 200));
-const all = JSON.parse(await ev(`JSON.stringify((${which === 'kit' ? 'window.kitNames' : 'window.names'})||[])`) || '[]');
-for (const s of which === 'all' || which === 'kit' ? all : which.split(',')) { const t = Date.now(), u = await ev(`shoot(${JSON.stringify(s)},{N:${+n}})`); if (!u) continue; const b = Buffer.from(u.split(',')[1], 'base64'); writeFileSync(join(out, s + '.webp'), b); console.log(s, Math.round(b.length / 1024) + 'KB', Date.now() - t + 'ms'); }
+const all = JSON.parse(await ev(`JSON.stringify((${{ kit: 'window.kitNames', vault3d: 'window.vault3dNames' }[which] ?? 'window.names'})||[])`) || '[]');
+for (const s of ['all', 'kit', 'vault3d'].includes(which) ? all : which.split(',')) { const t = Date.now(), u = await ev(`shoot(${JSON.stringify(s)},{N:${+n}})`); if (!u) continue; const b = Buffer.from(u.split(',')[1], 'base64'); writeFileSync(join(out, s + '.webp'), b); console.log(s, Math.round(b.length / 1024) + 'KB', Date.now() - t + 'ms'); }
 proc.kill(); srv.close(); process.exit(0);

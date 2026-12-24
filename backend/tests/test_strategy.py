@@ -6,7 +6,7 @@ from app.seed_data import TOOLS
 
 def test_strategy_collection(client):
     games = client.get("/api/tools", params={"q": "전략 게임"}).json()
-    assert len(games) == 18
+    assert len(games) == 22
     for level in ("초등", "중학교", "고등학교"):
         assert sum(game["level"] == level for game in games) >= 2
     for game in games:
@@ -19,7 +19,7 @@ def test_strategy_collection(client):
 
 def test_every_game_card_tells_what_and_how_many(client):
     games = [t for t in client.get("/api/tools").json() if t["id"].startswith("studio-") or t["id"] == "whose-side"]
-    assert len(games) == 19
+    assert len(games) == 23
     for t in games:
         assert 8 <= len(t["summary"]) <= 30 and t["minutes"]
         assert 1 <= t["players"]["min"] <= t["players"]["max"]

@@ -4,7 +4,7 @@ import { sheetFromMatch } from '../lib/assess';
 import { QRCodeSVG } from 'qrcode.react';
 import { request } from '../lib/api';
 import { countView } from '../lib/counts';
-import { Board, Emblem, catalog } from './Games';
+import { Board, Emblem, catalog, screenOnly } from './Games';
 import RulesVideo from './RulesVideo';
 import { ChainPlay, Train } from './Chain';
 import { nextPicks, picksReady, thinkingGames } from './Thinking';
@@ -49,7 +49,8 @@ function GuideNote({game}) {
 }
 
 function Setup({host,game,code,enter,busy,book,setBook,onPrep}) {
-  const [mode,setMode]=useState('team');
+  const only=screenOnly.includes(game);
+  const [mode,setMode]=useState(only?'screen':'team');
   const turns=game==='chain';
   const [seconds,setSeconds]=useState(turns?20:90);
   const [name,setName]=useState('');
@@ -67,8 +68,8 @@ function Setup({host,game,code,enter,busy,book,setBook,onPrep}) {
       </>}
     </div>
     {host?<div className="ar-box">
-      <small>어떻게 참여하나요?</small>
-      <div className="ar-modes" role="group" aria-label="참여 방식">{modes.map(([key,title,help])=>
+      <small>{only?'교실 화면 하나로 함께 하는 게임입니다':'어떻게 참여하나요?'}</small>
+      <div className="ar-modes" role="group" aria-label="참여 방식">{modes.filter(([key])=>!only||key==='screen').map(([key,title,help])=>
         <button key={key} disabled={busy} aria-pressed={mode===key} onClick={()=>setMode(key)}><b>{title}</b><span>{help}</span></button>)}</div>
       {supportsBook('studio-'+game) && <div className="ar-book">
         <div><b>{book?'교과서 문제 적용됨':'우리 반 교과서로 바꾸기'}</b>

@@ -8,8 +8,8 @@ import './screenScore.css';
 //   score  : 게임판의 진행 글자("2 / 9 라운드 · 10점") → 전체 라운드 수로 결승선까지 거리 계산
 //   result : 정답 제출 → 정답/오답 팝업, 정답자 선택
 //   next   : 다음 문제 → 고른 정답자에게 점수 반영, 주자가 앞으로 달려 나감
-//   finish : 게임 끝 → 최종 순위
-// 팝업의 '다음 문제'는 게임판의 다음 버튼을 대신 누릅니다(go-next).
+//   finish : 게임 끝 → 최종 순위. podium 이 있으면 팝업이 아니라 게임의 마지막 화면 위에 단상을 바로 그림
+// 팝업의 '다음 문제'는 게임판의 다음 버튼을, 단상 화면의 '다시하기'는 다시하기 버튼을 대신 누릅니다(go-next, go-again).
 const pad = (n) => String(n).padStart(2, '0');
 const clock = (s) => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
 const zero = (players) => Object.fromEntries(players.map((p) => [p, 0]));
@@ -18,7 +18,7 @@ const RUNNER_W = 36; // 트랙 주자 폭(px). screenScore.css 의 .ss-runner �
 const TIE = RUNNER_W * 0.2; // 동점자끼리 비켜 서는 거리
 
 const VERDICT = {
-  right: { title: '정답!', sub: '축하합니다' },
+  right: { title: '정답!', sub: '' },
   partial: { title: '아깝다!', sub: '조금만 더' },
   wrong: { title: '오답', sub: '' },
 };
@@ -172,10 +172,10 @@ export default function ScreenScore({ setup, frame, host }) {
   const currentRef = useRef([]);
   const [round, setRound] = useState(1);
   const [totalRounds, setTotalRounds] = useState(0);
-  const [phase, setPhase] = useState('play'); // play | result | done
-  const [result, setResult] = useState(null); // { verdict, text, last }
+  const [phase, setPhase] = useState('play'); // play | opening(금고를 여는 중) | result | done
+  const [result, setResult] = useState(null); // { verdict, text, answer, steps, last }
   const [popup, setPopup] = useState(false);
-  const [ranking, setRanking] = useState(false);
+  const [ranking, setRanking] = useState(''); // '' | popup | page(게임의 마지막 화면 자체가 순위 단상)
   const [left, setLeft] = useState(seconds);
   const [paused, setPaused] = useState(false);
 
@@ -193,21 +193,24 @@ export default function ScreenScore({ setup, frame, host }) {
     let r = 1; // 신호 처리 안에서 쓰는 라운드 번호
     function onMessage(e) {
       if (!frame.current || e.source !== frame.current.contentWindow || !e.data?.ssam) return;
-      const { ssam: type, verdict = null, text = '', last = false } = e.data;
+      const { ssam: type, verdict = null, text = '', answer = '', steps = '', last = false, podium = false } = e.data;
       if (type === 'score') {
         const m = /(\d+)\s*\/\s*(\d+)/.exec(text);
         if (m) setTotalRounds(Number(m[2]));
       } else if (type === 'start') {
         r = 1;
         setTotals(zero(players)); setMoved({ round: 0, who: [] }); setCurrent([]); setRound(1); setPhase('play');
-        setResult(null); setPopup(false); setRanking(false); setLeft(seconds); setPaused(false);
+        setResult(null); setPopup(false); setRanking(''); setLeft(seconds); setPaused(false);
+      } else if (type === 'opening') {
+        setPhase('opening'); // 타이머를 멈추고, 게임판과 함께 어둡게
       } else if (type === 'result') {
-        setPhase('result'); setResult({ verdict, text, last }); setPopup(true);
+        setPhase('result'); setResult({ verdict, text, answer, steps, last }); setPopup(true);
       } else if (type === 'next') {
         commit(r); r += 1; setRound(r); setPhase('play'); setPopup(false); setLeft(seconds); setPaused(false);
       } else if (type === 'finish') {
         commit(r); setPhase('done'); setPopup(false);
-        if (scoring) setTimeout(() => setRanking(true), 1600); // 마지막 달리기를 보고 나서 순위
+        if (scoring && podium) setRanking('page');
+        else if (scoring) setTimeout(() => setRanking('popup'), 1600); // 마지막 달리기를 보고 나서 순위
       }
     }
     window.addEventListener('message', onMessage);
@@ -233,7 +236,8 @@ export default function ScreenScore({ setup, frame, host }) {
     setBoomAt({ x: h.left + h.width / 2 - box.left, y: h.top + h.height / 2 - box.top });
   }, [wrongShown, round]);
   useEffect(() => { if (wrongShown && !matchMedia('(prefers-reduced-motion: reduce)').matches) boomSound(); }, [wrongShown, round]);
-  if (!host || (!scoring && !seconds)) return null;
+  // 기록 안 함·타이머 없음이어도 정답/오답 팝업과 다음 문제 버튼은 띄웁니다 (정답자 선택만 빠짐)
+  if (!host) return null;
 
   const scoreOf = (p) => totals[p] ?? 0;
   const ranked = [...players].sort((a, b) => scoreOf(b) - scoreOf(a));
@@ -257,12 +261,13 @@ export default function ScreenScore({ setup, frame, host }) {
     const rest = now.filter((x) => x !== NOBODY);
     setCurrent(rest.includes(p) ? rest.filter((x) => x !== p) : [...rest, p]);
   };
-  const goNext = () => frame.current?.contentWindow?.postMessage({ ssam: 'go-next' }, '*');
+  const press = (ssam) => frame.current?.contentWindow?.postMessage({ ssam }, '*');
+  const goNext = () => press('go-next');
   const v = result && VERDICT[result.verdict];
 
   return createPortal(<>
     {seconds > 0 && phase !== 'done' && (
-      <div className={'ss-timer' + (timeUp ? ' is-up' : hurry ? ' is-hurry' : '')} role="timer" aria-label="남은 시간">
+      <div className={'ss-timer' + (timeUp ? ' is-up' : hurry ? ' is-hurry' : '') + (phase === 'opening' ? ' is-dim' : '')} role="timer" aria-label="남은 시간">
         <b aria-live={timeUp ? 'assertive' : 'off'}>{timeUp ? '시간 종료!' : clock(left)}</b>
         <div className="ss-timer__btns">
           <button type="button" title={paused ? '계속' : '일시 정지'} aria-label={paused ? '타이머 계속' : '타이머 일시 정지'}
@@ -274,8 +279,8 @@ export default function ScreenScore({ setup, frame, host }) {
       </div>
     )}
 
-    {scoring && (
-      <div className="ss-track" aria-label="달리기 순위">
+    {scoring && ranking !== 'page' && (
+      <div className={'ss-track' + (phase === 'opening' ? ' is-dim' : '')} aria-label="달리기 순위">
         <span className="ss-track__start">START</span>
         <span className="ss-track__flag" aria-hidden="true" />
         <FinishFlag />
@@ -313,7 +318,15 @@ export default function ScreenScore({ setup, frame, host }) {
         <div className="ss-result__inner">
           <h2 ref={verdictRef}>{v ? v.title : '결과 공개'}</h2>
           {v?.sub && <span className="ss-result__sub">{v.sub}</span>}
-          {result.verdict !== 'right' && result.text && <p className="ss-result__text">{result.text}</p>}
+          {result.verdict !== 'right' && (result.answer ? <>
+            <p className="ss-result__answer"><span>정답</span><b>{result.answer}</b></p>
+            {result.steps && (
+              <details className="ss-steps">
+                <summary>풀이 보기</summary>
+                <p className="ss-result__text">{result.steps}</p>
+              </details>
+            )}
+          </> : result.text && <p className="ss-result__text">{result.text}</p>)}
           {scoring && (
             <div className="ss-picks" role="group" aria-label="정답자 선택 (여러 명 가능)">
               {players.map((p) => (
@@ -342,7 +355,7 @@ export default function ScreenScore({ setup, frame, host }) {
     ))}
 
     {ranking && (
-      <div className="ss-ranking" role="dialog" aria-label="최종 순위">
+      <div className={'ss-ranking' + (ranking === 'page' ? ' is-page' : '')} role={ranking === 'page' ? 'region' : 'dialog'} aria-label="최종 순위">
         {best > 0 && <Fireworks />}
         <div className="ss-ranking__box">
           <small>FINAL · 최종 순위</small>
@@ -380,8 +393,9 @@ export default function ScreenScore({ setup, frame, host }) {
               ))}
             </ul>
           )}
-          <button type="button" onClick={() => setRanking(false)}>닫기</button>
+          {ranking === 'popup' && <button type="button" onClick={() => setRanking('')}>닫기</button>}
         </div>
+        {ranking === 'page' && <button type="button" onClick={() => press('go-again')}>다시하기</button>}
       </div>
     )}
   </>, host);

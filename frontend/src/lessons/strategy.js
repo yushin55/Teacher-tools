@@ -29,6 +29,16 @@ export const books = {
     help: '한 줄에 진분수 하나씩, 4개까지 적습니다. 분모는 12 이하입니다. 각 분수와 그 여사건의 확률로 항로를 만듭니다.',
     example: '2/3\n3/4',
   },
+  choice: {
+    title: '교과서 속 역사 장면으로 역할극 만들기', result: '역사 속 인물의 처지에서 행동과 근거를 고르는 역할극',
+    help: '장면마다 시대·인물·상황(2~5줄)·선택(3~4줄)·실제·핵심어를 한 줄씩 적습니다. 상황에는 그 사람이 그때 알 수 있었던 사실만, 실제에는 교과서에 기록된 전개를 적습니다. 장면은 5개까지 빈 줄로 나눕니다.',
+    example: '시대: 1862년 · 조선 후기\n인물: 경상도 진주의 소작 농민\n상황: 죽은 아버지 몫의 군포까지 내라는 독촉을 받았다.\n상황: 봄에 빌린 환곡의 이자가 몇 배로 불었다.\n선택: 마을 사람들과 소장을 써서 관아에 호소한다\n선택: 농민들과 함께 봉기해 관아로 몰려간다\n선택: 고향을 떠나 떠돌아다닌다\n실제: 1862년 진주 농민 봉기가 일어나 삼남 지방으로 번졌다.\n핵심어: 삼정의 문란, 세도 정치, 탐관오리의 수탈',
+  },
+  riddle: {
+    title: '교과서 속 현상·물질로 추리 문제 만들기', result: '교과서의 현상이나 물질을 질문으로 좁혀 맞히는 추리',
+    help: '문제마다 주제·후보·정답·질문·해설을 한 줄씩 적습니다. 질문 끝에는 ‘예’라고 답할 후보를 쉼표로 적고(없으면 ‘없음’), 질문 기회는 ‘질문 수: 3’처럼 1~5로 바꿀 수 있습니다. 문제는 5개까지 빈 줄로 나눕니다.',
+    example: '주제: 물질의 상태 변화\n후보: 융해, 응고, 기화, 액화, 승화(고체→기체), 승화(기체→고체)\n정답: 액화\n질문: 처음 상태가 고체인가요? / 융해, 승화(고체→기체)\n질문: 처음 상태가 기체인가요? / 액화, 승화(기체→고체)\n질문: 나중 상태가 액체인가요? / 융해, 액화\n질문: 주변의 열을 흡수하나요? / 융해, 기화, 승화(고체→기체)\n질문: 액체를 거치지 않고 바로 변하나요? / 승화(고체→기체), 승화(기체→고체)\n해설: 처음이 기체이고 나중이 액체인 변화는 액화뿐입니다.\n질문 수: 3',
+  },
   case: {
     title: '교과서 개념으로 사건 만들기', result: '교과서 개념으로 원인을 추리하는 사건',
     help: '사건마다 아래 열 줄을 채웁니다. 질문은 다섯 개이고, 사건은 4개까지 빈 줄로 나눠 넣을 수 있습니다.',
@@ -89,7 +99,7 @@ export function fromPage(id, text) {
 // 교실 화면 HTML 의 기본 문제를 교과서 문제로 바꿉니다.
 export function adaptStrategy(html, id, book) {
   if (!supportsBook(id) || !book?.rounds?.length) return html;
-  const list = { press: 'stories', orbit: 'missions', case: 'rounds' }[key(id)] || 'pools';
+  const list = { press: 'stories', orbit: 'missions', case: 'rounds', riddle: 'rounds', choice: 'rounds' }[key(id)] || 'pools';
   const json = JSON.stringify(book.rounds).replaceAll('<', '\\u003c');
   return html.replace(/\nstart\(\);\s*<\/script>/, () =>
     '\n' + list + '.splice(0,' + list + '.length,...' + json + ');\nstart();\n</script>');

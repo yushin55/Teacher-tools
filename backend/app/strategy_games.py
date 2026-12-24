@@ -1,9 +1,10 @@
 """게임 수업의 게임은 각각 독립적인 단일 HTML로 제공한다."""
+import base64
 import json
 import re
 from os.path import commonprefix
 from pathlib import Path
-from app.services import thinking
+from app.services import choice, riddle, thinking
 from app.services.challenges import COUNTS, standalone
 
 ROOT = Path(__file__).parent / "sample_apps" / "strategy"
@@ -81,6 +82,22 @@ GAMES = [
      "영어 끝말잇기 · 개인·모둠 · 15분", "앞 낱말의 마지막 글자로 시작하는 영어 낱말을 차례로 이어 기차를 늘려 가세요. 긴 낱말일수록 점수가 높습니다.",
      "차례가 아닌 모둠은 다음 글자로 시작하는 낱말을 미리 적어 두게 하세요. 사전에 없는 낱말은 선생님이 듣고 인정할 수 있습니다. 끝나면 이어진 낱말을 함께 소리 내어 읽습니다.",
      "e로 끝나는 낱말이 유난히 많았던 까닭은 무엇일까요? 상대가 잇기 어려운 글자는 무엇인가요?"),
+    ("rhythm", "사라진 한 마디", "중학교", "음악", "wave", "#B07AC8",
+     "리듬 듣고 재현하기 · 개인·모둠 · 15분", "리듬을 듣고 빈칸에 들어갈 박자와 이어질 마디를 손뼉으로 치세요. 마이크가 손뼉을 듣고 박자가 맞는지 알려 줍니다.",
+     "모둠마다 돌아가며 한 라운드씩 도전하고, 다른 모둠은 조용히 박을 세며 듣습니다. 소리가 울리는 교실이면 마이크 가까이에서 치세요. 마이크가 없으면 손뼉 버튼으로 진행합니다.",
+     "쉼표가 있는 박에서 모두 함께 쉬려면 무엇에 집중해야 할까요?"),
+    ("teach", "분류기를 가르쳐라", "중학교", "정보", "cards", "#5FA8D3",
+     "인공지능 학습과 데이터 · 개인·모둠 · 20분", "‘검은색이면 쓰레기’라고 배운 AI는 검은 물고기도 쓰레기로 봅니다. 명령을 구체적이고 정확하게 고쳐, 처음 보는 자료도 바르게 나누게 하세요.",
+     "연습은 라운드마다 세 번뿐입니다. 모둠별로 고칠 조건을 하나씩 제안하고 까닭을 말한 뒤 명령을 정하세요. 시험이 끝나면 틀린 자료를 보고 명령의 빈틈을 찾습니다.",
+     "연습에서는 모두 맞힌 명령이 처음 보는 자료에서 틀린 까닭은 무엇인가요?"),
+    ("riddle", "정체를 밝혀라", "중학교", "과학", "notes", "#7FB8A4",
+     "과학 추리 · 개인·모둠 · 15분", "주제 키워드만 보고 숨은 현상이나 물질을 맞히세요. 예·아니요 질문은 세 번까지 할 수 있습니다.",
+     "모둠마다 후보를 가장 많이 지울 질문을 하나씩 추천하고, 진행자가 그중 하나씩 공개합니다. 대답이 나올 때마다 남은 후보를 공책에 적으세요. 교과서 연동으로 정답과 질문 수를 바꿀 수 있습니다.",
+     "어떤 질문이 후보를 절반 가까이 지웠나요? 처음부터 정답 이름을 묻는 질문은 왜 손해일까요?"),
+    ("choice", "그날의 선택", "중학교", "역사", "notes", "#C08A5B",
+     "역할극 · 사료와 해설 · 개인·모둠 · 20분", "역사 속 인물이 되어 그날 할 행동을 고르고, 그 까닭을 당시 상황에 맞게 적으세요. AI가 그 인물이 했을 법한 행동인지, 근거가 타당한지 판정합니다.",
+     "모둠별로 행동을 하나 고르고 근거를 두세 문장으로 적습니다. 판정이 나오면 교과서에 기록된 실제 전개와 비교하며, 학생이 고른 대안과 실제 사건을 구분해 이야기하세요. AI가 연결되지 않은 곳에서는 선생님이 핵심어를 보고 직접 판정합니다.",
+     "그때 그 사람이 알 수 없었던 일을 근거로 들면 왜 설득력이 떨어질까요?"),
 ]
 
 
@@ -93,6 +110,14 @@ def pack(words):
         before = word
     return "".join(parts)
 
+
+def pictures(folder):
+    return {path.stem: "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode()
+            for path in sorted(folder.glob("*.webp"))}
+
+
+# 선생님 화면 하나로만 하는 게임. 실시간 대전방(services/arena.py)을 열 수 없다. frontend/src/arena/Games.jsx 의 screenOnly 와 같아야 한다.
+SCREEN_ONLY = ("rhythm", "teach", "choice")
 
 # 표지에 쓰는 한 줄 소개와 최소 인원. 최대 인원은 실시간 대전 정원(개인전 40명, 모둠전 12모둠)과 같다.
 CARDS = {
@@ -114,6 +139,10 @@ CARDS = {
     "booth": ("손님을 혼자 차지할 축제 부스를 고르는 눈치 게임", 3),
     "marble": ("힌트 하나로 안 보이는 구슬을 추리하는 확률 게임", 1),
     "chain": ("apple → egg처럼 이어 가는 영어 끝말잇기", 2),
+    "rhythm": ("빈칸 박자를 손뼉으로 채우는 리듬 게임", 1),
+    "teach": ("물고기와 쓰레기를 가르는 AI 명령 고치기", 1),
+    "riddle": ("주제만 보고 질문 세 번으로 숨은 물질·현상 맞히기", 1),
+    "choice": ("역사 속 인물이 되어 행동과 근거를 고르는 역할극", 1),
 }
 
 
@@ -142,9 +171,19 @@ def build_games():
             script = (ROOT / "chain.js").read_text(encoding="utf-8")
             script = script.replace("/*BASIC*/", json.dumps((words / "basic.txt").read_text(encoding="utf-8"), ensure_ascii=False))
             script = script.replace("/*COMMON*/", json.dumps(pack((words / "common.txt").read_text(encoding="utf-8").split())))
+        elif key == "choice":
+            script = (ROOT / "choice.js").read_text(encoding="utf-8")
+            script = script.replace("/*ROUNDS*/", json.dumps(choice.standalone(choice.ROUNDS), ensure_ascii=False))
+            meta["key"] = key
+        elif key == "riddle":
+            script = (ROOT / "riddle.js").read_text(encoding="utf-8")
+            script = script.replace("/*ROUNDS*/", json.dumps(riddle.standalone(riddle.ROUNDS), ensure_ascii=False))
+            meta["key"] = key
         elif key in COUNTS:
             script = (ROOT / "challenge.js").read_text(encoding="utf-8")
             script = script.replace("/*ROUNDS*/", json.dumps(standalone(key), ensure_ascii=False))
+            # 삼색 금고의 3D 금고·열쇠 그림은 HTML 하나로 실행되도록 안에 넣는다.
+            script = script.replace("/*VAULT*/", json.dumps(pictures(ROOT / key) if key == "vault" else {}))
             meta["key"] = key
         else:
             script = (ROOT / f"{key}.js").read_text(encoding="utf-8")

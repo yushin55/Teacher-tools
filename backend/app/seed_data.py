@@ -323,6 +323,7 @@ _standards = {
     "studio-drawer": "[4과02-01]", "studio-words": "[6영01-03]", "studio-forge": "[6수01-01]",
     "studio-robot": "[9정03-03]", "studio-atoll": "[9수02-05]", "studio-booth": "[9사(일사)09-01]",
     "studio-marble": "[12확통02-04]", "studio-chain": "[4영02-03]",
+    "studio-rhythm": "[9음02-01]", "studio-teach": "[9정04-02]",
 }
 for _tool in TOOLS:
     if _tool["id"] in _standards:

@@ -7,6 +7,8 @@ import { LearningGoal } from '../components/CurriculumPicker';
 import RulesVideo from '../arena/RulesVideo';
 import ScreenScore from '../arena/ScreenScore';
 import { classroomFrame } from '../arena/classroomFrame';
+import { CLAP_GAMES, useClapMic } from '../arena/clapMic';
+import { useJudgeRelay } from '../arena/judgeRelay';
 import { hasRulesVideo } from '../arena/rulesScripts';
 import { adaptStrategy, supportsBook } from '../lessons/strategy';
 import { useApiData } from '../hooks/useApiData';
@@ -33,6 +35,8 @@ export default function RunPage() {
   );
   const [reloadKey, setReloadKey] = useState(0);
   const game = id.startsWith('studio-') ? id.slice(7) : '';
+  useClapMic(frameRef, CLAP_GAMES.includes(game), reloadKey);
+  useJudgeRelay(frameRef, game === 'choice', reloadKey);
   const [rules, setRules] = useState(() => !fromSetup && hasRulesVideo(game));
   const stageRef = useRef(null);
   const goal = useRef(null);
@@ -128,7 +132,7 @@ export default function RunPage() {
               className="run__frame"
               title={tool?.title ?? '수업 도구'}
               sandbox={SANDBOX}
-              srcDoc={(game && classroom ? classroomFrame : (h) => h)(adaptStrategy(lessonHtml(html.data.html, id, rounds), id, custom))}
+              srcDoc={(game && classroom ? (h) => classroomFrame(h, classroom.who !== 'none' && classroom.players?.length > 0) : (h) => h)(adaptStrategy(lessonHtml(html.data.html, id, rounds), id, custom))}
               allow="fullscreen; autoplay"
             />
           </div>

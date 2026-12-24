@@ -166,11 +166,25 @@ export const stars = (n = 260, r = 70, c = '#fff') => { const g = []; for (let i
 
 // ---- 렌더러: 빛과 카메라를 조금씩 흔들며 여러 번 그려 평균을 냅니다 (부드러운 그림자·주변광 차폐·심도) ----
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
-export async function render(def, { W = 1280, H = 800, N = 96 } = {}) {
+// def.over 장면과 달라진 곳(과 그 둘레 4px)만 남기고 투명하게. 같은 자리에 겹쳐 그릴 장면의 용량을 줄입니다
+const under = new Map();
+async function onlyChanged(canvas, def) {
+  if (!under.has(def.over)) under.set(def.over, await render({ ...def.over, crop: def.crop, quality: 1 }));
+  const img = new Image(); img.src = under.get(def.over); await img.decode();
+  const { width: w, height: h } = canvas, c = document.createElement('canvas'), g = canvas.getContext('2d'), q = c.getContext('2d'); c.width = w; c.height = h; q.drawImage(img, 0, 0);
+  const now = g.getImageData(0, 0, w, h), a = now.data, b = q.getImageData(0, 0, w, h).data, keep = new Uint8Array(w * h), r = 4;
+  for (let i = 0; i < w * h; i++) if ([0, 1, 2, 3].some((k) => Math.abs(a[i * 4 + k] * (k < 3 ? a[i * 4 + 3] / 255 : 1) - b[i * 4 + k] * (k < 3 ? b[i * 4 + 3] / 255 : 1)) > 9)) {
+    const x = i % w, y = (i - x) / w; for (let v = Math.max(0, y - r); v <= Math.min(h - 1, y + r); v++) keep.fill(1, v * w + Math.max(0, x - r), v * w + Math.min(w, x + r + 1));
+  }
+  for (let i = 0; i < w * h; i++) if (!keep[i]) a.fill(0, i * 4, i * 4 + 4);
+  g.putImageData(now, 0, 0);
+}
+// def.alpha: 배경을 투명하게 · def.crop: [x, y, 너비, 높이] 만 잘라 저장
+export async function render(def, { W = def.W ?? 1280, H = def.H ?? 800, N = 96 } = {}) {
   srand(def.seed ?? 11);
-  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: !!def.alpha, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.setSize(W, H, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping;
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(def.bg ?? '#0d1714');
+  const scene = new THREE.Scene(); scene.background = def.alpha ? null : new THREE.Color(def.bg ?? '#0d1714');
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = def.env ?? 0.22;
   if (def.fog) scene.fog = new THREE.Fog(def.fog[0], def.fog[1], def.fog[2]);
   [def.build()].flat(9).filter(Boolean).forEach((x) => scene.add(x));
@@ -191,8 +205,8 @@ export async function render(def, { W = 1280, H = 800, N = 96 } = {}) {
   const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(); qs.add(quad); quad.frustumCulled = false;
   const pass = (frag, uniforms, extra = {}) => new THREE.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u;' + frag, ...extra });
   const blit = (m, to) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(qs, quadCam); };
-  const add = pass('uniform sampler2D t;uniform float k;void main(){gl_FragColor=vec4(min(texture2D(t,u).rgb,vec3(24.))*k,1.);}', { t: { value: one.texture }, k: { value: 1 / N } }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
-  renderer.setRenderTarget(sum); renderer.setClearColor(0, 1); renderer.clear();
+  const add = pass('uniform sampler2D t;uniform float k;void main(){vec4 c=texture2D(t,u);gl_FragColor=vec4(min(c.rgb,vec3(24.)),c.a)*k;}', { t: { value: one.texture }, k: { value: 1 / N } }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
+  renderer.setRenderTarget(sum); renderer.setClearColor(0, def.alpha ? 0 : 1); renderer.clear();
   for (let i = 0; i < N; i++) {
     const a = halton(i + 1, 2), b = halton(i + 1, 3), c = halton(i + 1, 5), e = halton(i + 1, 7);
     const th = Math.PI * 2 * a, el = Math.sqrt(1 - b), dir = V(Math.cos(th) * Math.sqrt(b), Math.max(0.12, el), Math.sin(th) * Math.sqrt(b)).normalize();
@@ -209,10 +223,13 @@ export async function render(def, { W = 1280, H = 800, N = 96 } = {}) {
   const blur = pass('uniform sampler2D t;uniform vec2 d;uniform float th;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-8;i<=8;i++){float g=exp(-float(i*i)/24.);vec3 c=texture2D(t,u+d*float(i)).rgb;if(th>0.)c*=smoothstep(th,th*2.2,max(c.r,max(c.g,c.b)));s+=min(c,vec3(8.))*g;w+=g;}gl_FragColor=vec4(s/w,1.);}', { t: { value: null }, d: { value: new THREE.Vector2() }, th: { value: 0 } });
   const levels = [4, 10, 24].map((q) => { const w = Math.round(W / q), h = Math.round(H / q), A = RT(w, h), B = RT(w, h);
     blur.uniforms.t.value = sum.texture; blur.uniforms.d.value.set(1 / w, 0); blur.uniforms.th.value = def.bloomAt ?? 0.95; blit(blur, A); blur.uniforms.t.value = A.texture; blur.uniforms.d.value.set(0, 1 / h); blur.uniforms.th.value = 0; blit(blur, B); return B.texture; });
-  const final = pass(`uniform sampler2D t,b0,b1,b2;uniform float ex,bl,sat,vig;uniform vec3 tint;
+  const final = pass(`uniform sampler2D t,b0,b1,b2;uniform float ex,bl,sat,vig,al;uniform vec3 tint;
     vec3 aces(vec3 x){x=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);return mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*x;}
-    void main(){vec3 c=texture2D(t,u).rgb+(texture2D(b0,u).rgb*.5+texture2D(b1,u).rgb*.35+texture2D(b2,u).rgb*.3)*bl;vec2 q=u-.5;c*=1.-vig*smoothstep(.25,.95,length(q*vec2(1.15,1.)));c=clamp(aces(c*ex*1.5*tint),0.,1.);float l=dot(c,vec3(.2126,.7152,.0722));c=clamp(mix(vec3(l),c,sat),0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c,1.);}`,
-    { t: { value: sum.texture }, b0: { value: levels[0] }, b1: { value: levels[1] }, b2: { value: levels[2] }, ex: { value: def.exposure ?? 1 }, bl: { value: def.bloom ?? 0.7 }, sat: { value: def.sat ?? 1.12 }, vig: { value: def.vig ?? 0.45 }, tint: { value: new THREE.Color(def.tint ?? '#ffffff') } });
+    void main(){vec4 s=texture2D(t,u);float a=al>.5?clamp(s.a,0.,1.):1.;vec3 c=s.rgb/max(a,.001)+(texture2D(b0,u).rgb*.5+texture2D(b1,u).rgb*.35+texture2D(b2,u).rgb*.3)*bl;vec2 q=u-.5;c*=1.-vig*smoothstep(.25,.95,length(q*vec2(1.15,1.)));c=clamp(aces(c*ex*1.5*tint),0.,1.);float l=dot(c,vec3(.2126,.7152,.0722));c=clamp(mix(vec3(l),c,sat),0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c*a,a);}`,
+    { t: { value: sum.texture }, b0: { value: levels[0] }, b1: { value: levels[1] }, b2: { value: levels[2] }, ex: { value: def.exposure ?? 1 }, bl: { value: def.bloom ?? 0.7 }, sat: { value: def.sat ?? 1.12 }, vig: { value: def.vig ?? 0.45 }, al: { value: def.alpha ? 1 : 0 }, tint: { value: new THREE.Color(def.tint ?? '#ffffff') } });
   blit(final, null);
-  const url = renderer.domElement.toDataURL('image/webp', def.quality ?? 0.86); renderer.dispose(); renderer.forceContextLoss(); return url;
+  let out = renderer.domElement;
+  if (def.crop) { const [x, y, w, h] = def.crop; out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(renderer.domElement, -x, -y); }
+  if (def.over) await onlyChanged(out, def);
+  const url = out.toDataURL('image/webp', def.quality ?? 0.86); renderer.dispose(); renderer.forceContextLoss(); return url;
 }

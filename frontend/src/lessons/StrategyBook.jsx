@@ -96,7 +96,7 @@ export default function StrategyBook({ id, book, onApply, className = 'btn btn--
         <section className="book-step">
           <strong>2. 문제 내용 확인</strong>
           <label className="field">{info.help}
-            <textarea rows={game === 'case' ? 11 : 7} value={text} disabled={Boolean(busy)} maxLength={6000}
+            <textarea rows={['case', 'riddle', 'choice'].includes(game) ? 11 : 7} value={text} disabled={Boolean(busy)} maxLength={6000}
               placeholder={info.example} onChange={(e) => setText(e.target.value)} />
           </label>
           {!text && <button type="button" className="link-btn" onClick={() => setText(info.example)}>예시 넣기</button>}
