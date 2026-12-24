@@ -43,7 +43,12 @@ function GuideNote({game}) {
   if(!tool?.memo)return null;
   const [guide,question]=tool.memo.split(' 정리 질문 · ');
   return <div className="ar-guide">
-    <p>{guide}</p>
+    {tool.about && <>
+      <p>{tool.about.story}</p>
+      <ol>{tool.about.steps.map(step=><li key={step}>{step}</li>)}</ol>
+      <p><b>점수</b>　{tool.about.score}</p>
+    </>}
+    <p>{tool.about && <b>진행 팁　</b>}{guide}</p>
     {question && <p><b>정리 질문</b>　{question}</p>}
   </div>;
 }
@@ -105,7 +110,7 @@ function Lobby({state,code,origin,control,busy}){
     </div>
     <div className="ar-lobby__video">
       <RulesVideo game={state.game} compact/>
-      <p>학생들이 들어오는 동안 규칙 영상을 틀어 주세요. 모두 모이면 ‘게임 시작’을 누릅니다.</p>
+      <p>학생들이 들어오는 동안 소개 영상을 틀어 주세요. 모두 모이면 ‘게임 시작’을 누릅니다.</p>
     </div>
     </div>:<div className="ar-wait"><Emblem game={state.game}/><h2>{state.me} 참가 완료</h2><p>진행자가 시작할 때까지 기다려 주세요.</p></div>}
     <div className="ar-row"><strong>참가 {state.players.length}{state.mode==='team'?'팀':'명'}</strong>
