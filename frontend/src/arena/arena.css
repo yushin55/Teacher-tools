@@ -67,6 +67,8 @@
 /* 진행 방법과 정리 질문 (게임 제목 아래, 펼친 글) */
 .ar-guide{display:grid;gap:.5em}
 .ar-guide b{color:var(--gold)}
+.ar-guide ol{display:grid;gap:.25em;margin:0;padding-left:1.4em}
+.ar-guide ol li::marker{color:var(--gold);font-weight:800}
 
 /* 교실 화면 시작 준비 */
 .ar-prep{align-items:start}

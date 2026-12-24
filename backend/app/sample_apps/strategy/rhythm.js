@@ -81,16 +81,16 @@ addEventListener('message',e=>{
   if(d.ssam==='mic-level'){const bar=$('rh-level');if(bar)bar.style.width=Math.round(d.level*100)+'%';}
   if(d.ssam==='clap'&&mode!=='tap')clapAt(d.at-performance.timeOrigin);
 });
-function tap(){ const pad=$('pad'); if(pad){pad.classList.add('is-hit');setTimeout(()=>pad.classList.remove('is-hit'),90);} clapAt(nowMs()); }
-addEventListener('keydown',e=>{ if(e.code==='Space'&&mode==='tap'&&playing){e.preventDefault();if(!e.repeat)tap();} });
+function clapPad(){ const pad=$('pad'); if(pad){pad.classList.add('is-hit');setTimeout(()=>pad.classList.remove('is-hit'),90);} clapAt(nowMs()); }
+addEventListener('keydown',e=>{ if(e.code==='Space'&&mode==='tap'&&playing){e.preventDefault();if(!e.repeat)clapPad();} });
 
 // ---- 소리: 부드럽게 시작하는 낮은 소리만 써서 스피커 소리가 손뼉으로 들리지 않게 한다 ----
-let audio;
+let rhAudio;
 function tone(at,hz,len,vol,type){
-  const o=audio.createOscillator(),g=audio.createGain();
+  const o=rhAudio.createOscillator(),g=rhAudio.createGain();
   o.type=type||'sine';o.frequency.value=hz;
   g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.008);g.gain.exponentialRampToValueAtTime(.0008,at+len);
-  o.connect(g).connect(audio.destination);o.start(at);o.stop(at+len+.02);
+  o.connect(g).connect(rhAudio.destination);o.start(at);o.stop(at+len+.02);
 }
 
 // ---- 진행 ----
@@ -148,7 +148,7 @@ function draw(){
   on('listen',()=>play(false));
   on('clap',()=>play(true));
   if($('show'))on('show',()=>reveal());
-  if($('pad'))$('pad').onpointerdown=e=>{e.preventDefault();tap();};
+  if($('pad'))$('pad').onpointerdown=e=>{e.preventDefault();clapPad();};
 }
 
 // 마디·박마다 시작 시각(초)과 소리 나는 자리
@@ -156,7 +156,7 @@ function timeline(r){
   const cells=r.bars.flatMap((bar,b)=>bar.map((k,i)=>({bar:b,beat:i,k,at:(b*r.meter+i)*BEAT,hide:hidden(r,b,i)})));
   return {cells,length:cells.length*BEAT};
 }
-function stopPlay(){ if(playing){cancelAnimationFrame(playing.raf);clearTimeout(playing.timer);playing=null;} listening=false; if(audio){audio.close();audio=null;} }
+function stopPlay(){ if(playing){cancelAnimationFrame(playing.raf);clearTimeout(playing.timer);playing=null;} listening=false; if(rhAudio){rhAudio.close();rhAudio=null;} }
 
 async function play(perform){
   stopPlay();
@@ -164,8 +164,8 @@ async function play(perform){
   const run=playing={};
   stage.querySelectorAll('.rh-btns button').forEach(b=>b.disabled=true);
   stage.querySelectorAll('.rh-tick').forEach(t=>t.remove());
-  audio=new (window.AudioContext||window.webkitAudioContext)();
-  const ctx=audio;
+  rhAudio=new (window.AudioContext||window.webkitAudioContext)();
+  const ctx=rhAudio;
   await Promise.race([ctx.resume(),new Promise(f=>setTimeout(f,600))]);
   if(playing!==run)return;
   const base=ctx.currentTime+.2,zero=nowMs()+200+(ctx.outputLatency||0)*1000; // zero: 첫 박이 들리는 시각

@@ -4,35 +4,40 @@ const stories=[
   ['강에 떠다니는 쓰레기가 늘었다.','이를 조사하려고 학생들이 강변을 걸었다.','조사 결과 가장 많은 쓰레기는 음료수 병이었다.','이 결과를 바탕으로 학교에 병 수거함을 설치했다.']
 ];
 let round,score,order,picked,attempts;
+const pressPoints=()=>Math.max(1,3-attempts); // 첫 시도 3점, 다시 할 때마다 1점씩, 최소 1점
 function start(){round=score=0;begin();}
 function begin(){
   order=shuffle(stories[round].map((_,i)=>i));
   if(order.every((v,i)=>v===i)) order.reverse();
   attempts=0; picked=[]; draw();
 }
+// 모습은 scenes/press.js: view(lines) 편집실, sync() 고른 문장 표시, wrong(k) 교정, play(done) 인쇄
 function draw(){
   const lines=stories[round];
-  board('<h2>기사를 읽을 순서대로 선택하세요</h2><p>위에서 문장을 골라 아래에 이어 붙이세요. 아래 문장을 누르면 선택이 취소됩니다. 첫 시도 3점, 재시도마다 1점 차감, 최소 1점입니다.</p>'+
-    '<div class="stack">'+order.map(i=>'<button data-pick="'+i+'" '+(picked.includes(i)?'disabled':'')+'>'+escapeText(lines[i])+'</button>').join('')+'</div>'+
-    '<strong>편집한 기사 · '+picked.length+' / '+lines.length+'</strong><div class="stack">'+picked.map((i,k)=>'<button class="active" data-undo="'+k+'">'+(k+1)+'. '+escapeText(lines[i])+'</button>').join('')+'</div>'+
-    '<button class="primary" id="check" '+(picked.length===lines.length?'':'disabled')+'>순서 확인</button>',progress(round,stories.length,score));
-  bind('pick',i=>{picked.push(i);draw();});
-  bind('undo',i=>{picked.splice(i,1);draw();});
+  board(roundBar(round,stories.length)+scene.view(lines),progress(round,stories.length,score));
+  const edit=()=>{$('status').textContent='';scene.sync(lines);$('check').disabled=picked.length!==lines.length;};
+  bind('pick',i=>{picked.push(i);edit();});
+  bind('undo',k=>{picked.splice(k,1);edit();});
   on('check',()=>{
     const wrong=picked.findIndex((v,i)=>v!==i);
     if(wrong!==-1){
       attempts++;
+      scene.wrong(wrong);
       $('status').textContent=(wrong+1)+'번째 문장부터 원래 순서와 달라요. 앞 문장과 이어지는 표현을 찾아보세요.';
       $('check').disabled=true;
       return;
     }
-    const gain=Math.max(1,3-attempts);score+=gain;
-    stage.querySelectorAll('button').forEach(b=>b.disabled=true);
-    $('score').textContent=progress(round,stories.length,score);
-    verdict='right';
-    outcome('기사 복원 성공 · +'+gain+'점. 앞 문장과 다음 문장을 이어 주는 단어를 말해 보세요.',round===stories.length-1,()=>{
-      if(++round===stories.length) finish('호외 발행 · '+score+'점','사건의 원인과 결과, 앞 문장의 내용을 대신하는 말, 시간을 나타내는 표현을 살펴보세요.');
-      else begin();
+    const gain=pressPoints();
+    freeze();
+    scene.play(()=>{
+      score+=gain;
+      $('score').textContent=progress(round,stories.length,score);
+      verdict='right';
+      outcome('기사 복원 성공 · +'+gain+'점. 앞 문장과 다음 문장을 이어 주는 단어를 말해 보세요.',round===stories.length-1,()=>{
+        if(++round===stories.length) finish('호외 발행 · '+score+'점','사건의 원인과 결과, 앞 문장의 내용을 대신하는 말, 시간을 나타내는 표현을 살펴보세요.');
+        else begin();
+      });
     });
   });
+  edit();
 }

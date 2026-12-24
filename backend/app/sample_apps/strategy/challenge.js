@@ -4,16 +4,6 @@ const multi = meta.key === 'vault';
 const VT3 = /*VAULT*/;
 const style=document.createElement('style');
 style.textContent = `
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.cards button{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 4px}
-.cards button b{font-size:clamp(22px,3vw,42px)}
-.cards button span{font-size:clamp(24px,3vw,44px)}
-button.correct:disabled{opacity:1;background:#e6b85c;color:#1b1408;border-color:#1f2622;box-shadow:0 3px 0 #1f2622}
-.questions{display:flex;flex-wrap:wrap;gap:8px}
-.questions button{font-size:15px;flex:1 1 150px}
-.questions button.known:disabled{opacity:1;background:#fff3d6}
-@media(min-width:750px){.cards{grid-template-columns:repeat(6,1fr)}.cards button{flex-direction:column;gap:2px}}
-@media(max-width:550px){.cards button{flex-direction:column;gap:0}}
 /* 삼색 금고: 라운드 표시, 금고 조건, 번호 카드판 */
 .vt-top{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1vw,14px);flex-wrap:wrap}
 .vt-top i{font-style:normal;color:#e6b85c55;font-size:12px}
@@ -40,6 +30,7 @@ button.correct:disabled{opacity:1;background:#e6b85c;color:#1b1408;border-color:
 .vt-card:disabled{opacity:.6}
 .vt-card.active:disabled,.vt-card.correct:disabled{opacity:1}
 .vt-card.correct{border-color:#e6b85c;box-shadow:0 0 0 4px #e6b85c,0 0 36px #e6b85c}
+.vt-card.correct:disabled{background:#e6b85c;color:#1b1408;border-color:#1f2622;box-shadow:0 3px 0 #1f2622}
 /* 열쇠: 꺼진 열쇠 위에 금빛 열쇠를 겹쳐 두고, 카드를 한 장 고를 때마다 1/3씩 드러냅니다 */
 .vt-key{--lit:0;width:var(--key);aspect-ratio:12/5;min-height:0;padding:0;border:0;background:none;box-shadow:none;border-radius:8px;position:relative;z-index:5}
 .vt-key img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 5px 5px #0009)}
@@ -191,37 +182,32 @@ function vault(r){
   if(lit&&lit.animate&&vtLit!==now)lit.animate([{clipPath:'inset(0 '+(1-vtLit)*100+'% 0 0)'},{clipPath:'inset(0 '+(1-now)*100+'% 0 0)'}],{duration:750,easing:'cubic-bezier(.45,0,.2,1)'});
   vtLit=now;
 }
+// 삼색 금고는 위의 vault()가, 나머지는 scenes/<게임>.js 의 scene 이 그립니다.
+//   scene.view(r)       한 라운드의 무대
+//   scene.ask(r,i)      질문을 하나 열었을 때 (종이 울린 뒤)
+//   scene.play(r,i,gain,done)  확정한 뒤의 연출. 끝나면 done()
 function draw(){
   const r=rounds[index];
-  const questions=r.questions?'<strong>질문 '+asked.length+' / 3</strong><div class="questions">'+r.questions.map((q,i)=>
-    '<button data-ask="'+i+'" '+(asked.includes(i)?'disabled class="known"':asked.length>=3?'disabled':'')+'>'+escapeText(q)+(asked.includes(i)?' · '+r.evidence[i]:'')+'</button>').join('')+'</div>':'';
-  const options=r.options.map((item,i)=>{
-    const label=multi?'<span style="color:'+['#c4473a','#2f6fae','#d49a1c'][item[1]]+'">'+'●▲■'[item[2]]+'</span><b>'+item[0]+'</b><small>'+['빨강','파랑','노랑'][item[1]]+'</small>':escapeText(item);
-    return '<button data-option="'+i+'" class="'+(picks.includes(i)?'active':'')+'" aria-pressed="'+picks.includes(i)+'">'+label+'</button>';
-  }).join('');
   if(multi)vault(r);
-  else board('<h2>'+escapeText(r.prompt)+'</h2>'+questions+'<div class="'+(multi?'cards':'grid')+'">'+options+'</div>'+
-    '<button class="primary" id="commit" '+(picks.length===(multi?3:1)?'':'disabled')+'>'+(multi?'세 장 선택 · '+picks.length+' / 3':'선택 확정')+'</button>', progress(index,rounds.length,points));
-  bind('ask',i=>{asked.push(i);draw();});
+  else{board(roundBar(index,rounds.length)+scene.view(r),progress(index,rounds.length,points));sync();}
+  bind('ask',i=>{asked.push(i);sync();scene.ask(r,i);});
   bind('option',i=>{
-    if(!multi)picks=[i];
-    else if(picks.includes(i))picks=picks.filter(v=>v!==i);
+    if(!multi){picks=[i];return sync();}
+    if(picks.includes(i))picks=picks.filter(v=>v!==i);
     else if(picks.length<3)picks.push(i);
     draw();
   });
   on('commit',()=>{
     const gain=r.delta.length?r.delta[picks[0]]:picks.every(i=>r.answer.includes(i))?10:0;
-    if(multi)vtUnlock(gain>0,()=>reveal(gain));
-    else reveal(gain);
+    if(multi)return vtUnlock(gain>0,()=>reveal(gain));
+    freeze();
+    scene.play(r,picks[0],gain,()=>reveal(gain));
   });
   function reveal(gain){
     points+=gain;
     $('score').textContent=progress(index,rounds.length,points);
-    stage.querySelectorAll('button').forEach(b=>b.disabled=true);
-    stage.querySelectorAll('[data-option]').forEach((b,i)=>{
-      if(r.answer.includes(i))b.classList.add('correct');
-      if(r.delta.length)b.textContent+='　'+(r.delta[i]>0?'▲ +':r.delta[i]<0?'▼ ':'')+r.delta[i];
-    });
+    freeze();
+    stage.querySelectorAll('[data-option]').forEach((b,i)=>{if(r.answer.includes(i))b.classList.add('correct');});
     verdict=r.delta.length?(gain>0?'right':gain<0?'wrong':'partial'):(gain>0?'right':'wrong');
     solution={steps:escapeText(r.proof),answer:multi?r.answer.map(i=>r.options[i][0]).join(' · '):
       r.delta.length?r.options[r.answer[0]].split(' · ')[0]:r.options[r.answer[0]]};
@@ -230,4 +216,10 @@ function draw(){
       else begin();
     });
   }
+}
+// 무대를 다시 그리지 않고 고른 것만 표시합니다
+function sync(){
+  stage.querySelectorAll('[data-option]').forEach((b,i)=>{b.classList.toggle('active',picks.includes(i));b.setAttribute('aria-pressed',picks.includes(i));});
+  stage.querySelectorAll('[data-ask]').forEach((b,i)=>{b.classList.toggle('known',asked.includes(i));b.disabled=asked.includes(i)||asked.length>=3;});
+  $('commit').disabled=!picks.length;
 }

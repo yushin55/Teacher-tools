@@ -20,7 +20,17 @@
 .game-intro__body>strong{font-size:16px;line-height:1.5}
 .game-intro p{color:var(--body);font-size:15px;line-height:1.7}
 .game-intro .game-facts{margin:8px 0;padding:12px 0;border-block:1px solid var(--line)}
-.game-intro__actions{display:flex;gap:10px}
+.game-about{display:grid;gap:10px;color:var(--body);font-size:15px;line-height:1.65;word-break:keep-all}
+.game-about h3{color:var(--ink);font-size:16px}
+.game-about ol{display:grid;gap:7px;margin:0;padding:0;list-style:none;counter-reset:step}
+.game-about li{position:relative;padding-left:32px;counter-increment:step}
+.game-about li::before{content:counter(step);position:absolute;left:0;top:2px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:800}
+.game-about dl{display:grid;gap:8px;margin:4px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.game-about dl div{display:grid;grid-template-columns:76px 1fr;gap:10px}
+.game-about dt{color:var(--ink);font-weight:700}
+.game-about dd{margin:0}
+/* 설명이 길어 창 안에서 스크롤해도 버튼은 늘 아래에 보입니다 */
+.game-intro__actions{position:sticky;bottom:0;display:flex;gap:10px;margin:0 -24px -24px;padding:14px 24px 20px;border-top:1px solid var(--line);background:var(--surface)}
 .game-intro__actions .btn{flex:1;justify-content:center;text-align:center}
 .field-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .game-shelf{background:var(--bg-soft);color:var(--ink);min-height:90vh}

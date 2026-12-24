@@ -2,6 +2,13 @@
   "name": "covers",
   "private": true,
   "type": "module",
-  "scripts": { "render": "node render.mjs ../../frontend/public/covers/games", "render:kit": "node render.mjs ../../frontend/public/covers/kit kit", "render:vault": "node render.mjs ../../backend/app/sample_apps/strategy/vault vault3d" },
-  "dependencies": { "three": "0.188.0" }
+  "scripts": {
+    "render": "node render.mjs ../../frontend/public/covers/games",
+    "render:kit": "node render.mjs ../../frontend/public/covers/kit kit",
+    "render:vault": "node render.mjs ../../backend/app/sample_apps/strategy/vault vault3d"
+  },
+  "dependencies": {
+    "mp4-muxer": "^5.2.2",
+    "three": "0.188.0"
+  }
 }

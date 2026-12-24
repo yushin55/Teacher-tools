@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AssessmentInfo } from '../components/Assessment';
 import Author from '../components/Author';
 import Cover from '../components/Cover';
+import GameAbout from '../components/GameAbout';
 import GameFacts from '../components/GameFacts';
 import { LearningGoal } from '../components/CurriculumPicker';
 import RulesVideo from '../arena/RulesVideo';
@@ -121,7 +122,7 @@ function ToolDetail({ id }) {
             {isLinkTool(tool) ? linkHost(tool.url) : tool.hasHtml ? '바로 실행' : '예시 자료'}
           </div>
           <h1 className="detail__title">{tool.title}</h1>
-          <p className="detail__desc">{tool.desc}</p>
+          <p className="detail__desc">{tool.about?.story || tool.desc}</p>
           <p className="detail__by">
             <strong><Author tool={tool} /></strong> · {tool.createdAt.slice(0, 10)}{!isGame && ` · 사용 ${formatCount(tool.uses)}회`}
           </p>
@@ -149,6 +150,7 @@ function ToolDetail({ id }) {
             <Link className="lesson-link" to={`/lesson?game=${id}`}>교과서 PDF로 이 게임 맞춤 설정 →</Link>
           )}
           {supportsBook(id) && <p className="note"><strong>교과서 연동</strong> · ‘게임 입장’에서 교과서 PDF를 읽거나 내용을 적으면 {books[id.slice(7)].result}으로 바꿀 수 있습니다.</p>}
+          <GameAbout tool={tool}/>
           <LearningGoal tool={tool}/>
           {(isGame || tool.assessment) && <AssessmentInfo tool={tool}/>}
           {tool.memo && (

@@ -6,7 +6,7 @@ import '../styles/gameShelf.css';
 export const series = ['vault','case','market','relay','signal','press','lab','council','orbit','coast','drawer','words','forge','robot','atoll','booth','marble','chain','riddle','choice','rhythm','teach'];
 export const shelfIds = ['whose-side', ...series.map(key => 'studio-' + key)];
 
-// 규칙 영상과 랜딩의 교과 패널에서 쓰는 게임별 색.
+// 소개 영상과 랜딩의 교과 패널에서 쓰는 게임별 색.
 //   bg 바탕, ink 선, paper 밝은 면, a·b 강조색
 export const palettes = {
   vault:   { bg:'#e7b54e', ink:'#1f2a26', paper:'#f6efdf', a:'#c4473a', b:'#2f5f8f' },
@@ -34,8 +34,8 @@ export const palettes = {
 };
 
 // 그림은 두 가지입니다.
-//   covers/games : tools/covers 의 3D 장면 (규칙 영상·랜딩에서 씀, 고치는 방법은 tools/covers/render.mjs 위쪽 설명)
-//   covers/play  : 게임을 실제로 진행하는 장면 캡처 (게임 목록 표지, play 를 넘기면 씀, 다시 찍는 방법은 tools/covers/play/shot.mjs)
+//   covers/games : tools/covers 의 3D 장면 (랜딩에서 씀, 고치는 방법은 tools/covers/render.mjs 위쪽 설명)
+//   covers/play  : 게임을 실제로 진행하는 장면 캡처 (게임 목록·소개 창·추천 배너·소개 영상 표지, play 를 넘기면 씀, 다시 찍는 방법은 tools/covers/play/shot.mjs)
 export function GameArt({ game, title, summary, plain = false, play = false }) {
   if (!series.includes(game)) return null;
   return <div className="game-art" aria-hidden="true">
@@ -69,7 +69,7 @@ export function MarqueeGame({ games, onIntro }) {
           </div>)}
         </div>
         <div className="bill-art">
-          <div className="bill-art__in" key={game}><GameArt game={game} plain /></div>
+          <div className="bill-art__in" key={game}><GameArt game={game} plain play /></div>
           <button type="button" className="bill-stop" onClick={()=>setStopped(!stopped)}
             aria-label={stopped ? '추천 게임 자동 넘김 다시 시작' : '추천 게임 자동 넘김 멈춤'}>
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={stopped ? 'M8 5v14l11-7z' : 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'}/></svg>

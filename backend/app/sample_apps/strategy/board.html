@@ -102,6 +102,48 @@ meter{width:100%;height:22px;accent-color:var(--gold)}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi));box-shadow:0 0 10px #e6b85c88}
 #status:empty{display:none}
 #status{color:var(--gold);margin:12px 0;text-align:center}
+.has-scene #status{width:fit-content;margin:6px auto;padding:.3em 1.4em;border-radius:99px;font-weight:800;color:#ffe3a8;background:#04080ad9}
+/* ---- 게임마다 다른 무대 (scenes/<게임>.js) ----
+   배경은 #backdrop, 무대는 .world > .scene. 무대 안의 크기는 --u(무대 너비의 1/100, 화면이 낮으면 더 작게)로 정합니다 */
+.has-scene{overflow-x:clip}
+#backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#backdrop>svg{position:absolute;inset:0;width:100%;height:100%}
+.has-scene::before,.has-scene::after{display:none}
+:where(.has-scene) section{background:linear-gradient(#08100dc4,#060c0ae6);box-shadow:inset 0 0 0 6px #0a151199,inset 0 0 0 7px #e6b85c26,0 34px 80px #000c}
+.world{container-type:inline-size}
+.scene{--u:min(1cqi,1.42vh);position:relative;width:calc(var(--u)*100);margin:auto;display:grid;gap:calc(var(--u)*1.4);font-size:max(14px,calc(var(--u)*1.7));line-height:1.45}
+.scene p,.scene h2{margin:0}
+.scene h2{font-size:max(20px,calc(var(--u)*2.7));line-height:1.25}
+.scene svg{display:block;overflow:visible}
+.scene button.primary{font-size:max(15px,calc(var(--u)*1.85));padding:.62em 1.3em}
+/* 물건처럼 생긴 버튼: 기본 버튼의 모양을 지웁니다 */
+.bare,.bare:hover:not(:disabled),.bare:active:not(:disabled){background:none;border:0;box-shadow:none;transform:none}
+.bare{padding:0;min-height:0;color:inherit;border-radius:10px}
+.bare.active,.bare.active:disabled{background:none;box-shadow:none}
+.bare:disabled{opacity:1}
+/* 라운드 표시: 지금 라운드만 금빛 */
+.rounds{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1vw,14px);flex-wrap:wrap}
+.rounds i{font-style:normal;color:#e6b85c66;font-size:12px}
+.rounds span{font:900 clamp(14px,1.5vw,19px)/1 var(--serif);color:#e6b85caa;padding:5px 3px;text-shadow:0 1px 3px #000}
+.rounds .is-done{color:#e6b85c}
+.rounds .is-now{color:#1b1408;text-shadow:none;background:linear-gradient(#f3d18a,#d7a246);padding:6px 10px;border-radius:6px;box-shadow:0 0 0 2px #1b1408,0 0 0 4px #e6b85c,0 0 22px #e6b85c66}
+/* 밝은 배경(바다·아침 하늘)에서도 읽히도록 뒤를 어둡게 받칩니다 */
+.has-scene #desc,.has-scene #sub{width:fit-content;border-radius:99px;background:#04080a8c}
+.has-scene #desc{padding:.35em 1.4em;border-radius:14px;color:#e3e8e2}
+.has-scene #sub{margin-top:8px;padding:.15em 1.2em;color:#f1d391}
+.has-scene #sub:empty{display:none}
+.has-scene .rounds{width:fit-content;margin-inline:auto;padding:0 1.2em;border-radius:99px;background:#04080a94}
+.has-scene .rounds span:not(.is-now){color:#e6b85cdd}
+.has-scene .rounds .is-done{color:#ffe3a8!important}
+/* 활동 정리 */
+.has-scene #stage.is-end{width:min(100%,960px);margin:clamp(4px,2.5vh,30px) auto 0;padding:clamp(22px,3.4vw,44px);justify-items:center;text-align:center;border-radius:20px;border:1px solid #e6b85c77;background:linear-gradient(#0b1613f2,#060c0af7);box-shadow:inset 0 0 0 6px #0a1511,inset 0 0 0 7px #e6b85c33,0 30px 80px #000b;animation:rise .7s both}
+.has-scene #stage.is-end>*{max-width:100%}
+.has-scene #stage.is-end>h2{margin:0;font-size:clamp(26px,3.4vw,50px);color:var(--gold-hi)}
+.has-scene #stage.is-end>.notice{width:100%}
+.has-scene #stage.is-end>strong{margin-top:6px;color:var(--gold);letter-spacing:.1em}
+.has-scene #stage.is-end>p{font:700 clamp(18px,1.9vw,28px)/1.5 var(--serif);color:var(--cream);text-wrap:balance}
+.has-scene #stage.is-end>.primary{min-width:min(100%,260px);margin-top:6px}
+@media(max-width:700px){.scene{--u:min(1.9cqi,9px);width:auto}}
 @media(max-width:700px){#score{position:static;margin:14px auto 0}header{flex-direction:column}}
 @media(max-width:550px){.numbers{grid-template-columns:repeat(4,1fr)}button{padding:10px}.grid:not(.numbers){grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -136,7 +178,7 @@ window.addEventListener('message', e => {
   if (e.source === parent && e.data && e.data.ssam === 'go-again' && $('again')) $('again').click();
 });
 const stage = $('stage');
-const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function shuffle(list) {
   const result = [...list];
   for (let i=result.length-1;i>0;i--) {
@@ -149,6 +191,7 @@ function board(content, score) {
   $('score').textContent = score;
   ssam('score', { text: String(score) });
   $('status').textContent = '';
+  stage.classList.remove('is-end');
   stage.innerHTML = content;
 }
 function on(id, fn) { $(id).onclick = fn; }
@@ -165,8 +208,70 @@ function finish(summary, review) {
     return;
   }
   board('<h2>'+summary+'</h2><div class="notice">'+review+'</div><strong>함께 이야기해요</strong><p>'+meta.question+'</p><button class="primary" id="again">새 판 시작</button>', '활동 완료');
+  stage.classList.add('is-end');
   on('again',() => { ssam('start'); start(); });
   ssam('finish');
+}
+// ---- 게임마다 다른 무대(scenes/<게임>.js)에서 함께 쓰는 도구 ----
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // 움직임 줄이기 설정이면 연출을 건너뜁니다
+function css(text) { const tag = document.createElement('style'); tag.textContent = text; document.head.append(tag); }
+function backdrop(html) {
+  document.documentElement.classList.add('has-scene'); // 무대 밖으로 나간 그림이 가로 스크롤을 만들지 않도록 양쪽에 겁니다
+  document.body.classList.add('has-scene');
+  document.body.insertAdjacentHTML('afterbegin', '<div id="backdrop" aria-hidden="true">' + html + '</div>');
+  document.querySelectorAll('#backdrop>svg').forEach(el => el.setAttribute('preserveAspectRatio', 'xMidYMid slice')); // 창을 빈틈없이 채웁니다
+}
+const world = (name, html) => '<div class="world"><div class="scene ' + name + '">' + html + '</div></div>';
+const art = (w, h, body, name = '') => '<svg class="' + name + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + body + '</svg>';
+const roundBar = (now, total, unit = 'R') => '<div class="rounds" aria-label="라운드 진행">' + Array.from({ length: total }, (_, i) =>
+  '<span' + (i < now ? ' class="is-done"' : i === now ? ' class="is-now" aria-current="step"' : '') + '>' + (i + 1) + unit + '</span>').join('<i aria-hidden="true">◆</i>') + '</div>';
+const freeze = () => stage.querySelectorAll('button').forEach(b => b.disabled = true);
+const after = (ms, fn) => setTimeout(fn, calm ? 0 : ms); // 연출이 끝난 뒤에. 빠른 것부터 차례로 부르세요
+const scatter = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }; // 별·눈처럼 흩뿌릴 때 쓰는, 늘 같은 0~1 값
+// 조각(el)을 target 한가운데로 날려 보냅니다
+function flyTo(el, target, { ms = 700, delay = 0, scale = 1, turn = 0, lift = 40, fade = false } = {}) {
+  if (calm || !el || !target) return;
+  const a = el.getBoundingClientRect(), b = target.getBoundingClientRect();
+  const x = b.left + b.width / 2 - a.left - a.width / 2, y = b.top + b.height / 2 - a.top - a.height / 2;
+  const at = (k, up, s, t) => 'translate(' + x * k + 'px,' + (y * k - up) + 'px) scale(' + s + ') rotate(' + t + 'deg)';
+  el.animate([{ transform: 'none' }, { transform: at(.5, lift, (1 + scale) / 2, turn / 2), offset: .5 }, fade ? { transform: at(1, 0, scale, turn), opacity: 0 } : { transform: at(1, 0, scale, turn) }],
+    { duration: ms, delay, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+}
+// 소리는 파일 없이 바로 합성합니다. play(시작 시각, 잡음, 음)
+let audio;
+function sound(play) {
+  try {
+    const A = audio = audio || new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime + .02;
+    const noise = (at, len, type, from, to, volume) => {
+      const buffer = A.createBuffer(1, A.sampleRate * len, A.sampleRate), data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const source = A.createBufferSource(), filter = A.createBiquadFilter(), gain = A.createGain();
+      source.buffer = buffer; filter.type = type; filter.Q.value = 1.2;
+      filter.frequency.setValueAtTime(from, t + at); filter.frequency.exponentialRampToValueAtTime(to, t + at + len);
+      gain.gain.setValueAtTime(.0001, t + at); gain.gain.exponentialRampToValueAtTime(volume, t + at + len * .25); gain.gain.exponentialRampToValueAtTime(.0001, t + at + len);
+      source.connect(filter).connect(gain).connect(A.destination); source.start(t + at); source.stop(t + at + len);
+    };
+    const tone = (at, len, type, from, to, volume) => {
+      const o = A.createOscillator(), gain = A.createGain(); o.type = type;
+      o.frequency.setValueAtTime(from, t + at); o.frequency.exponentialRampToValueAtTime(to, t + at + len);
+      gain.gain.setValueAtTime(volume, t + at); gain.gain.exponentialRampToValueAtTime(.0001, t + at + len);
+      o.connect(gain).connect(A.destination); o.start(t + at); o.stop(t + at + len);
+    };
+    play(noise, tone);
+  } catch (e) { /* 소리를 못 내는 환경 */ }
+}
+const chime = (tone, at = 0) => [[0, 1047], [.1, 1319], [.2, 1568]].forEach(([d, f]) => tone(at + d, .8, 'sine', f, f, .16)); // 띠링
+const buzz = (tone, at = 0) => [0, .2].forEach(d => tone(at + d, .16, 'square', 140, 110, .1)); // 삐빅
+// 표지에 나오는 네모난 아이. 폭 60, 높이 100 (발끝이 y). face 를 비우면 그림자처럼 얼굴 없이 그립니다
+function kid(x, y, size, shirt, hair, { skin = '#f3c9a5', up = false, face = 'smile' } = {}) {
+  const arm = side => up ? '<rect x="' + (side ? 47 : 3) + '" y="24" width="10" height="30" rx="5" fill="' + shirt + '"/><circle cx="' + (side ? 52 : 8) + '" cy="24" r="5.5" fill="' + skin + '"/>'
+    : '<rect x="' + (side ? 47 : 3) + '" y="50" width="10" height="26" rx="5" fill="' + shirt + '"/><circle cx="' + (side ? 52 : 8) + '" cy="77" r="5" fill="' + skin + '"/>';
+  const mouth = { smile: '<path d="M23 37q7 7 14 0z" fill="#7a2b22"/>', oh: '<ellipse cx="30" cy="39" rx="4" ry="5" fill="#7a2b22"/>', sad: '<path d="M23 41q7-6 14 0" fill="none" stroke="#7a2b22" stroke-width="2.4" stroke-linecap="round"/>' }[face];
+  return '<g transform="translate(' + (x - 30 * size / 100) + ' ' + (y - size) + ') scale(' + size / 100 + ')">' + arm(0) + arm(1) +
+    '<rect x="15" y="76" width="12" height="20" fill="#2a2e44"/><rect x="33" y="76" width="12" height="20" fill="#2a2e44"/><rect x="13" y="94" width="15" height="6" rx="2" fill="#14151b"/><rect x="32" y="94" width="15" height="6" rx="2" fill="#14151b"/>' +
+    '<rect x="11" y="46" width="38" height="36" rx="7" fill="' + shirt + '"/><rect x="9" y="8" width="42" height="40" rx="9" fill="' + skin + '"/>' +
+    '<path d="M7 24V15A11 11 0 0 1 18 4H42A11 11 0 0 1 53 15V24H47V17H13V24Z" fill="' + hair + '"/>' +
+    (mouth ? '<circle cx="21" cy="29" r="3.2" fill="#1b1d22"/><circle cx="39" cy="29" r="3.2" fill="#1b1d22"/>' + mouth : '') + '</g>';
 }
 function progress(i,total,points) {return (i+1)+' / '+total+' 라운드  ·  '+points+'점';}
 function outcome(text, last, next, label) {

@@ -55,3 +55,45 @@ def test_only_host_gets_round_history_after_the_match(client):
     assert len(rounds["가"]["history"]) == 4 and rounds["나"]["history"] == [None]*4
     assert sum(r["gain"] for r in rounds["가"]["history"]) == rounds["가"]["points"]
     assert all("history" not in p for p in post(code + "/state", token=b)["players"])
+
+def test_firestore_serves_builtin_games_from_code():
+    """DB 에 예전 HTML 이 남아 있어도 기본 게임은 코드의 최신 HTML 을 준다."""
+    from unittest.mock import MagicMock
+
+    from app import seed_data
+    from app.services.repository import FirestoreRepository
+
+    db = MagicMock()
+    db.collection.return_value.document.return_value.get.return_value.to_dict.return_value = {"html": "저장본"}
+    repo = FirestoreRepository(db)
+    assert repo.get_html("studio-vault") == seed_data.SAMPLE_HTML["studio-vault"]
+    assert repo.get_html("uploaded") == "저장본"
+
+
+def test_firestore_serves_builtin_text_from_code_but_keeps_counts():
+    """DB 에 예전 설명이 남아 있어도 기본 게임은 코드의 설명을 주고, 조회 수와 공개 상태는 DB 값을 쓴다."""
+    from unittest.mock import MagicMock
+
+    from app.services.repository import FirestoreRepository
+
+    def doc(tool_id):
+        saved = MagicMock(id=tool_id, exists=True)
+        saved.to_dict.return_value = {"desc": "예전 설명", "views": 7, "status": "pending"}
+        return saved
+    db = MagicMock()
+    db.collection.return_value.stream.return_value = [doc("studio-vault"), doc("uploaded")]
+    db.collection.return_value.document.return_value.get.return_value = doc("studio-vault")
+    code = next(t for t in TOOLS if t["id"] == "studio-vault")
+    repo = FirestoreRepository(db)
+    vault, uploaded = repo.list_tools()
+    assert vault == repo.get_tool("studio-vault")
+    assert (vault["desc"], vault["about"]) == (code["desc"], code["about"])
+    assert (vault["views"], vault["status"]) == (7, "pending")
+    assert uploaded["desc"] == "예전 설명"
+
+
+def test_every_strategy_game_has_a_detailed_description(client):
+    for t in client.get("/api/tools", params={"q": "전략 게임"}).json():
+        about = t["about"]
+        assert len(about["story"]) >= 60 and len(about["steps"]) == 4 and all(about["steps"])
+        assert about["score"] and about["learn"]

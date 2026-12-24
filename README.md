@@ -18,12 +18,12 @@
 | 프론트엔드 | React 19 + Vite |
 | 백엔드 | Python 3.11 + FastAPI |
 | 데이터 | Firebase Firestore (백엔드에서 Admin SDK로 접근), Firebase Auth (로그인) |
-| AI | Vertex AI (Gemini): 프롬프트 리믹스, 공개 전 점검 |
+| AI | Gemini 2.5 Flash (Gemini API): 프롬프트 리믹스, 공개 전 점검 |
 
 > **키 없이도 바로 실행됩니다.** Firebase가 없을 때 개인 업로드는 서버의 `backend/data/games.sqlite3`에 저장됩니다. 배포 시 이 디렉터리에 영구 볼륨을 연결하세요. 기본 예시와 베타 신청은 메모리에 보관됩니다.
 
 게임 등록은 `/upload`에서 진행합니다. HTML 또는 공개 링크를 올리고 학교급과 교과에 맞는 [2022 개정 성취기준](backend/app/STANDARDS.md)을 선택할 수 있습니다. 선택한 PDF 한 쪽은 브라우저에서만 읽어 검색에 활용합니다. 수정과 삭제에는 등록한 브라우저의 수정 키가 필요합니다.
-> 화면 작업만 하는 사람은 Firebase/Vertex 키 없이 개발해도 됩니다.
+> 화면 작업만 하는 사람은 Firebase/Gemini 키 없이 개발해도 됩니다.
 
 ---
 
@@ -47,7 +47,7 @@ Teacher-tools/
 │  │  ├─ main.py              서버 진입점, CORS, 라우터 등록, /api/health
 │  │  ├─ config.py            .env 읽기 (pydantic-settings)
 │  │  ├─ firebase.py          Firebase Admin 초기화 → Firestore 클라이언트
-│  │  ├─ vertex.py            Vertex AI(Gemini) 클라이언트, 텍스트/JSON 생성
+│  │  ├─ vertex.py            Gemini 클라이언트, 텍스트/JSON 생성
 │  │  ├─ schemas.py           요청·응답 모델 (Tool, Faq, RemixRequest …)
 │  │  ├─ seed_data.py         예시 수업 도구 14개, FAQ 5개
 │  │  ├─ routers/
@@ -157,7 +157,7 @@ npm run dev
 
 ```bash
 cd backend
-pytest            # .env 에 키가 있어도 Firestore·Vertex 는 건드리지 않습니다
+pytest            # .env 에 키가 있어도 Firestore·Gemini 는 건드리지 않습니다
 ```
 
 ```bash
@@ -180,12 +180,8 @@ npm run build     # 빌드 오류 확인
 | `FIREBASE_PROJECT_ID` | Firebase 프로젝트 ID |
 | `FIREBASE_CREDENTIALS_PATH` | 서비스 계정 JSON 경로. 기본값 `./secrets/firebase-service-account.json` |
 | `FIREBASE_CREDENTIALS_JSON` | (배포용) JSON 내용을 한 줄 문자열로 넣으면 경로보다 우선 |
-| `GEMINI_API_KEY` | Gemini API 키 (Google AI Studio 발급). **방법 0**: 있으면 가장 먼저 사용 |
-| `VERTEX_API_KEY` | Vertex AI API 키. **방법 1**: 가장 간단 |
-| `GOOGLE_CLOUD_PROJECT` | **방법 2**: API 키 대신 서비스 계정 사용 시 GCP 프로젝트 ID |
-| `GOOGLE_CLOUD_LOCATION` | 방법 2의 리전 (기본 `global`) |
-| `GOOGLE_APPLICATION_CREDENTIALS` | 방법 2의 서비스 계정 JSON 경로 |
-| `VERTEX_MODEL` | 사용할 Gemini 모델 (기본 `gemini-3.5-flash`) |
+| `GEMINI_API_KEY` | Gemini API 키 (Google AI Studio 발급) |
+| `VERTEX_MODEL` | 사용할 Gemini 모델. `gemini-2.5-flash`로 설정 |
 | `CORS_ORIGINS` | 허용할 프론트 주소 (쉼표 구분) |
 
 ### frontend/.env
@@ -196,7 +192,7 @@ npm run build     # 빌드 오류 확인
 | `VITE_API_BASE_URL` | 배포 시 백엔드 주소. 개발 중엔 비워 둠 (프록시 사용) |
 
 > `VITE_`로 시작하는 값은 **브라우저에 그대로 노출**됩니다. Firebase 웹 설정은 원래 공개용이라 괜찮지만,
-> **Vertex AI 키와 서비스 계정 키는 프론트 .env에 넣지 마세요.** AI 호출은 반드시 백엔드를 거칩니다.
+> **Gemini API 키와 서비스 계정 키는 프론트 .env에 넣지 마세요.** AI 호출은 반드시 백엔드를 거칩니다.
 
 ### 키 발급 방법
 
@@ -210,8 +206,11 @@ npm run build     # 빌드 오류 확인
    python -m scripts.seed_firestore          # 없는 문서만 추가
    python -m scripts.seed_firestore --force  # 덮어쓰기
    ```
-4. **Vertex AI**: Google Cloud 콘솔 > Vertex AI API 사용 설정 → API 키 발급 후 `VERTEX_API_KEY`에 입력
-   (또는 서비스 계정에 *Vertex AI 사용자* 역할을 주고 방법 2 사용)
+4. **Gemini API**: [Google AI Studio](https://aistudio.google.com/apikey)에서 API 키 발급 → `backend/.env`에 입력
+   ```env
+   GEMINI_API_KEY=발급받은_키
+   VERTEX_MODEL=gemini-2.5-flash
+   ```
 
 ---
 
@@ -227,8 +226,8 @@ npm run build     # 빌드 오류 확인
 | POST | `/api/tools/{id}/remix` | 프롬프트 가져가기 → 리믹스 수 +1 |
 | GET | `/api/faqs` | 자주 묻는 질문 |
 | POST | `/api/beta` | 베타 신청 `{ "email": "..." }` |
-| POST | `/api/ai/remix` | 프롬프트를 학교급·교과·요청에 맞게 고침 (Vertex AI) |
-| POST | `/api/ai/review` | 공개 전 점검 초안: 개인정보·외부 전송·출처 (Vertex AI) |
+| POST | `/api/ai/remix` | 프롬프트를 학교급·교과·요청에 맞게 고침 (Gemini) |
+| POST | `/api/ai/review` | 공개 전 점검 초안: 개인정보·외부 전송·출처 (Gemini) |
 
 자세한 요청/응답 형식은 서버 실행 후 http://localhost:8000/docs 에서 확인하세요.
 

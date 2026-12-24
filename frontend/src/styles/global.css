@@ -820,7 +820,7 @@ a.link-card:hover .link-card__go { background: var(--accent); color: var(--on-ac
   .site-card:hover .site-card__media .cover img, .site-card:hover .site-card__media .poster { transform: none; }
 }
 
-/* 한 화면 실행: 게임 시작 전 규칙 영상 */
+/* 한 화면 실행: 게임 시작 전 소개 영상 */
 .run__stage { position: relative; }
 .run__rules { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 24px; background: #0e1513f2; overflow: auto; }
 .run__rules-box { width: min(1100px, 100%, calc((100vh - 200px) * 16 / 9)); display: grid; gap: 12px; justify-items: center; }
