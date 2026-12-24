@@ -157,9 +157,21 @@ class LocalRepository(MemoryRepository):
             db.execute("DELETE FROM uploads WHERE id=?", (tool_id,))
 
 
+# 기본 게임의 소개 글은 HTML 처럼 코드가 원본입니다. DB 에 올려 둔 예전 글이 나오지 않게 덮어씁니다.
+# 조회·저장·플레이 수와 공개 상태는 DB 값을 그대로 둡니다.
+_BUILTIN_TEXT = {
+    t["id"]: {k: t[k] for k in ("title", "desc", "memo", "summary", "about", "players", "minutes") if k in t}
+    for t in seed_data.TOOLS if t["id"] in seed_data.SAMPLE_HTML
+}
+
+
 class FirestoreRepository:
     def __init__(self, db) -> None:
         self.db = db
+
+    @staticmethod
+    def _doc(doc) -> dict:
+        return {**doc.to_dict(), **_BUILTIN_TEXT.get(doc.id, {}), "id": doc.id}
 
     def _tools(self):
         return self.db.collection("tools")
@@ -168,11 +180,11 @@ class FirestoreRepository:
         return self.db.collection("tool_html").document(tool_id)
 
     def list_tools(self) -> list[dict]:
-        return [{**doc.to_dict(), "id": doc.id} for doc in self._tools().stream()]
+        return [self._doc(doc) for doc in self._tools().stream()]
 
     def get_tool(self, tool_id: str) -> Optional[dict]:
         doc = self._tools().document(tool_id).get()
-        return {**doc.to_dict(), "id": doc.id} if doc.exists else None
+        return self._doc(doc) if doc.exists else None
 
     def save_tool(self, tool: dict, html: Optional[str] = None) -> None:
         data = {k: v for k, v in tool.items() if k != "id"}
@@ -193,6 +205,9 @@ class FirestoreRepository:
         self._html_ref(tool_id).delete()
 
     def get_html(self, tool_id: str) -> Optional[str]:
+        # 기본 게임은 코드에서 읽습니다. DB 에 올려 둔 예전 HTML 이 나오지 않게 합니다.
+        if tool_id in seed_data.SAMPLE_HTML:
+            return seed_data.SAMPLE_HTML[tool_id]
         doc = self._html_ref(tool_id).get()
         return doc.to_dict().get("html") if doc.exists else None
 
