@@ -1,33 +1,24 @@
-// 게임별로 '핵심 장면'을 만드는 동작. 각 값은 페이지 안에서 실행됩니다.
-const P = `
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const btns=()=>[...document.querySelectorAll('#stage button')].filter(b=>!b.disabled);
-const opts=()=>btns().filter(b=>!b.classList.contains('primary')&&!b.id);
-const pick=async(...ix)=>{for(const i of ix){const o=opts();if(o[i]){o[i].click();await sleep(150);}}};
-const text=async t=>{const b=btns().find(b=>b.textContent.includes(t));if(b){b.click();await sleep(200);}return !!b;};
-const id=async i=>{const b=document.getElementById(i);if(b){b.click();await sleep(200);}};
-`;
-const a = (s) => P + s;
+// 게임별 표지: 그 게임의 핵심 순간을 만드는 동작과, 화면(1440×900)에서 담을 자리 rect [왼쪽, 위, 너비] (비율은 16:10 고정).
+//   목록 카드는 표지 아래쪽 40%쯤에 제목이 겹치므로, 중요한 것은 위쪽에 오게 잡습니다.
+//   동작에서 쓰는 이름(tap, d, write …)은 stage.mjs 에 있습니다.
+const picks = (name, list) => `for(const i of [${list}]){await tap(d('${name}',i));await sleep(250)}`;
 export default {
-  vault: a(`await pick(1);await pick(3);await pick(5);`),
-  atoll: a(`await id('hint');await pick(12);`),
-  booth: a(`await text('4모둠');await sleep(300);`),
-  case: a(`await pick(0);await pick(2);await pick(6);`),
-  chain: a(`await text('3모둠');await id('go');await sleep(300);
-    for(let k=0;k<5;k++){const l=document.querySelector('.letter').textContent;const w=[...basic.keys()].find(w=>w[0]===l&&w.length>=4&&!used.has(w));if(!w)break;
-      document.getElementById('word').value=w;document.getElementById('form').requestSubmit();await sleep(400);}
-    const l=document.querySelector('.letter').textContent;document.getElementById('word').value=l;`),
-  coast: a(``),
-  council: a(`await pick(0);await pick(5);`),
-  drawer: a(`await pick(1);await pick(3);`),
-  forge: a(`await pick(0);await pick(5);await pick(1);`),
-  lab: a(`await pick(0);await sleep(200);await pick(2);await sleep(200);`),
-  marble: a(`await pick(13);`),
-  market: a(`await pick(1);`),
-  orbit: a(``),
-  press: a(`await pick(2);await pick(0);`),
-  relay: a(`await pick(2);`),
-  robot: a(`await pick(0);await pick(1);`),
-  signal: a(`await pick(0);await sleep(200);await pick(3);await pick(4);`),
-  words: a(`await id('skip');await sleep(400);await pick(0);await pick(2);`),
+  vault: { act: picks('option', [0, 2, 3]) + `await tap('#commit')`, wait: 2600, rect: [250, 62, 1000] },
+  case: { act: picks('ask', [1, 3, 2]) + `await tap(d('option',1))`, rect: [140, 110, 900] },
+  market: { act: `await tap(d('option',1));await tap('#commit')`, wait: 3200, rect: [120, 90, 1000] },
+  relay: { act: `await tap(d('option',3));await tap('#commit')`, wait: 3200, rect: [60, 105, 900] },
+  signal: { act: picks('clue', [0, 1]) + `await tap(d('num',5))`, wait: 1500, rect: [560, 40, 860] },
+  press: { seed: 2, act: picks('pick', [0, 1, 2, 3]) + `await tap('#check')`, wait: 3200, rect: [560, 85, 860] },
+  lab: { act: `await tap(d('test',2));await sleep(1900);await tap(d('test',3))`, wait: 2000, rect: [130, 100, 1000] },
+  council: { act: picks('project', [0, 3, 5]) + picks('vote', [0, 1]), rect: [110, 165, 1000] },
+  orbit: { act: `await tap(d('route',2))`, wait: 700, rect: [560, 150, 800] },
+  coast: { act: `await tap('#choose');for(const n of [3,2,3]){await tap('#ready');await sleep(300);await tap(d('catch',n));await sleep(1100)}await tap('#reveal')`, wait: 2600, rect: [180, 168, 1000] },
+  drawer: { act: picks('pick', [3, 4]), rect: [130, 105, 1000] },
+  words: { act: `document.getElementById('skip').click();await sleep(1200);` + picks('pick', [3, 4, 6]) + `await tap('#commit')`, wait: 3000, rect: [130, 90, 1200] },
+  forge: { seed: 2, act: picks('pick', [2, 5, 0, 8, 3]), rect: [110, 60, 1160] },
+  robot: { seed: 2, act: picks('pick', [4, 5, 6]), rect: [130, 80, 900] },
+  atoll: { act: `await tap('#hint');await sleep(500);await tap(d('pick',3))`, rect: [120, 110, 900] },
+  booth: { act: `await tap(d('teams',4));await sleep(400);await tap('#go');for(const i of [4,4,2,3]){await tap('#ready');await sleep(200);await tap(d('pick',i));await sleep(300)}await tap('#reveal')`, wait: 3500, rect: [440, 60, 950] },
+  marble: { seed: 2, act: `await tap(d('pick',3))`, rect: [150, 95, 1000] },
+  chain: { act: `document.querySelector(d('teams',3)).click();const l=[...basic.keys()].filter(w=>w.length>=4&&w.length<=6&&'adeghklmnprstw'.includes(w.slice(-1))),old=Math.random;Math.random=()=>(l.indexOf('apple')+.5)/l.length;document.getElementById('go').click();Math.random=old;await sleep(400);for(const w of ['elephant','tiger','rabbit','table']){document.getElementById('word').value=w;document.getElementById('form').requestSubmit();await sleep(900)}`, wait: 900, rect: [100, 0, 1000] },
 };
