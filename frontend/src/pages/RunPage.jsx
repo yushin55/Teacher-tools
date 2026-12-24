@@ -74,7 +74,7 @@ export default function RunPage() {
           {(tool?.standard || tool?.objective || tool?.unit) &&
             <button type="button" className="btn btn--line btn--sm" onClick={()=>goal.current.showModal()}>수업 목표</button>}
           {tool && canAssess(tool) && <Link to={`/assess/${id}`} className="btn btn--line btn--sm">평가표</Link>}
-          {hasRulesVideo(game) && <button type="button" className="btn btn--line btn--sm" onClick={() => setRules(true)}>규칙 영상</button>}
+          {hasRulesVideo(game) && <button type="button" className="btn btn--line btn--sm" onClick={() => setRules(true)}>소개 영상</button>}
           {supportsBook(id) && <StrategyBook key={id} id={id} book={custom} onApply={(value) => {
             setCustom(value);
             setReloadKey((k) => k + 1);
@@ -94,7 +94,7 @@ export default function RunPage() {
           <button type="button" className="btn btn--dark" onClick={()=>goal.current.close()}>게임으로 돌아가기</button>
         </dialog>
         {rules && (
-          <div className="run__rules" role="dialog" aria-label="게임 규칙 영상">
+          <div className="run__rules" role="dialog" aria-label="게임 소개 영상">
             <div className="run__rules-box">
               <RulesVideo game={game} onNext={() => setRules(false)} nextLabel="게임 시작" />
               <button type="button" className="run__rules-skip" onClick={() => setRules(false)}>영상 닫고 바로 시작</button>
