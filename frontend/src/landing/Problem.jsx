@@ -40,7 +40,7 @@ export default function Problem() {
               style={{ '--x': `${x}vw`, '--y': `${y}vh`, '--r': `${r}deg`, '--s': s, '--d': `${d}vh`,
                 '--c6': (i % 6) - 2.5, '--w6': Math.floor(i / 6) - 0.5, '--c3': (i % 3) - 1, '--w3': Math.floor(i / 3) - 1.5 }}
             >
-              <GameArt game={game} plain />
+              <GameArt game={game} plain play />
             </div>
           ))}
         </div>
