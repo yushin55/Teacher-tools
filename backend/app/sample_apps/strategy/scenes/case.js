@@ -1,70 +1,61 @@
 // 종이 울린 뒤: 불 꺼진 학교. 손전등이 비추는 수사 게시판에서 질문 세 개로 사건을 풉니다.
 css(`
-.cs{grid-template-columns:42fr 55fr;padding:calc(var(--u)*1.8);gap:calc(var(--u)*1.5) calc(var(--u)*1.8);border-radius:12px;background:
-  radial-gradient(ellipse 60% 70% at 50% 34%,#ffe2ae40,transparent 72%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .12 0 0 0 0 .05 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23c)'/%3E%3C/svg%3E"),linear-gradient(#8d6038,#6d4526);
-  border:calc(var(--u)*.9) solid;border-color:#7a4d2b #5d381d #4a2b14 #69401f;box-shadow:0 24px 60px #000c,inset 0 0 50px #2a1405cc}
-.cs-pin{position:absolute;z-index:3;top:calc(var(--u)*-.5);left:50%;width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);margin-left:calc(var(--u)*-.75);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb0a4,#d8362a 45%,#7d130d);box-shadow:0 .3em .35em #0009}
-.cs-photo{position:relative;align-self:start;padding:calc(var(--u)*.9) calc(var(--u)*.9) calc(var(--u)*1.2);background:linear-gradient(#fffdf6,#efe6d2);color:#2b2318;box-shadow:0 .6em 1.4em #0009;transform:rotate(-1.1deg)}
+.cs{grid-template-columns:42fr 55fr;padding:calc(var(--u)*1.8);gap:calc(var(--u)*1.5) calc(var(--u)*1.8);border-radius:12px;background:#94643c;border:calc(var(--u)*.9) solid #6b4326}
+.cs-pin{position:absolute;z-index:3;top:calc(var(--u)*-.5);left:50%;width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);margin-left:calc(var(--u)*-.75);border-radius:50%;background:#d8362a;box-shadow:none}
+.cs-photo{position:relative;align-self:start;padding:calc(var(--u)*.9) calc(var(--u)*.9) calc(var(--u)*1.2);background:#f9f4e8;color:#2b2318;box-shadow:none;transform:rotate(-1.1deg)}
 .cs-photo svg{width:100%;height:auto;background:#1a2440}
-.cs-photo h2{margin:calc(var(--u)*.9) 0 .2em;font-size:max(18px,calc(var(--u)*2.25));color:#8f1d18;text-shadow:none}
-.cs-photo p{color:#2b2318;font-size:max(14px,calc(var(--u)*1.62));font-weight:600;line-height:1.5}
+.cs-photo h2{margin:calc(var(--u)*.9) 0 .2em;font-size:max(18px,calc(var(--u)*2.25));color:#8f1d18;}
+.cs-photo p{color:#2b2318;font-size:max(16px,calc(var(--u)*1.65));font-weight:600;line-height:1.5}
 .cs-asks{display:grid;align-content:start;gap:calc(var(--u)*.85)}
-.cs-left{display:flex;align-items:center;justify-content:space-between;gap:1em;color:#fff2da;font-weight:800;text-shadow:0 1px 3px #000}
+.cs-left{display:flex;align-items:center;justify-content:space-between;gap:1em;color:#fff2da;font-weight:800;}
 .cs-lens{display:inline-flex;gap:.25em}.cs-lens svg{width:calc(var(--u)*2.7);transition:.35s}
 .cs-lens .is-used{opacity:.22;transform:scale(.82) rotate(20deg)}
-button.cs-ask{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.8em;text-align:left;width:100%;min-height:calc(var(--u)*4.35);padding:.35em 1em .35em 1.9em;border:0;border-radius:3px;color:#2b2318;font-size:max(14px,calc(var(--u)*1.75));line-height:1.3;
-  background:linear-gradient(90deg,#e2604f 0 .35em,#0000 .35em),repeating-linear-gradient(#0000 0 1.35em,#8fb2d455 1.35em 1.42em),#fff8e6;box-shadow:0 .3em .7em #0007}
-button.cs-ask:nth-child(odd){transform:rotate(.35deg)}button.cs-ask:nth-child(even){transform:rotate(-.35deg)}
-button.cs-ask:hover:not(:disabled){transform:translateX(.35em);box-shadow:0 .5em 1em #0008,0 0 0 2px #ffd98a;border:0}
-button.cs-ask:disabled{opacity:.5}button.cs-ask.known:disabled{opacity:1}
+button.cs-ask{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.8em;text-align:left;width:100%;min-height:calc(var(--u)*4.35);padding:.35em 1em .35em 1.9em;border:0;border-radius:3px;color:#2b2318;font-size:max(16px,calc(var(--u)*1.75));line-height:1.3;
+  background:linear-gradient(90deg,#e2604f 0 .35em,#0000 .35em),#fffaf0;box-shadow:0 .22em 0 #0006}
+button.cs-ask:hover:not(:disabled){transform:translateX(.35em);box-shadow:0 .22em 0 #0006,0 0 0 2px #ffd02e;border:0}
+button.cs-ask:disabled{opacity:1;color:#5b4a38;background:#cdb291}button.cs-ask.known:disabled{color:#2b2318;background:#fffaf0}
 .cs-yes{flex:none;min-width:4.2em;padding:.08em .5em;text-align:center;border:.16em solid;border-radius:.35em;font-weight:900;transform:rotate(-6deg) scale(0);transition:transform .28s .15s cubic-bezier(.3,1.9,.5,1);mix-blend-mode:multiply}
 .known .cs-yes{transform:rotate(-6deg)}
 .cs-yes.is-yes{color:#1d7a43}.cs-yes.is-no{color:#c22a1e}
 .cs-foot{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr) calc(var(--u)*13);gap:calc(var(--u)*1.2);align-items:stretch}
 /* 가설 파일: 탭이 달린 서류철 */
-button.cs-file{position:relative;min-height:calc(var(--u)*8.6);margin-top:calc(var(--u)*1.7);padding:.5em .7em;border:0;border-radius:0 8px 6px 6px;color:#33230f;font-size:max(14px,calc(var(--u)*1.8));line-height:1.28;background:linear-gradient(#f3d79a,#dcb469);box-shadow:0 .4em .9em #0008,inset 0 1px 0 #fff8}
-button.cs-file::before{content:attr(data-tab);position:absolute;left:0;bottom:100%;width:3.4em;padding:.12em 0 .05em;border-radius:7px 9px 0 0;background:#f3d79a;font:900 max(14px,calc(var(--u)*1.6))/1.2 var(--serif);color:#8f1d18;text-align:center;margin-bottom:-1px}
+button.cs-file{position:relative;min-height:calc(var(--u)*8.6);margin-top:calc(var(--u)*1.7);padding:.5em .7em;border:0;border-radius:0 8px 6px 6px;color:#33230f;font-size:max(16px,calc(var(--u)*1.8));line-height:1.28;background:#eac986;box-shadow:0 .22em 0 #0006,inset 0 1px 0 #fff8}
+button.cs-file::before{content:attr(data-tab);position:absolute;left:0;bottom:100%;width:3.4em;padding:.12em 0 .05em;border-radius:7px 9px 0 0;background:#f3d79a;font:900 max(16px,calc(var(--u)*1.65))/1.2 var(--serif);color:#8f1d18;text-align:center;margin-bottom:-1px}
 button.cs-file:hover:not(:disabled){border:0;transform:translateY(-4px)}
-button.cs-file.active{background:linear-gradient(#fff3cf,#f5d58c);box-shadow:0 0 0 3px #d8362a,0 .8em 1.6em #000a;transform:translateY(-5px)}
+button.cs-file.active{background:#fbe7b4;box-shadow:0 0 0 3px #d8362a,0 .22em 0 #0006;transform:translateY(-5px)}
 button.cs-file.active::before{background:#fff3cf}
 button.cs-file:disabled{opacity:.72}button.cs-file.active:disabled,button.cs-file.correct:disabled{opacity:1}
-button.cs-file.correct:disabled{box-shadow:0 0 0 4px #2f9e5c,0 0 2em #6fe09a88}
+button.cs-file.correct:disabled{box-shadow:0 0 0 4px #2f9e5c}
 .cs-mark{position:absolute;right:-.35em;top:-.85em;z-index:3;pointer-events:none;font:900 calc(var(--u)*2.7)/1 var(--serif);animation:cs-slam .32s cubic-bezier(.2,1.4,.4,1) both}
 .cs-mark span{display:block;padding:.12em .35em;border:.12em solid;border-radius:.18em;transform:rotate(9deg);background:#fff6dfee}
 .cs-mark.is-ok{color:#c22a1e}.cs-mark.is-no{color:#4d5563}
 @keyframes cs-slam{from{opacity:0;transform:scale(3)}to{opacity:1;transform:none}}
 /* 도장 */
-.cs-stamp{display:grid;justify-items:center;align-content:end;gap:.2em;font-weight:900;font-size:max(13px,calc(var(--u)*1.5));color:#fff2da;text-shadow:0 1px 3px #000}
-.cs-stamp svg{height:calc(var(--u)*7.6);transition:transform .2s;filter:drop-shadow(0 .4em .4em #0009)}
+.cs-stamp{display:grid;justify-items:center;align-content:end;gap:.2em;font-weight:900;font-size:max(16px,calc(var(--u)*1.65));color:#fff2da;}
+.cs-stamp svg{height:calc(var(--u)*7.6);transition:transform .2s;filter:none}
 .cs-stamp:disabled{opacity:.45}
 .cs-stamp:hover:not(:disabled) svg{transform:translateY(-8px) rotate(-4deg)}
 .cs-stamp:not(:disabled) svg{animation:cs-ready 1.2s ease-in-out infinite alternate}
-@keyframes cs-ready{to{filter:drop-shadow(0 0 14px #ff8a6e)}}
+@keyframes cs-ready{to{filter:none}}
 .cs-thread{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
-.cs-thread path{fill:none;stroke:#d5342a;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;animation:cs-thread .55s ease-out both;filter:drop-shadow(0 3px 2px #0007)}
+.cs-thread path{fill:none;stroke:#d5342a;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;animation:cs-thread .55s ease-out both;filter:none}
 @keyframes cs-thread{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .cs.is-solved{animation:cs-lamp .9s both}
 @keyframes cs-lamp{0%,30%{filter:brightness(1)}35%{filter:brightness(1.35)}42%{filter:brightness(1)}50%,100%{filter:brightness(1.14)}}
-#cs-torch{position:absolute;inset:0;background:radial-gradient(circle min(60vw,860px) at var(--x,50%) var(--y,36%),#0000,#030611b8 80%)}
+#cs-torch{position:absolute;inset:0;display:none}
 @media(max-width:700px){.cs{grid-template-columns:1fr}.cs-foot{grid-template-columns:1fr 1fr}.cs-stamp{grid-column:1/-1}.cs-stamp svg{height:70px}.cs-thread{display:none}}
 `);
 backdrop(art(1600,900,`
-<defs>
-  <linearGradient id="csWall" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#16233f"/><stop offset="1" stop-color="#0d1629"/></linearGradient>
-  <linearGradient id="csMoon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#cfe2ff" stop-opacity=".5"/><stop offset="1" stop-color="#cfe2ff" stop-opacity="0"/></linearGradient>
-  <linearGradient id="csWood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b98654"/><stop offset="1" stop-color="#5c3a1e"/></linearGradient>
-</defs>
-<rect width="1600" height="900" fill="url(#csWall)"/><rect y="720" width="1600" height="180" fill="#0a1120"/><path d="M0 720H1600" stroke="#22365c" stroke-width="6"/>
+<rect width="1600" height="900" fill="#22355e"/><rect y="720" width="1600" height="180" fill="#172646"/><path d="M0 720H1600" stroke="#22365c" stroke-width="6"/>
 <g><rect x="36" y="120" width="230" height="300" rx="6" fill="#0a1a3a" stroke="#2b426f" stroke-width="12"/><circle cx="190" cy="205" r="42" fill="#f4f0d8"/><circle cx="172" cy="195" r="38" fill="#0a1a3a"/>
 ${Array.from({length:16},(_,i)=>`<circle cx="${50+scatter(i)*200}" cy="${134+scatter(i+40)*270}" r="${1+scatter(i+9)*1.6}" fill="#dfe9ff"/>`).join('')}<path d="M151 120V420M36 270H266" stroke="#2b426f" stroke-width="9"/></g>
-<path d="M60 430H270L620 900H210Z" fill="url(#csMoon)" opacity=".5"/>
 <g fill="#0c1730" stroke="#223a66" stroke-width="5"><rect x="1330" y="150" width="240" height="14"/><rect x="1330" y="290" width="240" height="14"/><rect x="1330" y="430" width="240" height="14"/></g>
 ${[[1360,150,'#4fd0a8'],[1420,150,'#e27a9b'],[1480,150,'#5aa7ff'],[1380,290,'#e6b85c'],[1450,290,'#4fd0a8'],[1520,290,'#b38cff'],[1360,430,'#5aa7ff'],[1470,430,'#e27a9b']].map(([x,y,c])=>`<path d="M${x} ${y-62}h20v22l18 40H${x-18}l18-40z" fill="${c}" opacity=".32" stroke="#9db7e6" stroke-opacity=".5" stroke-width="3"/>`).join('')}
 <g transform="translate(1440 720)"><path d="M-150-90H150V-74H-150ZM-130-74h16V80h-16zM114-74h16V80h-16z" fill="#1a2744"/><circle cy="-128" r="34" fill="#c99a3a"/><path d="M-34-120a34 34 0 0 1 68 0z" fill="#e6bd5e"/><rect x="-38" y="-112" width="76" height="9" rx="4" fill="#8f6a1e"/></g>`)+'<div id="cs-torch"></div>');
 // 손전등 불빛이 포인터를 따라다닙니다
 if(!calm)addEventListener('pointermove',e=>{const torch=$('cs-torch').style;torch.setProperty('--x',e.clientX+'px');torch.setProperty('--y',e.clientY+'px');},{passive:true});
 
-const CS_STAMP=art(80,96,`<ellipse cx="40" cy="90" rx="36" ry="5" fill="#0006"/><path d="M30 40Q34 24 26 16A15 15 0 0 1 54 16Q46 24 50 40V56H30Z" fill="url(#csWood)" stroke="#3a210d" stroke-width="2"/><path d="M8 58H72L76 80H4Z" fill="url(#csWood)" stroke="#3a210d" stroke-width="2"/><rect x="4" y="80" width="72" height="9" rx="2" fill="#c22a1e"/><path d="M32 12a10 10 0 0 1 8-5" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none" stroke-linecap="round"/>`);
+const CS_STAMP=art(80,96,`<ellipse cx="40" cy="90" rx="36" ry="5" fill="#0006"/><path d="M30 40Q34 24 26 16A15 15 0 0 1 54 16Q46 24 50 40V56H30Z" fill="#94683e" stroke="#3a210d" stroke-width="2"/><path d="M8 58H72L76 80H4Z" fill="#94683e" stroke="#3a210d" stroke-width="2"/><rect x="4" y="80" width="72" height="9" rx="2" fill="#c22a1e"/><path d="M32 12a10 10 0 0 1 8-5" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none" stroke-linecap="round"/>`);
 const CS_LENS=art(32,32,`<path d="M20 20 29 29" stroke="#3a210d" stroke-width="6" stroke-linecap="round"/><circle cx="13" cy="13" r="10" fill="#bfe3ff" fill-opacity=".75" stroke="#f0c763" stroke-width="3.5"/><path d="M7 11a7 7 0 0 1 5-4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`);
 // 현장 사진. 답을 알려 주지 않도록 본 것만 그립니다.
 const CS_PHOTO={
