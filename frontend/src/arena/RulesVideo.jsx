@@ -285,7 +285,7 @@ export default function RulesVideo({ game, onNext, nextLabel = '게임 시작', 
   const toggle = () => (player.status === 'playing' ? player.pause() : player.play());
 
   return (
-    <div className={`rv ${compact ? 'rv--compact' : ''} ${reduced() ? 'rv--still' : ''}`} ref={frame} style={{ '--tone': p.bg, '--tone-ink': p.ink }}
+    <div className={`rv ${game === 'vault' ? '' : 'rv--hud '}${compact ? 'rv--compact' : ''} ${reduced() ? 'rv--still' : ''}`} ref={frame} style={{ '--tone': p.bg, '--tone-ink': p.ink }}
       data-testid="rules-video">
       {player.status === 'poster' && (
         <button type="button" className="rv-frame rv-poster" onClick={player.play}>
