@@ -1,31 +1,31 @@
 // 새벽 배달 로봇: 해 뜨기 전 동네 지도. 칸을 이어 길을 정하면 로봇이 그 길을 직접 달립니다.
 css(`
 .rb{grid-template-columns:1fr calc(var(--u)*28.5);gap:calc(var(--u)*2);align-items:stretch}
-.rb-map{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(var(--cols),1fr);border-radius:16px;overflow:hidden;box-shadow:0 0 0 calc(var(--u)*.6) #23305c,0 0 0 calc(var(--u)*.6 + 2px) #7fa9e8,0 1.2em 2.6em #000a}
+.rb-map{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(var(--cols),1fr);border-radius:16px;overflow:hidden;box-shadow:0 0 0 calc(var(--u)*.6) #23305c,0 0 0 calc(var(--u)*.6 + 2px) #7fa9e8}
 .rb-cell{position:relative;height:calc(var(--u)*13.4);width:100%;overflow:hidden}
 .scene .rb-cell>svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 button.rb-cell,button.rb-cell:hover:not(:disabled),button.rb-cell.active,button.rb-cell:disabled{border:0;border-radius:0;padding:0;min-height:0;box-shadow:none;transform:none;opacity:1;background:#3f6b5c;color:#fff}
-.rb-time{position:absolute;z-index:3;left:50%;top:50%;translate:-50% -50%;display:grid;place-items:center;min-width:calc(var(--u)*6.6);padding:.16em .55em;border-radius:99px;font:900 max(17px,calc(var(--u)*2.5))/1.25 Pretendard,system-ui,sans-serif;color:#e8f1ff;background:#16204aee;box-shadow:0 0 0 2px #6f8fd0,0 .2em .5em #0008;transition:.2s}
+.rb-time{position:absolute;z-index:3;left:50%;top:50%;translate:-50% -50%;display:grid;place-items:center;min-width:calc(var(--u)*6.6);padding:.16em .55em;border-radius:99px;font:900 max(17px,calc(var(--u)*2.5))/1.25 Pretendard,system-ui,sans-serif;color:#e8f1ff;background:#16204aee;box-shadow:0 0 0 2px #6f8fd0;transition:.2s}
 .rb-time small{font-size:.5em;line-height:1.2;color:#b9cdf5}
-.rb-cell:not(:disabled) .rb-time{color:#1b1408;background:#ffe9a8;box-shadow:0 0 0 3px #ffb03c,0 0 24px #ffd45e99;animation:rb-can 1s ease-in-out infinite alternate}@keyframes rb-can{to{transform:scale(1.07)}}
+.rb-cell:not(:disabled) .rb-time{color:#1b1408;background:#ffe9a8;box-shadow:0 0 0 3px #ffb03c;animation:rb-can 1s ease-in-out infinite alternate}@keyframes rb-can{to{transform:scale(1.07)}}
 .rb-cell:not(:disabled) .rb-time small{color:#7a5310}
 .rb-cell:not(:disabled):hover .rb-time{transform:scale(1.14)}
-.rb-cell.active .rb-time{color:#06281f!important;background:#8dffd8!important;box-shadow:0 0 0 3px #16b98d,0 0 24px #5cf0c0aa!important;animation:none!important}.rb-cell.active .rb-time small{color:#0c6b52}
-.rb-step{position:absolute;z-index:3;left:calc(50% - var(--u)*4.6);top:calc(50% - var(--u)*3.4);display:none;box-shadow:0 0 0 2px #06281f;font-style:normal;width:1.7em;line-height:1.7em;border-radius:50%;text-align:center;font-weight:900;font-size:max(12px,calc(var(--u)*1.35));color:#06281f;background:#8dffd8}
+.rb-cell.active .rb-time{color:#06281f!important;background:#8dffd8!important;box-shadow:0 0 0 3px #16b98d;animation:none!important}.rb-cell.active .rb-time small{color:#0c6b52}
+.rb-step{position:absolute;z-index:3;left:calc(50% - var(--u)*4.6);top:calc(50% - var(--u)*3.4);display:none;box-shadow:0 0 0 2px #06281f;font-style:normal;width:1.7em;line-height:1.7em;border-radius:50%;text-align:center;font-weight:900;font-size:max(16px,calc(var(--u)*1.65));color:#06281f;background:#8dffd8}
 .rb-cell.active .rb-step{display:block}
-.rb-name{position:absolute;z-index:3;left:50%;bottom:.3em;translate:-50% 0;padding:.08em .8em;border-radius:99px;white-space:nowrap;font-weight:900;font-size:max(13px,calc(var(--u)*1.5));color:#1b1408;background:#ffd45e}
-.rb-cell.is-goal{box-shadow:inset 0 0 0 4px #ffd45e!important}
+.rb-name{position:absolute;z-index:3;left:50%;bottom:.3em;translate:-50% 0;padding:.08em .8em;border-radius:99px;white-space:nowrap;font-weight:900;font-size:max(16px,calc(var(--u)*1.65));color:#1b1408;background:#ffd02e}
+.rb-cell.is-goal{box-shadow:inset 0 0 0 4px #ffd02e!important}
 .rb-road{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .rb-road path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.rb-bot{position:absolute;z-index:4;left:var(--x);top:var(--y);width:calc(var(--u)*7);translate:-50% -62%;pointer-events:none;transition:left .3s linear,top .3s linear;filter:drop-shadow(0 .35em .4em #0009)}
+.rb-bot{position:absolute;z-index:4;left:var(--x);top:var(--y);width:calc(var(--u)*7);translate:-50% -62%;pointer-events:none;transition:left .3s linear,top .3s linear;filter:none}
 .rb-map.is-driving .rb-bot{animation:rb-bump .15s linear infinite alternate}@keyframes rb-bump{to{transform:translateY(-3px)}}
 .rb-map.is-driving .rb-time,.rb-map.is-over .rb-time{opacity:.72}
-.rb-side{display:grid;align-content:start;gap:calc(var(--u)*1.2);padding:calc(var(--u)*1.4);border-radius:16px;background:#0b1230d9;box-shadow:inset 0 0 0 2px #3b4f8f}
-.rb-side p{color:#c5d5f5;font-size:max(13px,calc(var(--u)*1.6))}
-.rb-clock{display:grid;justify-items:center;padding:calc(var(--u)*.9);border-radius:14px;background:#0b1230;box-shadow:inset 0 0 0 3px #3b4f8f,inset 0 0 24px #000;color:#9fb8ee;font-weight:800}
-.rb-clock b{font:900 max(38px,calc(var(--u)*6.4))/1.05 Pretendard,system-ui,sans-serif;color:#8dffd8;text-shadow:0 0 18px #5cf0c088;font-variant-numeric:tabular-nums}
+.rb-side{display:grid;align-content:start;gap:calc(var(--u)*1.2);padding:calc(var(--u)*1.4);border-radius:16px;background:#121a40;box-shadow:inset 0 0 0 2px #3b4f8f}
+.rb-side p{color:#e4ecff;font-size:max(16px,calc(var(--u)*1.65))}
+.rb-clock{display:grid;justify-items:center;padding:calc(var(--u)*.9);border-radius:14px;background:#0a1030;box-shadow:inset 0 0 0 3px #3b4f8f;color:#9fb8ee;font-weight:800}
+.rb-clock b{font:900 max(38px,calc(var(--u)*6.4))/1.05 Pretendard,system-ui,sans-serif;color:#8dffd8;font-variant-numeric:tabular-nums}
 .rb-clock b small{font-size:.45em;color:inherit}
-.rb-best{display:none;color:#ffd45e;font-weight:900}.rb-side.is-over .rb-best{display:block}
+.rb-best{display:none;color:#ffd02e;font-weight:900}.rb-side.is-over .rb-best{display:block}
 .rb-side .primary{width:100%}
 .rb-heart{position:absolute;z-index:5;left:var(--x);top:var(--y);font-size:calc(var(--u)*3);translate:-50% -50%;animation:rb-heart 1.3s var(--late) ease-out backwards;opacity:0;pointer-events:none}
 @keyframes rb-heart{0%{opacity:0;transform:translateY(0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),calc(var(--u)*-9)) scale(1.2)}}
@@ -34,9 +34,9 @@ button.rb-cell,button.rb-cell:hover:not(:disabled),button.rb-cell.active,button.
 `);
 backdrop(art(1600,900,`
 <defs>
-  <linearGradient id="rbNight" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0f1740"/><stop offset=".6" stop-color="#3a3f86"/><stop offset="1" stop-color="#8a5f93"/></linearGradient>
-  <linearGradient id="rbDay" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4b6fc4"/><stop offset=".5" stop-color="#e89a8a"/><stop offset="1" stop-color="#ffd98f"/></linearGradient>
-  <radialGradient id="rbSun"><stop stop-color="#fff6cf"/><stop offset=".28" stop-color="#ffe08a"/><stop offset=".3" stop-color="#ffd07a" stop-opacity=".4"/><stop offset="1" stop-color="#ffb05a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rbNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1740"/><stop offset="0.3" stop-color="#0f1740"/><stop offset="0.3" stop-color="#3a3f86"/><stop offset="0.8" stop-color="#3a3f86"/><stop offset="0.8" stop-color="#8a5f93"/><stop offset="1" stop-color="#8a5f93"/></linearGradient>
+  <linearGradient id="rbDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b6fc4"/><stop offset="0.25" stop-color="#4b6fc4"/><stop offset="0.25" stop-color="#e89a8a"/><stop offset="0.75" stop-color="#e89a8a"/><stop offset="0.75" stop-color="#ffd98f"/><stop offset="1" stop-color="#ffd98f"/></linearGradient>
+  <radialGradient id="rbSun"><stop stop-color="#ffe08a"/><stop offset="0.28" stop-color="#ffe08a"/><stop offset="0.28" stop-color="#ffe08a" stop-opacity=".2"/><stop offset=".52" stop-color="#ffe08a" stop-opacity=".2"/><stop offset=".52" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
 </defs>
 <rect width="1600" height="900" fill="url(#rbNight)"/>${Array.from({length:60},(_,i)=>`<circle cx="${(scatter(i)*1600).toFixed(0)}" cy="${(scatter(i+70)*430).toFixed(0)}" r="${(.8+scatter(i+140)*1.7).toFixed(1)}" fill="#fff" opacity="${(.3+scatter(i+9)*.6).toFixed(2)}"/>`).join('')}
 <rect class="rb-dawn" width="1600" height="900" fill="url(#rbDay)"/><circle class="rb-sun" cx="1430" cy="560" r="250" fill="url(#rbSun)"/>
