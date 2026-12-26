@@ -11,14 +11,14 @@ function begin(){
 }
 // 모습은 scenes/lab.js: view() 실험실, sync() 남은 실험, test(i) 시료 넣기, play(i,gain,done) 결론
 function draw(){
-  board(roundBar(round,3)+scene.view(),progress(round,3,score));
+  board(scene.view(),progress(round,3,score));
   bind('test',i=>{tests.push(i);scene.sync();scene.test(i);});
   bind('answer',i=>{
     const gain=liquids[i]===secret?4-tests.length:0;
     freeze();
     scene.play(i,gain,()=>{
       score+=gain;
-      $('score').textContent=progress(round,3,score);
+      hud(progress(round,3,score));
       verdict=gain>0?'right':'wrong';
       const steps=tests.map(k=>{
         const s=samples[k];
