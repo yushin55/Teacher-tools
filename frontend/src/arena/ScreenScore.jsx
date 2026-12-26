@@ -161,7 +161,8 @@ function boomSound() {
   } catch { /* 소리를 낼 수 없는 환경 */ }
 }
 
-export default function ScreenScore({ setup, frame, host }) {
+// hud: 위 상태 줄이 있는 게임(삼색 금고를 뺀 모두). 게임판(skins/hud.css)과 같은 단색·굵은 고딕으로 그립니다
+export default function ScreenScore({ setup, frame, host, hud = false }) {
   const { who = 'none', players: list = [], points = 10, seconds = 0 } = setup;
   const players = who === 'none' ? [] : list;
   const scoring = players.length > 0;
@@ -265,7 +266,7 @@ export default function ScreenScore({ setup, frame, host }) {
   const goNext = () => press('go-next');
   const v = result && VERDICT[result.verdict];
 
-  return createPortal(<>
+  return createPortal(<div className={hud ? 'ss ss--hud' : 'ss'}>
     {seconds > 0 && phase !== 'done' && (
       <div className={'ss-timer' + (timeUp ? ' is-up' : hurry ? ' is-hurry' : '') + (phase === 'opening' ? ' is-dim' : '')} role="timer" aria-label="남은 시간">
         <b aria-live={timeUp ? 'assertive' : 'off'}>{timeUp ? '시간 종료!' : clock(left)}</b>
@@ -398,5 +399,5 @@ export default function ScreenScore({ setup, frame, host }) {
         {ranking === 'page' && <button type="button" onClick={() => press('go-again')}>다시하기</button>}
       </div>
     )}
-  </>, host);
+  </div>, host);
 }
