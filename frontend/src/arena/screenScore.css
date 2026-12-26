@@ -199,3 +199,66 @@
 @media(max-width:700px){
   .ss-tag{display:none}
 }
+
+/* ---- 삼색 금고를 뺀 게임 ----
+   게임판(skins/hud.css)과 같은 규칙: 단색 면, 굵은 고딕, 번지는 빛 없음. 노랑 = 고른 것·누를 것, 초록 = 정답, 빨강 = 오답 */
+.ss{display:contents}
+.ss--hud :is(.ss-timer,.ss-track,.ss-result,.ss-ranking,.ss-reopen){--felt:#14171f;--felt-2:#343b4c;--line:transparent;--cream:#fff;--soft:#d5dbe8;--gold:#ffd02e;--red:#d93a30;--ink:#14171f}
+.ss--hud .ss-timer{top:0;right:0;height:62px;padding:6px 14px 10px 16px;border-radius:0;background:#14171f;box-shadow:none}
+.ss--hud .ss-timer b{font-size:30px;font-weight:900}
+.ss--hud .ss-timer__btns button{min-width:38px;min-height:38px;font-size:15px}
+.ss--hud .ss-timer__bar{height:4px}
+.ss--hud .ss-timer.is-hurry{animation:none;background:var(--red);color:#fff}
+.ss--hud .ss-timer.is-hurry .ss-timer__bar{background:#fff}
+.ss--hud .ss-timer.is-up{animation:none}
+.ss--hud .ss-timer.is-up b{font-size:22px}
+.ss--hud .ss-track{background:none}
+.ss--hud .ss-track::after{content:'';position:absolute;z-index:-1;left:0;right:0;bottom:0;height:58px;background:#14171f}
+.ss--hud .ss-track::before{background:#59627a}
+.ss--hud .ss-track__start{font-size:12px;letter-spacing:0;bottom:-3px}
+.ss--hud .ss-tag{padding:1px 8px;border-radius:6px;font-size:15px;text-shadow:none;background:#14171f}
+.ss--hud .ss-tag b{color:var(--gold)}
+
+/* 좁은 화면: 상태 줄을 덮지 않게 그 아래 한 줄로 */
+@media(max-width:900px){.ss--hud .ss-timer{top:62px;left:0;height:54px;justify-content:space-between;background:#262b38}}
+@media(max-width:700px){.ss--hud .ss-timer{top:84px}}
+
+/* 정답 공개: 화면 색만 봐도 맞았는지 알 수 있게 */
+.ss--hud .ss-result{background:#2b3a5cf7;backdrop-filter:none}
+.ss--hud .ss-result--right{background:#1f9d57f7}
+.ss--hud .ss-result--partial{background:#b86200f7}
+.ss--hud .ss-result--wrong{background:#c93329f7}
+.ss--hud .ss-result h2,.ss--hud .ss-result--wrong h2{font-family:Pretendard,system-ui,"Malgun Gothic",sans-serif;color:#fff;text-shadow:none;-webkit-text-stroke:0;animation:ss-pop .3s cubic-bezier(.2,1.4,.4,1) both}
+.ss--hud .ss-result :is(.ss-result__sub,.ss-result__text,.ss-result__answer){text-shadow:none}
+.ss--hud .ss-result__text,.ss--hud .ss-steps .ss-result__text{padding:14px 20px;border-radius:12px;color:#14171f;background:#fff;font-size:20px;font-weight:600}
+.ss--hud .ss-result__answer{padding:12px 24px;border-radius:14px;color:#14171f;background:#fff}
+.ss--hud .ss-result__answer span{border-radius:6px;background:#14171f;color:#fff}
+.ss--hud .ss-steps summary{border:0;border-radius:8px;color:#fff;background:#14171f;font-size:18px}
+.ss--hud .ss-picks button,.ss--hud .ss-picks .ss-picks__none{border:0;border-radius:12px;color:#14171f;background:#fff;font-size:18px;font-weight:800;box-shadow:0 4px 0 #0004}
+.ss--hud .ss-picks button:hover{transform:none;background:#fff3c2}
+.ss--hud .ss-picks button[aria-pressed=true],.ss--hud .ss-picks .ss-picks__none[aria-pressed=true]{color:#14171f;background:#ffd02e;box-shadow:0 0 0 4px #14171f}
+.ss--hud .ss-result .ss-ghost{color:#fff;background:#14171f;font-size:18px}
+.ss--hud .ss-result .ss-next{min-height:62px;border:0;font-size:23px;color:#14171f;background:#ffd02e;box-shadow:0 5px 0 #0005}
+.ss--hud .ss-result .ss-next:hover:not(:disabled){background:#ffdd61}
+.ss--hud .ss-result .ss-next:disabled{opacity:1;filter:none;color:#dfe3ec;background:#14171f80;box-shadow:none}
+.ss--hud .ss-reopen{border:0;font-size:20px;background:#ffd02e;box-shadow:0 0 0 4px #14171f}
+/* 색종이만 남기고, 번쩍임·폭탄·연기는 뺍니다 */
+.ss--hud .ss-burst i{box-shadow:none}
+.ss--hud .ss-boom{display:none}
+.ss--hud .ss-result--wrong .ss-result__inner{animation:ss-shake .35s}
+
+/* 최종 순위 */
+.ss--hud .ss-ranking{background:#20242ffa}
+.ss--hud .ss-ranking small{letter-spacing:0;font-size:18px}
+.ss--hud .ss-ranking h2,.ss--hud .ss-step__num{font-family:Pretendard,system-ui,"Malgun Gothic",sans-serif;text-shadow:none}
+.ss--hud .ss-podium{filter:none;gap:8px;padding:0;border-bottom:10px solid #14171f}
+.ss--hud .ss-podium::before,.ss--hud .ss-podium::after,.ss--hud .ss-step__block::before,.ss--hud .ss-step__block::after{display:none}
+.ss--hud .ss-step__hop{margin-bottom:0}
+.ss--hud .ss-step .ss-step__block{padding-top:10px;border-radius:10px 10px 0 0;background:#ffd02e;box-shadow:none}
+.ss--hud .ss-step--2 .ss-step__block{background:#cfd6e2}
+.ss--hud .ss-step--3 .ss-step__block{background:#e8a06a}
+.ss--hud .ss-step .ss-step__num{background:none;filter:none;color:#14171f}
+.ss--hud .ss-step .ss-name{color:#14171f}.ss--hud .ss-step b{color:#14171f}
+.ss--hud .ss-ranking button{border:0;font-weight:800;color:#14171f}
+.ss--hud .ss-losers small{font-size:15px;color:#d5dbe8}
+@media(prefers-reduced-motion:reduce){.ss--hud .ss-result h2,.ss--hud .ss-result--wrong h2,.ss--hud .ss-result--wrong .ss-result__inner{animation:none}}
