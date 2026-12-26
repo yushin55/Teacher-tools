@@ -192,6 +192,8 @@ def build_games():
         scene = ROOT / "scenes" / f"{key}.js"
         if scene.exists():
             script = scene.read_text(encoding="utf-8") + "\n" + script
-        apps[game_id] = template.replace("/*META*/", json.dumps(meta, ensure_ascii=False)).replace("/*GAME*/", script)
+        # 화면 껍데기: 삼색 금고는 전용 스킨, 나머지 게임은 모두 같은 상태 줄·결과 줄을 쓴다.
+        skin = (ROOT / "skins" / ("vault.css" if key == "vault" else "hud.css")).read_text(encoding="utf-8")
+        apps[game_id] = template.replace("/*SKIN*/", skin).replace("/*META*/", json.dumps(meta, ensure_ascii=False)).replace("/*GAME*/", script)
     return tools, apps
 
