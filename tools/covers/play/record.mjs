@@ -52,7 +52,7 @@ async function encode(key, times, cuts, end) {
 
 async function record(key) {
   const { seed, beats, w = W } = clips[key];
-  const page = await browser.game(resolve(src), key, { seed, slow: SLOW, w, hide: '#next{visibility:hidden}', h: Math.round((w * 9) / 16) });
+  const page = await browser.game(resolve(src), key, { seed, slow: SLOW, w, hide: `#next${key === 'vault' ? '' : ',.outcome'}{visibility:hidden}`, h: Math.round((w * 9) / 16) });
   const frames = []; let last = null, t0 = null;
   page.on['Page.screencastFrame'] = ({ data, metadata, sessionId }) => { page.send('Page.screencastFrameAck', { sessionId }); frames.push([metadata.timestamp, last = Buffer.from(data, 'base64')]); };
   await page.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: W, maxHeight: H });
