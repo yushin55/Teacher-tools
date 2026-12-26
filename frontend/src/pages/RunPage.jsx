@@ -137,7 +137,7 @@ export default function RunPage() {
             />
           </div>
         )}
-        {game && classroom && !error && html.data && <ScreenScore setup={classroom} frame={frameRef} host={gameBox} />}
+        {game && classroom && !error && html.data && <ScreenScore setup={classroom} frame={frameRef} host={gameBox} hud={game !== 'vault'} />}
       </div>
     </div>
   );
