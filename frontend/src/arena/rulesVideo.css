@@ -140,6 +140,43 @@
 .rv-text{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #f3eee333;background:transparent;color:#e8e2d3;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .rv-text:hover{border-color:#f3eee3}
 .rv :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* ---- 삼색 금고를 뺀 게임: 게임판(skins/hud.css)과 같은 색·글꼴. 단색 면, 굵은 고딕, 번지는 빛 없음 ---- */
+.rv--hud{--gold:#ffd02e;--paper:#fff;--ink:#14171f;--serif:Pretendard,system-ui,"Malgun Gothic",sans-serif;background:#14171f;color:#fff}
+.rv--hud:fullscreen{background:#0c0e14}
+.rv--hud .rv-frame{background:#20242f}
+.rv--hud .rv-poster__shade{background:#14171f8c}
+.rv--hud .rv-poster__badge{border-radius:6px;color:#14171f}
+.rv--hud .rv-poster__body>span:last-child{color:#fff}
+.rv--hud .rv-play{color:#14171f;box-shadow:none}
+.rv--hud .rv-studio,.rv--hud .rv-end{background:#20242f}
+.rv--hud .rv-paper{box-shadow:none}
+.rv--hud .rv-clip,.rv--hud .rv-controls{background:#14171f}
+.rv--hud .rv-clip.is-off{opacity:.18;filter:none}
+.rv--hud .rv-lower__title,.rv--hud .rv-btn--gold,.rv--hud .rv-phone__send{color:#14171f}
+.rv--hud .rv-lower p{background:#fff;color:#14171f;box-shadow:none}
+.rv--hud .rv-opening::after{background:#14171f8c}
+.rv--hud .rv-opening__copy strong{text-shadow:none}
+.rv--hud :is(.rv-live,.rv-bug,.rv-count){color:#fff;letter-spacing:0}
+.rv--hud .is-wide :is(.rv-bug,.rv-count){background:#14171f}
+.rv--hud .is-wide .rv-live{padding:0;background:none}
+.rv--hud .is-wide .rv-host{background:#343b4c;border-color:#fff;box-shadow:none}
+.rv--hud .rv-prompt,.rv--hud .rv-chip{border-left-width:0}
+.rv--hud .rv-chip{border:0;background:#e9edf5}
+.rv--hud .rv-chips.is-row .rv-chip{background:var(--ink)}
+.rv--hud .rv-chip b{color:#c93329}
+.rv--hud :is(.rv-phone,.rv-title__art .game-art){box-shadow:none}
+.rv--hud :is(.rv-board-score div,.rv-join__teams span,.rv-talk__a){border:0;background:#e9edf5}
+.rv--hud .rv-talk__a.is-right{background:#fff3c2}
+.rv--hud .rv-phone__send.is-done{background:#1f9d57;color:#fff}
+.rv--hud .rv-board-score .is-up em{color:#1a7f47}
+.rv--hud :is(.rv-board-score small,.rv-board-score em,.rv-board-score span){color:#596174}
+.rv--hud .rv-end p,.rv--hud .rv-time{color:#d5dbe8}
+.rv--hud .rv-btn{border:0;background:#343b4c;color:#fff}
+.rv--hud .rv-btn:hover{background:#465069}
+.rv--hud .rv-btn--gold,.rv--hud .rv-btn--gold:hover{background:var(--gold);color:#14171f}
+.rv--hud .rv-icon,.rv--hud .rv-text,.rv--hud .rv-scene-name{color:#fff}
+.rv--hud .rv-text{border:0;background:#343b4c}
+
 @media(max-width:560px){.rv-scene-name{display:none}.rv-time{font-size:12px}}
 .rv--still *,.rv--still{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.rv *{animation:none!important;transition:none!important}}
