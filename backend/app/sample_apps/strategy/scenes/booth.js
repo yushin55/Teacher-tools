@@ -2,52 +2,51 @@
 css(`
 .bt{gap:calc(var(--u)*1.3)}
 .bt h2{text-align:center}
-.bt>p{text-align:center;color:#ffd9c0;font-size:max(14px,calc(var(--u)*1.7))}
+.bt>p{text-align:center;color:#ffd9c0;font-size:max(16px,calc(var(--u)*1.7))}
 .bt-street{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*1.2)}
 .bt-stall{position:relative;display:grid;justify-items:center;align-content:start;width:100%;padding:0 0 calc(var(--u)*.9);border:0;border-radius:12px;color:#fff3df;background:linear-gradient(#0000 0 30%,#3a1d3f 30%);box-shadow:none}
-button.bt-stall:hover:not(:disabled){border:0;background:linear-gradient(#0000 0 30%,#5a2a55 30%);transform:translateY(-6px);box-shadow:none;filter:drop-shadow(0 0 18px #ffb35c)}
+button.bt-stall:hover:not(:disabled){border:0;background:linear-gradient(#0000 0 30%,#5a2a55 30%);transform:translateY(-6px);box-shadow:none;filter:none}
 button.bt-stall:active:not(:disabled){box-shadow:none}
 .bt-stall>svg{width:100%}
-.bt-name{position:relative;margin-top:calc(var(--u)*-1.2);padding:.12em .9em;border-radius:7px;color:#3a1408;font-weight:900;font-size:max(15px,calc(var(--u)*1.95));line-height:1.35;white-space:nowrap;background:linear-gradient(#fff3d0,#f0cd8c);box-shadow:0 0 0 2px #8a4a1c,0 .2em .5em #0008}
+.bt-name{position:relative;margin-top:calc(var(--u)*-1.2);padding:.12em .9em;border-radius:7px;color:#3a1408;font-weight:900;font-size:max(16px,calc(var(--u)*1.95));line-height:1.35;white-space:nowrap;background:#f9e4b5;box-shadow:0 0 0 2px #8a4a1c}
 .bt-crowd{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;width:84%;height:calc(var(--u)*8.4);margin-top:.3em}
 .bt-crowd svg{width:calc(var(--u)*2.6);height:calc(var(--u)*2.8);margin:0 calc(var(--u)*-.12)}
-.bt-guest{color:#ffd45e;font-weight:900;font-size:max(15px,calc(var(--u)*1.9))}
+.bt-guest{color:#ffd02e;font-weight:900;font-size:max(16px,calc(var(--u)*1.9))}
 .bt-flags{display:flex;flex-wrap:wrap;justify-content:center;gap:.3em;min-height:calc(var(--u)*4.4);align-content:center}
-.bt-flag{display:grid;place-items:center;min-width:2.7em;padding:.18em .5em;border-radius:5px;color:#1b1024;font-weight:900;font-size:max(13px,calc(var(--u)*1.5));background:var(--c);box-shadow:0 .2em .4em #0008;animation:bt-flag .45s var(--late) cubic-bezier(.3,1.7,.5,1) backwards}
+.bt-flag{display:grid;place-items:center;min-width:2.7em;padding:.18em .5em;border-radius:5px;color:#1b1024;font-weight:900;font-size:max(16px,calc(var(--u)*1.65));background:var(--c);box-shadow:none;animation:bt-flag .45s var(--late) cubic-bezier(.3,1.7,.5,1) backwards}
 @keyframes bt-flag{from{opacity:0;transform:translateY(calc(var(--u)*-6)) scale(.6)}}
-.bt-split{color:#ffe9bd;font-weight:900;font-size:max(14px,calc(var(--u)*1.7))}
-.bt-stall.is-empty{filter:saturate(.35) brightness(.72)}.bt-stall.is-empty .bt-split{color:#ffb8a0}
+.bt-split{color:#ffe9bd;font-weight:900;font-size:max(16px,calc(var(--u)*1.7))}
+.bt-stall.is-empty{filter:saturate(.3) brightness(.8)}.bt-stall.is-empty .bt-split{color:#ffb8a0}
 .bt-foot{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*2);flex-wrap:wrap}
-.bt-foot p{padding:.4em 1.1em;border-radius:99px;background:#1c0c2ce0;color:#ffd9c0;font-size:max(14px,calc(var(--u)*1.75))}
+.bt-foot p{padding:.4em 1.1em;border-radius:99px;background:#1c0c2c;color:#ffd9c0;font-size:max(16px,calc(var(--u)*1.75))}
 /* 모둠 점수: 등불 */
 .bt-scores{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:calc(var(--u)*1)}
-.bt-team{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.2em .6em;padding:.45em .8em;border-radius:12px;color:#fff3df;font-weight:800;font-size:max(13px,calc(var(--u)*1.5));background:#2a1233e6;box-shadow:inset 0 0 0 2px var(--c)}
+.bt-team{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.2em .6em;padding:.45em .8em;border-radius:12px;color:#fff3df;font-weight:800;font-size:max(16px,calc(var(--u)*1.65));background:#2a1233;box-shadow:inset 0 0 0 2px var(--c)}
 .bt-team i{width:1em;height:1em;border-radius:3px;background:var(--c)}.bt-team b{color:var(--c);font-size:1.35em}.bt-team span:last-child{grid-column:1/-1;color:#d9bfe0;font-weight:700}
 /* 모둠 수 고르기 · 넘겨받기 */
 .bt-secret{min-height:calc(var(--u)*37);align-content:center;justify-items:center;text-align:center}
 .bt-secret h2{font-size:max(24px,calc(var(--u)*4))}
 .bt-lamps{display:flex;justify-content:center;gap:calc(var(--u)*2.4);flex-wrap:wrap}
-button.bt-lamp,.bt-lamp{position:relative;display:grid;place-items:center;width:calc(var(--u)*14);height:calc(var(--u)*16);padding:0;border:0;border-radius:44%;color:#6b1f08;font:900 max(20px,calc(var(--u)*3))/1.1 var(--serif);background:radial-gradient(ellipse at 50% 45%,#fff3c0,#ffc45c 45%,#e8622c 88%);box-shadow:0 0 calc(var(--u)*4) #ff9a4c88,inset 0 0 0 2px #fff3c044;animation:bt-lamp 3s var(--late,0s) ease-in-out infinite alternate}
+button.bt-lamp,.bt-lamp{position:relative;display:grid;place-items:center;width:calc(var(--u)*14);height:calc(var(--u)*16);padding:0;border:0;border-radius:44%;color:#6b1f08;font:900 max(20px,calc(var(--u)*3))/1.1 var(--serif);background:#ffc45c;box-shadow:inset 0 0 0 2px #fff3c044;animation:bt-lamp 3s var(--late,0s) ease-in-out infinite alternate}
 @keyframes bt-lamp{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
 .bt-lamp::before,.bt-lamp::after{content:'';position:absolute;left:28%;right:28%;height:7%;border-radius:4px;background:#5a2414}.bt-lamp::before{top:-3%}.bt-lamp::after{bottom:-3%}
-button.bt-lamp:hover:not(:disabled){border:0;transform:scale(1.07);box-shadow:0 0 calc(var(--u)*6) #ffb35c}button.bt-lamp:active:not(:disabled){box-shadow:0 0 calc(var(--u)*3) #ffb35c}
-.bt-lamp.is-small{width:calc(var(--u)*8.4);height:calc(var(--u)*9.6);font-size:max(14px,calc(var(--u)*1.8))}
-.bt-lamp.is-off{color:#cbb3d6;background:radial-gradient(ellipse at 50% 45%,#6b4a78,#3a1d4a);box-shadow:none}
+button.bt-lamp:hover:not(:disabled){border:0;transform:scale(1.07);box-shadow:none}button.bt-lamp:active:not(:disabled){box-shadow:none}
+.bt-lamp.is-small{width:calc(var(--u)*8.4);height:calc(var(--u)*9.6);font-size:max(16px,calc(var(--u)*1.8))}
+.bt-lamp.is-off{color:#cbb3d6;background:#573866;box-shadow:none}
 .bt-lamp.is-now{outline:4px solid #ffe9a8;outline-offset:5px}
-.bt-lamp.is-done{color:#0b3a22;background:radial-gradient(ellipse at 50% 45%,#a7f0c0,#3fae74 60%,#1f7a4c)}
+.bt-lamp.is-done{color:#0b3a22;background:#3fae74}
 @media(max-width:700px){.bt-street{grid-template-columns:repeat(2,1fr)}.bt-crowd{height:auto;min-height:40px}.bt-crowd svg{width:16px;height:18px;margin:0}.bt-scores{grid-template-columns:repeat(2,1fr)}button.bt-lamp{width:110px;height:126px}.bt-lamp.is-small{width:58px;height:66px}}
 `);
 backdrop(art(1600,900,`
 <defs>
-  <linearGradient id="btSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#160a33"/><stop offset=".6" stop-color="#43205f"/><stop offset="1" stop-color="#7a3a5c"/></linearGradient>
-  <radialGradient id="btGlow"><stop stop-color="#ffd98a" stop-opacity=".9"/><stop offset=".3" stop-color="#ffb04a" stop-opacity=".4"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="btSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#160a33"/><stop offset="0.3" stop-color="#160a33"/><stop offset="0.3" stop-color="#43205f"/><stop offset="0.8" stop-color="#43205f"/><stop offset="0.8" stop-color="#7a3a5c"/><stop offset="1" stop-color="#7a3a5c"/></linearGradient>
 </defs>
 <rect width="1600" height="900" fill="url(#btSky)"/>${Array.from({length:50},(_,i)=>`<circle cx="${(scatter(i)*1600).toFixed(0)}" cy="${(scatter(i+60)*380).toFixed(0)}" r="${(.8+scatter(i+90)*1.6).toFixed(1)}" fill="#fff" opacity="${(.3+scatter(i+9)*.6).toFixed(2)}"/>`).join('')}
 ${[[210,250,'#ff9dc4',0],[1370,210,'#ffe08a',1.300],[1210,360,'#8fe8ff',2.500],[420,150,'#b8ff9d',3.400]].map(([x,y,c,d])=>`<g class="bt-work" style="animation-delay:${d}s" stroke="${c}" stroke-width="5" stroke-linecap="round">${Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2;return `<path d="M${(x+Math.cos(a)*38).toFixed(0)} ${(y+Math.sin(a)*38).toFixed(0)}L${(x+Math.cos(a)*92).toFixed(0)} ${(y+Math.sin(a)*92).toFixed(0)}"/>`;}).join('')}</g>`).join('')}
 <path d="M0 600Q190 540 420 575T860 560T1290 580T1600 560V900H0Z" fill="#24103f"/>
 <g transform="translate(22 545)"><path d="M0 40H92V12L128-22 164 12V40H256V240H0Z" fill="#331a55"/><path d="M-6 40H92M164 40H262M88 14 128-24 168 14" stroke="#5b3a80" stroke-width="6" fill="none"/><circle cx="128" cy="20" r="14" fill="#ffe9ad"/><path d="M128 11V20L135 24" stroke="#331a55" stroke-width="3" fill="none"/>${Array.from({length:12},(_,i)=>`<rect x="${14+i%6*39}" y="${62+Math.floor(i/6)*58}" width="26" height="34" rx="2" fill="#ffd98a" opacity="${(.35+scatter(i)*.5).toFixed(2)}"/>`).join('')}<path d="M108 240V188H148V240Z" fill="#ffd98a" opacity=".8"/></g>
 <g transform="translate(1452 535)"><path d="M0 0-62 240M0 0 62 240" stroke="#5b3a80" stroke-width="10"/><g class="bt-wheel"><circle r="122" fill="none" stroke="#8a5fb8" stroke-width="7"/><circle r="104" fill="none" stroke="#5b3a80" stroke-width="3"/>${Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2,x=(Math.cos(a)*122).toFixed(1),y=(Math.sin(a)*122).toFixed(1);return `<path d="M0 0 ${x} ${y}" stroke="#5b3a80" stroke-width="4"/><circle cx="${x}" cy="${y}" r="17" fill="${['#ff8a5c','#ffd45e','#ff9dc4','#8fe8ff','#b8ff9d'][i%5]}"/><circle cx="${x}" cy="${y}" r="8" fill="#fff6d8"/>`;}).join('')}</g><circle r="15" fill="#ffd98a"/></g>
-${[[0,120,560,8,120],[0,40,430,4,60],[1040,8,1600,120,120],[1170,4,1600,40,60]].map(([x1,y1,x2,y2,sag],k)=>`<path d="M${x1} ${y1}Q${(x1+x2)/2} ${(y1+y2)/2+sag} ${x2} ${y2}" stroke="#1a0b2c" stroke-width="4" fill="none"/>${Array.from({length:k%2?4:6},(_,i)=>{const t=(i+.5)/(k%2?4:6),x=x1+(x2-x1)*t,y=(1-t)*(1-t)*y1+2*t*(1-t)*((y1+y2)/2+sag)+t*t*y2,c=['#ff8a5c','#ffd45e','#ff9dc4','#8fe8ff'][(i+k)%4];return `<g transform="translate(${x.toFixed(0)} ${(y+22).toFixed(0)})"><circle r="46" fill="url(#btGlow)"/><ellipse class="bt-bulb" style="animation-delay:-${i*.3}s" rx="15" ry="18" fill="${c}"/><path d="M-7-18H7M-7 18H7" stroke="#3a1408" stroke-width="5"/></g>`;}).join('')}`).join('')}
+${[[0,120,560,8,120],[0,40,430,4,60],[1040,8,1600,120,120],[1170,4,1600,40,60]].map(([x1,y1,x2,y2,sag],k)=>`<path d="M${x1} ${y1}Q${(x1+x2)/2} ${(y1+y2)/2+sag} ${x2} ${y2}" stroke="#1a0b2c" stroke-width="4" fill="none"/>${Array.from({length:k%2?4:6},(_,i)=>{const t=(i+.5)/(k%2?4:6),x=x1+(x2-x1)*t,y=(1-t)*(1-t)*y1+2*t*(1-t)*((y1+y2)/2+sag)+t*t*y2,c=['#ff8a5c','#ffd45e','#ff9dc4','#8fe8ff'][(i+k)%4];return `<g transform="translate(${x.toFixed(0)} ${(y+22).toFixed(0)})"><circle r="46" fill="#ffd98a" fill-opacity=".1"/><ellipse class="bt-bulb" style="animation-delay:-${i*.3}s" rx="15" ry="18" fill="${c}"/><path d="M-7-18H7M-7 18H7" stroke="#3a1408" stroke-width="5"/></g>`;}).join('')}`).join('')}
 <path d="M0 770H1600V900H0Z" fill="#1c0c2c"/><path d="M0 770H1600" stroke="#6b3a6e" stroke-width="5"/>`));
 css(`.bt-wheel{animation:bt-wheel 60s linear infinite}@keyframes bt-wheel{to{transform:rotate(1turn)}}.bt-bulb{animation:bt-bulb 1.8s ease-in-out infinite alternate}@keyframes bt-bulb{from{opacity:.72}}.bt-work{opacity:0;transform-box:fill-box;transform-origin:center;animation:bt-work 5.2s ease-out infinite}@keyframes bt-work{0%{opacity:0;transform:scale(.1)}8%{opacity:.95}30%{opacity:0;transform:scale(1.25)}100%{opacity:0}}`);
 
