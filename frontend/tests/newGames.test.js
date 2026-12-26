@@ -6,8 +6,8 @@ import { BLOCK, createDetector } from '../src/arena/clapDetector.js';
 // 게임 파일은 화면 코드와 한 파일이라, 화면 없이 규칙만 꺼내 씁니다.
 const load = (name, want) => {
   const code = readFileSync(new URL(`../../backend/app/sample_apps/strategy/${name}.js`, import.meta.url), 'utf8');
-  return new Function('document', 'addEventListener', 'escapeText', `${code}\nreturn {${want}};`)(
-    { createElement: () => ({}), head: { append() {} } }, () => {}, String);
+  return new Function('document', 'addEventListener', 'escapeText', 'backdrop', 'art', `${code}\nreturn {${want}};`)(
+    { createElement: () => ({}), head: { append() {} } }, () => {}, String, () => {}, () => '');
 };
 
 test('teach: every command lesson can be solved and the first command cannot pass', () => {
