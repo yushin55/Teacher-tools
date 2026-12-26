@@ -214,3 +214,36 @@
 }
 @media(prefers-reduced-motion:reduce){.arena *{animation:none!important;transition:none!important}}
 
+
+/* ---- 삼색 금고를 뺀 게임 ----
+   교실 화면 게임(skins/hud.css)과 같은 규칙: 단색 면, 굵은 고딕, 큰 글자.
+   노랑 = 고른 것·누를 것, 초록 = 정답. 선택지는 흰 카드라 휴대폰에서도 바로 읽힙니다 */
+.arena.ar-hud{--felt:#14171f;--felt-2:#343b4c;--felt-line:#3a4152;--paper:#fff;--paper-2:#fff3c2;--ink:#14171f;--cream:#fff;--soft:#d5dbe8;--gold:#ffd02e;--serif:Pretendard,system-ui,"Malgun Gothic",sans-serif;background:#20242f}
+.ar-hud .ar-nav{border-bottom:4px solid var(--beam)}
+.ar-hud :is(.ar-box,.ar-stage,.ar-ranks,.ar-invite,.ar-wait){border:0}
+.arena.ar-hud small:where(:not(.rv small)){letter-spacing:0}
+.arena.ar-hud button:where(:not(.rv button)){border-width:0;font-weight:800}
+.arena.ar-hud button:where(:not(.rv button)):hover:not(:disabled){background:#465069}
+.arena.ar-hud button:where(:not(.rv button))[aria-pressed=true]:hover:not(:disabled){background:var(--gold)}
+.arena.ar-hud .ar-go,.arena.ar-hud .ar-go:hover:not(:disabled){color:#14171f;background:var(--gold)}
+.arena.ar-hud .ar-go:disabled{opacity:1;color:#b9c0cf;background:#434a5b}
+.arena.ar-hud :is(input,.ar-names-input){border:2px solid #59627a;background:#0c0e14}
+.ar-hud :is(.ar-clues>div,.ar-water,.tk-drawers>div,.ch-now,.ar-list>div,.ar-book){border:0;background:#2a303e}
+.ar-hud .ar-clues>div:not(.lit){opacity:1;color:#aab2c4}
+.ar-hud .ar-clues .lit{background:#fff}
+.ar-hud .ar-clues .lit small,.ar-hud .ar-options small,.arena.ar-hud .ar-options small{color:#596174}
+.ar-hud .ar-options span{color:#434a5b}
+.ar-hud .ar-timer{height:12px}
+.arena.ar-hud .ar-options>button{border:0;background:#fff;box-shadow:0 4px 0 #0006}
+.arena.ar-hud .ar-options>button:hover:not(:disabled){transform:none;background:var(--paper-2)}
+.arena.ar-hud .ar-options>button[aria-pressed=true],.arena.ar-hud.ar-hud .tk .ar-options>button[aria-pressed=true]{transform:none;outline:0;background:var(--paper-2);box-shadow:0 0 0 5px var(--gold)}
+.arena.ar-hud .ar-options .ar-winner,.arena.ar-hud .ar-options button.ar-winner:disabled,.arena.ar-hud .tk .ar-options>button.ar-winner:disabled{color:#fff;background:#1f9d57;box-shadow:none}
+.arena.ar-hud .ar-options .ar-winner :is(b,small,span,strong){color:#fff}
+.ar-hud .ar-answer{border-left:0}
+.ar-hud .ar-prompt{border:0;border-radius:10px;background:#2a303e}
+.ar-hud .ar-options .tk-sign,.arena.ar-hud .ar-options>button.tk-sign:not([aria-pressed=true]):not(.ar-winner){background:#cfd9f0}
+.ar-hud .ar-options .tk-wall{background:#3a4152}
+.ar-hud .tk-drawers .is-in{box-shadow:inset 0 0 0 4px var(--gold)}
+.ar-hud .ch-train .is-open{background:#343b4c}
+.ar-hud .ar-stage:has(.ar-emblem)+.ar-ranks .ar-list>div:first-child{color:#14171f;background:var(--gold)}
+.ar-hud .ar-stage:has(.ar-emblem)+.ar-ranks .ar-list>div:first-child :is(b,strong,small,span){color:#14171f}
