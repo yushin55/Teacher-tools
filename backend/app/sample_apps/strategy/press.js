@@ -14,7 +14,7 @@ function begin(){
 // 모습은 scenes/press.js: view(lines) 편집실, sync() 고른 문장 표시, wrong(k) 교정, play(done) 인쇄
 function draw(){
   const lines=stories[round];
-  board(roundBar(round,stories.length)+scene.view(lines),progress(round,stories.length,score));
+  board(scene.view(lines),progress(round,stories.length,score));
   const edit=()=>{$('status').textContent='';scene.sync(lines);$('check').disabled=picked.length!==lines.length;};
   bind('pick',i=>{picked.push(i);edit();});
   bind('undo',k=>{picked.splice(k,1);edit();});
@@ -31,7 +31,7 @@ function draw(){
     freeze();
     scene.play(()=>{
       score+=gain;
-      $('score').textContent=progress(round,stories.length,score);
+      hud(progress(round,stories.length,score));
       verdict='right';
       outcome('기사 복원 성공 · +'+gain+'점. 앞 문장과 다음 문장을 이어 주는 단어를 말해 보세요.',round===stories.length-1,()=>{
         if(++round===stories.length) finish('호외 발행 · '+score+'점','사건의 원인과 결과, 앞 문장의 내용을 대신하는 말, 시간을 나타내는 표현을 살펴보세요.');
