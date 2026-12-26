@@ -5,49 +5,48 @@
 const rounds = /*ROUNDS*/;
 const style=document.createElement('style');
 style.textContent = `
-.ch-era{justify-self:center;font:800 13px/1 Pretendard,sans-serif;letter-spacing:.2em;color:var(--gold);padding:6px 14px;border:1px solid #e6b85c66;border-radius:999px}
-.ch-role{text-align:center;display:grid;gap:4px}
-.ch-role small{color:var(--soft);font-size:15px}
-.ch-role b{font:900 clamp(24px,3.4vw,40px)/1.25 var(--serif);color:var(--gold-hi);text-shadow:0 2px 0 #000,0 0 26px #e6b85c44}
-.ch-facts{margin:0;padding:16px 20px 16px 40px;display:grid;gap:6px;border-radius:12px;color:#2b241a;font-size:17px;
-  background:linear-gradient(#f6ecd4,#eadbb7);box-shadow:inset 0 0 0 1px #0002,0 10px 26px #0008}
-.ch-facts li::marker{color:#a8772a}
-.ch-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:10px}
-.ch-opts button{display:flex;align-items:center;gap:12px;text-align:left;font-size:17px}
-.ch-opts button span{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#1f2622;color:var(--gold-hi);font-weight:900}
-.ch-opts button.active span{background:#a8772a;color:#fff}
+.ch-role{display:grid;justify-items:center;gap:6px;text-align:center}
+.ch-era{padding:3px 14px;border-radius:6px;font-size:18px;font-weight:800;color:#fff;background:#a33a2a}
+.ch-role b{font-size:clamp(28px,3.4vw,44px);font-weight:900;line-height:1.25;letter-spacing:-.04em}
+.ch-ask{font-size:22px;font-weight:900}
+.ch-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr));gap:8px 44px;margin:0;padding:18px 24px 18px 50px;border-radius:12px;font-size:19px;font-weight:600;line-height:1.45;color:#2b241a;background:#f7ecd2}
+.ch-facts li::marker{font-weight:900;color:#a33a2a}
+.ch-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr));gap:12px}
+.ch-opts button{display:flex;align-items:center;gap:14px;min-height:64px;text-align:left;font-size:20px;line-height:1.3}
+.ch-opts button span{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:8px;font-weight:900;color:#fff;background:#4b3a2c}
+.ch-opts button.active span{color:var(--ink);background:var(--gold)}
 .ch-why{display:grid;gap:8px}
-.ch-why textarea{width:100%;min-height:110px;resize:vertical;padding:14px 16px;border-radius:12px;border:2px solid #e6b85c55;background:#fdf9ef;color:#1f2622;font:17px/1.6 Pretendard,system-ui,sans-serif}
-.ch-why textarea:focus{outline:none;border-color:var(--gold)}
-.ch-why small{color:var(--soft)}
+.ch-why textarea{width:100%;min-height:104px;resize:vertical;padding:14px 18px;border:0;border-radius:12px;font:600 19px/1.55 var(--serif);color:var(--ink);background:#fff}
+.ch-why textarea:focus{outline:5px solid var(--gold)}
+.ch-why textarea::placeholder{color:#6d7484}
 .ch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.ch-wait{text-align:center;color:var(--gold-hi);font-weight:800;animation:ch-blink 1.1s ease-in-out infinite alternate}
-@keyframes ch-blink{from{opacity:.45}to{opacity:1}}
+.ch-row .primary{min-height:60px;padding-inline:36px;font-size:22px}
+.ch-wait{padding:14px;border-radius:12px;text-align:center;font-size:20px;font-weight:800;color:var(--ink)!important;background:var(--gold)}
 .ch-judge{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
-.ch-judge>div{padding:16px 18px;border-radius:12px;background:linear-gradient(#0b1511e6,#060d0ae6);border:1px solid #e6b85c44;display:grid;gap:6px}
-.ch-judge small{color:var(--soft);font-weight:800;letter-spacing:.06em}
-.ch-judge b{font:900 22px/1.2 var(--serif)}
-.ch-judge p{color:var(--cream);font-size:16px}
-.ch-ok{color:#8fe0b3}.ch-mid{color:var(--gold-hi)}.ch-no{color:#ff9d8a}
-.ch-tip{padding:12px 16px;border-left:3px solid var(--gold);background:#e6b85c14;color:var(--cream)}
-.ch-real{padding:16px 18px;border-radius:12px;background:#f3eee30f;border:1px dashed #e6b85c66;display:grid;gap:6px}
-.ch-real small{color:var(--gold);font-weight:800;letter-spacing:.06em}
-.ch-real p{color:var(--cream)}
-.ch-keys{display:flex;flex-wrap:wrap;gap:6px}
-.ch-keys span{padding:4px 12px;border-radius:999px;background:#e6b85c22;color:var(--gold-hi);font-size:14px;font-weight:700}
-.ch-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.ch-pick strong{min-width:44px}
-.ch-pick button{min-height:38px;padding:6px 14px;font-size:15px}
+.ch-judge>div{display:grid;align-content:start;gap:4px;padding:16px 20px;border-radius:12px;color:var(--ink);background:#fff}
+.ch-judge small{font-weight:700;color:#596174}
+.ch-judge b{font-size:28px;font-weight:900;line-height:1.2}
+.ch-judge p{font-size:18px;color:#2b3140}
+.ch-ok{color:#13763f}.ch-mid{color:#a85700}.ch-no{color:#c22a20}
+.ch-tip{padding:14px 18px;border-radius:12px;color:#fff!important;background:#3a2c20}
+.ch-real{display:grid;gap:8px;padding:16px 20px;border-radius:12px;background:#3a2c20}
+.ch-real small{font-weight:800;color:var(--gold)}
+.ch-real p{font-size:19px;color:#fff}
+.ch-keys{display:flex;flex-wrap:wrap;gap:8px}
+.ch-keys span{padding:4px 12px;border-radius:6px;font-size:17px;font-weight:700;color:#2b241a;background:#f7ecd2}
+.ch-pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ch-pick strong{min-width:48px}
 `;
 document.head.append(style);
+backdrop(art(1600,900,'<rect width="1600" height="900" fill="#6d5138"/><circle cx="1330" cy="190" r="74" fill="#b8583f"/><path d="M0 520 170 330 300 450 470 260 640 470 800 340 980 500 1160 300 1330 470 1470 350 1600 480V900H0Z" fill="#5d4530"/><path d="M0 660Q200 520 420 640T860 620 1260 640 1600 580V900H0Z" fill="#4d3927"/><path d="M0 790Q300 720 640 780T1240 760 1600 780V900H0Z" fill="#3e2d1f"/>'));
+
 const FIT={'어울림':4,'있을 법함':2,'어울리지 않음':0}, GROUND={'충분':6,'일부':3,'부족':0};
 const tone=w=>w==='어울림'||w==='충분'?'ch-ok':w==='있을 법함'||w==='일부'?'ch-mid':'ch-no';
 let index, points, pick, reason, asking=0, waiting=null;
 function start(){index=0;points=0;begin();}
 function begin(){pick=-1;reason='';clearTimeout(waiting);waiting=null;draw();}
 function scene(r){
-  return '<span class="ch-era">'+escapeText(r.era||'그날')+'</span>'+
-    '<div class="ch-role"><small>오늘 나는</small><b>'+escapeText(r.role)+'</b></div>'+
+  return '<div class="ch-role"><span class="ch-era">'+escapeText(r.era||'그날')+'</span><b>나는 '+escapeText(r.role)+'</b></div>'+
     '<ol class="ch-facts">'+r.facts.map(f=>'<li>'+escapeText(f)+'</li>').join('')+'</ol>';
 }
 function options(r,locked){
@@ -55,8 +54,8 @@ function options(r,locked){
 }
 function draw(){
   const r=rounds[index], ready=pick>=0&&reason.trim().length>=10;
-  board(scene(r)+'<strong>내가 이 사람이라면 어떻게 할까요?</strong>'+options(r,false)+
-    '<label class="ch-why"><strong>그렇게 한 까닭</strong><textarea id="why" maxlength="600" placeholder="그때 내가 알 수 있었던 사실과 내 처지를 근거로 두세 문장 적어 보세요.">'+escapeText(reason)+'</textarea>'+
+  board(scene(r)+'<strong class="ch-ask">내가 이 사람이라면 어떻게 할까요?</strong>'+options(r,false)+
+    '<label class="ch-why"><strong class="ch-ask">그렇게 한 까닭</strong><textarea id="why" maxlength="600" placeholder="그때 내가 알 수 있었던 사실과 내 처지를 근거로 두세 문장 적어 보세요.">'+escapeText(reason)+'</textarea>'+
     '<small>오늘날의 생각이나 그 뒤에 일어난 일은 근거가 되지 않아요.</small></label>'+
     '<div class="ch-row"><small id="count">'+reason.trim().length+' / 600자</small><button class="primary" id="commit" '+(ready?'':'disabled')+'>판정 받기</button></div>',
     progress(index,rounds.length,points));
@@ -109,7 +108,7 @@ function teacher(why){
 }
 function finishRound(r,got,judged,line){
   points+=got;
-  board(scene(r)+options(r,true)+'<div class="ch-why"><strong>내가 적은 까닭</strong><p class="ch-tip">'+escapeText(reason.trim())+'</p></div>'+judged+done(r),
+  board(scene(r)+options(r,true)+'<div class="ch-why"><strong class="ch-ask">내가 적은 까닭</strong><p class="ch-tip">'+escapeText(reason.trim())+'</p></div>'+judged+done(r),
     progress(index,rounds.length,points));
   verdict=got>=8?'right':got>=4?'partial':'wrong';
   solution={answer:r.history.split(/(?<=다\.)\s/)[0],steps:escapeText(r.history)};
