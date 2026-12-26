@@ -823,6 +823,7 @@ a.link-card:hover .link-card__go { background: var(--accent); color: var(--on-ac
 /* 한 화면 실행: 게임 시작 전 소개 영상 */
 .run__stage { position: relative; }
 .run__rules { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 24px; background: #0e1513f2; overflow: auto; }
+.run__rules:has(.rv--hud) { background: #0c0e14f2; }
 .run__rules-box { width: min(1100px, 100%, calc((100vh - 200px) * 16 / 9)); display: grid; gap: 12px; justify-items: center; }
 .run__rules-box .rv { width: 100%; }
 .run__rules-skip { border: 0; background: none; color: #c9d1cc; font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; padding: 6px; }
