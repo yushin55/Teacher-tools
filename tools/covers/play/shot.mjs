@@ -13,7 +13,7 @@ const browser = await launch();
 for (const key of which === 'all' ? Object.keys(acts) : which.split(',')) {
   const { seed = 1, act = '', wait = 900, rect: [x, y, width] } = acts[key];
   const page = await browser.game(resolve(src), key, { seed, w: 1440, h: 900, pointer: false,
-    hide: 'header,.rounds,#stage .rounds *,#next,#status,.notice{visibility:hidden!important}' });
+    hide: `header,#next,#status,.notice,${key === 'vault' ? '.rounds,.rounds *' : '.outcome'}{visibility:hidden!important}` });
   try { await page.ev(act); } catch (e) { console.log('!!', key, e.message); }
   await sleep(wait);
   const clip = { x, y, width, height: width * 0.625, scale: 1280 / width };
