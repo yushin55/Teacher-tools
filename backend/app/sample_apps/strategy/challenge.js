@@ -189,7 +189,7 @@ function vault(r){
 function draw(){
   const r=rounds[index];
   if(multi)vault(r);
-  else{board(roundBar(index,rounds.length)+scene.view(r),progress(index,rounds.length,points));sync();}
+  else{board(scene.view(r),progress(index,rounds.length,points));sync();}
   bind('ask',i=>{asked.push(i);sync();scene.ask(r,i);});
   bind('option',i=>{
     if(!multi){picks=[i];return sync();}
@@ -205,7 +205,7 @@ function draw(){
   });
   function reveal(gain){
     points+=gain;
-    $('score').textContent=progress(index,rounds.length,points);
+    hud(progress(index,rounds.length,points));
     freeze();
     stage.querySelectorAll('[data-option]').forEach((b,i)=>{if(r.answer.includes(i))b.classList.add('correct');});
     verdict=r.delta.length?(gain>0?'right':gain<0?'wrong':'partial'):(gain>0?'right':'wrong');
