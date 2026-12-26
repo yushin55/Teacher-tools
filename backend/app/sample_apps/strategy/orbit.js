@@ -11,7 +11,7 @@ function start(){round=score=net=0;begin();}
 // 모습은 scenes/orbit.js: view() 관제실, play(i,성공,수익,done) 발사, reveal(i,최대 기댓값) 풀이
 function begin(){
   options=shuffle(missions[round]);
-  board(roundBar(round,missions.length)+scene.view(),progress(round,missions.length,score));
+  board(scene.view(),progress(round,missions.length,score));
   bind('route',i=>{
     const [a,b,r,c]=options[i];
     const best=Math.max(...options.map(expected));
@@ -22,8 +22,8 @@ function begin(){
     scene.play(i,success,gain,()=>{
       if(optimal)score+=3;
       net+=gain;
-      $('score').textContent=progress(round,missions.length,score);
-      ssam('score',{text:$('score').textContent});
+      hud(progress(round,missions.length,score));
+      ssam('score',{text:progress(round,missions.length,score)});
       scene.reveal(i,success,gain,best);
       verdict=optimal?'right':'wrong';
       const top=options.map((route,k)=>Math.abs(expected(route)-best)<1e-9?'항로 '+('ABC'[k]):'').filter(Boolean);
