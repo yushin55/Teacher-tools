@@ -214,10 +214,10 @@ export default function Arena({host=false}){
   }
   if(host && !info)return <Link to="/main">자료실로 돌아가기</Link>;
   const locked=busy||!!player?.submitted||time===0;
-  return <main className={'arena '+(host?'ar-host':'ar-player')} ref={screen} style={{'--beam':info?.[4]||'#55edd6'}}>
+  return <main className={'arena '+(host?'ar-host':'ar-player')+((state?.game||game)==='vault'?'':' ar-hud')} ref={screen} style={{'--beam':info?.[4]||'#55edd6'}}>
     <div className="ar-shell">
       <header className="ar-row ar-nav">
-        {host?<Link to="/main">←　게임 목록</Link>:<strong>◈　{session?.code||'쌤메이드'}</strong>}
+        {host?<Link to="/main">←　게임 목록</Link>:<strong>{(state?.game||game)==='vault'&&'◈　'}{session?.code||'쌤메이드'}</strong>}
         {state && <strong>{title}　·　{state.mode==='team'?'모둠전':'개인전'}　·　{state.seconds}초{state.book?'　·　교과서 문제':''}</strong>}
         <div className="ar-row">
           {state && host && <button disabled={busy} onClick={()=>{if(confirm('모든 참가자의 경기를 종료할까요?'))control('close');}}>방 종료</button>}
