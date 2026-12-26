@@ -4,33 +4,36 @@
 const style=document.createElement('style');
 style.textContent=`
 .rh-staff{display:grid;gap:14px;justify-items:center}
-.rh-line{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:center;align-items:center;width:100%}
-.rh-meter{display:grid;font:900 30px/1 var(--serif);color:var(--gold-hi);text-align:center}
-.rh-bar{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:var(--w);gap:6px;padding:8px 10px;border-radius:12px;background:#050b0899;border:1px solid #e6b85c40;--w:62px}
-.rh-one .rh-bar{--w:min(150px,17vw)}.rh-two .rh-bar{--w:min(104px,16vw)}
-.rh-bar.is-hole{border:2px dashed var(--gold)}
-.rh-beat{position:relative;display:grid;place-items:center;border-radius:9px;background:linear-gradient(#fdf9ef,#eee4cd);color:var(--ink);transition:transform .12s,box-shadow .12s}
-.rh-beat svg{display:block;width:100%;height:auto;max-height:150px}
+.rh-line{display:flex;flex-wrap:wrap;gap:16px 24px;justify-content:center;align-items:center;width:100%}
+.rh-meter{display:grid;font-size:46px;font-weight:900;line-height:.95;text-align:center}
+.rh-bar{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:var(--w);gap:6px;padding:10px;border-radius:14px;background:#2c1339;--w:104px}
+.rh-one .rh-bar{--w:min(210px,19vw)}.rh-two .rh-bar{--w:min(140px,18vw)}
+.rh-bar.is-hole{box-shadow:0 0 0 5px var(--gold)}
+.rh-beat{position:relative;display:grid;place-items:center;border-radius:8px;background:#fff;color:var(--ink);transition:transform .1s}
+.rh-beat svg{display:block;width:100%;height:auto;max-height:230px}
 .rh-beat.is-half{grid-column:span 2}
-.rh-beat.is-hole{background:#13241d;color:var(--gold);outline:2px dashed #e6b85cb0;outline-offset:-4px}
-.rh-beat.is-found{background:linear-gradient(#fff3c9,#f3d68a)}
-.rh-beat.is-now{transform:translateY(-4px) scale(1.05);box-shadow:0 0 0 4px var(--gold),0 0 30px #e6b85caa;z-index:1}
-.rh-beat.is-hole.is-now{background:#e6b85c;color:#1b1408}
-.rh-tick{position:absolute;bottom:5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#6fdc9a;box-shadow:0 0 0 3px #0b1612}
-.rh-tick.is-off{background:#ff7a66;border-radius:3px;transform:rotate(45deg)}
-.rh-say{min-height:42px;text-align:center;font-size:20px;font-weight:800;color:var(--cream)}
-.rh-count{display:inline-block;font:900 40px/1 var(--serif);color:var(--gold-hi)}
-.rh-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.rh-btns button{min-width:170px}
-.rh-pad{justify-self:center;width:min(420px,100%);min-height:92px;font-size:26px;background:linear-gradient(#ffe9b0,#e6b85c)}
-.rh-pad.is-hit{transform:scale(.97);background:#fff3c9}
-.rh-check{display:grid;gap:18px;justify-items:center;text-align:center}
-.rh-lamps{display:flex;gap:16px}.rh-lamps i{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:normal 30px/1 sans-serif;background:#0b1511;border:2px solid #e6b85c55;filter:grayscale(1);opacity:.55}
-.rh-lamps i.is-on{background:var(--gold);border-color:var(--gold-hi);filter:none;opacity:1;box-shadow:0 0 26px #e6b85c99}
-.rh-level{width:min(420px,100%);height:14px;border-radius:9px;background:#f3eee31f;overflow:hidden}.rh-level i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6fbf8f,var(--gold-hi));transition:width .08s}
-.rh-mic{font-size:14px;color:var(--soft);text-align:center}.rh-mic b{color:#6fdc9a}
-@media(max-width:700px){.rh-bar{--w:52px;gap:4px;padding:6px}.rh-btns button{min-width:130px}}
+.rh-beat.is-hole{color:var(--gold);background:#532a68}
+.rh-beat.is-found{background:#c9f0d8}
+.rh-beat.is-now{z-index:1;transform:translateY(-6px);box-shadow:0 0 0 6px var(--gold)}
+.rh-beat.is-hole.is-now{color:var(--ink);background:var(--gold)}
+.rh-tick{position:absolute;bottom:8px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px #fff}
+.rh-tick.is-off{border-radius:3px;background:var(--no);transform:rotate(45deg)}
+.rh-say{display:grid;place-items:center;min-height:64px;text-align:center;font-size:24px;font-weight:800}
+.rh-count{display:inline-block;font-size:60px;font-weight:900;line-height:1;color:var(--gold)}
+.rh-btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.rh-btns button{min-width:200px;min-height:62px;font-size:22px}
+.rh-pad{justify-self:center;width:min(560px,100%);min-height:110px;font-size:30px;font-weight:900;color:var(--ink);background:var(--gold);box-shadow:0 8px 0 #a67c00}
+.rh-pad:hover:not(:disabled){background:#ffdd61}
+.rh-pad.is-hit{transform:translateY(8px);box-shadow:none;background:#fff3c2}
+.rh-check{display:grid;gap:20px;justify-items:center;width:min(100%,860px);margin:auto;padding:clamp(22px,3.4vw,44px);border-radius:20px;text-align:center;background:#2c1339}
+.rh-lamps{display:flex;gap:16px}.rh-lamps i{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;font:900 32px/1 var(--serif);color:#b99bc9;background:#532a68}
+.rh-lamps i.is-on{color:var(--ink);background:var(--gold)}
+.rh-level{width:min(460px,100%);height:20px;border-radius:10px;background:#532a68;overflow:hidden}.rh-level i{display:block;height:100%;width:0;background:#4fd08a;transition:width .08s}
+.rh-mic{font-size:19px;font-weight:700;color:#fff!important;text-align:center}.rh-mic b{color:#4fd08a}
+@media(max-width:700px){.rh-bar{--w:62px;gap:4px;padding:6px}.rh-btns button{min-width:140px}.rh-say{font-size:20px}}
 `;
 document.head.append(style);
+backdrop(art(1600,900,'<rect width="1600" height="900" fill="#6a3684"/><g stroke="#7a4595" stroke-width="7">'+[0,1,2,3,4].map(i=>'<path d="M0 '+(600+i*50)+'Q400 '+(520+i*50)+' 800 '+(610+i*50)+'T1600 '+(580+i*50)+'" fill="none"/>').join('')+'</g><g fill="#7a4595"><ellipse cx="190" cy="690" rx="44" ry="32" transform="rotate(-20 190 690)"/><path d="M222 680V500h14V680Z"/><ellipse cx="1370" cy="700" rx="44" ry="32" transform="rotate(-20 1370 700)"/><ellipse cx="1500" cy="660" rx="44" ry="32" transform="rotate(-20 1500 660)"/><path d="M1402 690V500L1546 462V650H1532V510L1416 540V690Z"/></g>'));
+
 
 const BEAT=60/80; // 1분에 80박
 // 한 박 카드 한 장에서 소리가 나는 자리(박 단위). h 는 두 박을 차지하고 다음 칸은 '-'
@@ -107,12 +110,12 @@ function micCheck(){
     blocked:'이 주소에서는 브라우저가 마이크를 막습니다. https 주소나 이 컴퓨터(localhost)에서 열어 주세요.',none:'이 화면에서는 마이크를 쓸 수 없습니다. 손뼉 버튼으로 진행해 주세요.'}[mic];
   const ready=mic==='on';
   board('<div class="rh-check"><h2>'+(ready?'손뼉을 세 번 쳐 보세요':'손뼉으로 박자를 맞추는 게임입니다')+'</h2>'+
-    (ready?'<div class="rh-lamps" role="status" aria-label="들린 손뼉"><i>👏</i><i>👏</i><i>👏</i></div><div class="rh-level"><i id="rh-level"></i></div>'+
+    (ready?'<div class="rh-lamps" role="status" aria-label="들린 손뼉"><i>1</i><i>2</i><i>3</i></div><div class="rh-level"><i id="rh-level"></i></div>'+
         '<p>불이 안 켜지면 ‘잘 들리게’, 말소리에도 켜지면 ‘둔하게’를 누르세요.</p>'+
         '<div class="rh-btns" role="group" aria-label="마이크 민감도">'+['둔하게','보통','잘 들리게'].map((t,i)=>'<button data-sense="'+i+'" aria-pressed="'+(sense===i)+'" class="'+(sense===i?'active':'')+'">'+t+'</button>').join('')+'</div>'+
         '<button id="go" class="primary">게임 시작</button>'
       :'<p>마이크가 손뼉 소리의 시각만 확인합니다. 소리를 녹음하거나 밖으로 보내지 않습니다.</p>'+(why?'<div class="notice">'+why+'</div>':'')+
-        '<div class="rh-btns"><button id="mic" class="primary" '+(mic==='asking'?'disabled':'')+'>'+(mic==='asking'?'마이크 허용을 기다리는 중…':'🎤 마이크 켜기')+'</button><button id="tap">마이크 없이 버튼으로 하기</button></div>')+'</div>','');
+        '<div class="rh-btns"><button id="mic" class="primary" '+(mic==='asking'?'disabled':'')+'>'+(mic==='asking'?'마이크 허용을 기다리는 중…':'마이크 켜기')+'</button><button id="tap">마이크 없이 버튼으로 하기</button></div>')+'</div>','');
   let lit=0;
   onClap=ready?()=>{const lamps=stage.querySelectorAll('.rh-lamps i');if(lit>=lamps.length){lamps.forEach(l=>l.classList.remove('is-on'));lit=0;}lamps[lit++]?.classList.add('is-on');}:null;
   bind('sense',i=>{sense=i;ssam('mic',{on:true,sense});micCheck();});
@@ -143,8 +146,8 @@ function draw(){
   board('<h2>'+(hole?'빈칸에 들어갈 박자를 손뼉으로 채우세요':'마지막 마디에 이어질 박자를 손뼉으로 치세요')+'</h2>'+
     '<div class="rh-staff '+(r.bars.length===1?'rh-one':r.bars.length===2?'rh-two':'')+'"><div class="rh-line"><div class="rh-meter" aria-label="4분의 '+r.meter+'박자"><span>'+r.meter+'</span><span>4</span></div>'+bars+'</div></div>'+
     '<div class="rh-say" id="say" role="status">'+(last?last.text:hole?'먼저 전체 리듬을 듣고, 빈칸의 박자를 기억하세요.':'앞 세 마디를 듣고 어떤 규칙으로 이어지는지 찾으세요.')+'</div>'+
-    '<div class="rh-btns"><button id="listen">▶ '+(heard?'다시 듣기':'들어 보기')+'</button><button id="clap" class="primary" '+(heard?'':'disabled')+'>👏 '+(last?'한 번 더 치기':'손뼉 치기')+'</button>'+(last?'<button id="show">정답 보기</button>':'')+'</div>'+
-    (mode==='tap'?'<button id="pad" class="rh-pad" aria-label="손뼉">👏 손뼉 (스페이스바)</button>':'<p class="rh-mic"><b>●</b> 마이크가 손뼉을 듣고 있습니다 · 남은 기회 '+tries+'번</p>'),progress(index,rounds.length,points));
+    '<div class="rh-btns"><button id="listen">▶ '+(heard?'다시 듣기':'들어 보기')+'</button><button id="clap" class="primary" '+(heard?'':'disabled')+'>'+(last?'한 번 더 치기':'손뼉 치기')+'</button>'+(last?'<button id="show">정답 보기</button>':'')+'</div>'+
+    (mode==='tap'?'<button id="pad" class="rh-pad" aria-label="손뼉">손뼉 (스페이스바)</button>':'<p class="rh-mic">마이크가 손뼉을 듣고 있습니다 · 남은 기회 '+tries+'번</p>'),progress(index,rounds.length,points));
   on('listen',()=>play(false));
   on('clap',()=>play(true));
   if($('show'))on('show',()=>reveal());
@@ -184,7 +187,7 @@ async function play(perform){
     const t=(nowMs()-zero)/1000-lead;
     let key='',text='';
     if(t<0){const n=Math.floor((t+lead)/BEAT);if(n>=0&&perform){key='c'+n;text='<span class="rh-count">'+(n+1)+'</span>';}}
-    else{const c=cells.find(x=>t>=x.at&&t<x.at+BEAT&&x.at<until-.001);if(c){key=c.bar+'-'+c.beat;text=perform&&c.hide?'👏 지금 손뼉!':perform?'잘 들으며 기다리세요':'들어 보세요';}}
+    else{const c=cells.find(x=>t>=x.at&&t<x.at+BEAT&&x.at<until-.001);if(c){key=c.bar+'-'+c.beat;text=perform&&c.hide?'지금 손뼉!':perform?'잘 들으며 기다리세요':'들어 보세요';}}
     if(key!==shown){
       shown=key;
       stage.querySelectorAll('.rh-beat').forEach(el=>el.classList.toggle('is-now',el.dataset.cell===key||el.classList.contains('is-half')&&el.dataset.cell===key.replace(/\d+$/,n=>n-1)));
