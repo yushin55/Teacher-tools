@@ -15,11 +15,10 @@ function begin(){
   if(key==='words')study(); else draw();
 }
 const label = () => progress(index,pools.length,points);
-const rounds = () => roundBar(index,pools.length);
 function study(){
   let left=15;
   const flip=()=>{clearInterval(timer);draw();};
-  board(rounds()+scene.study(),label());
+  board(scene.study(),label());
   scene.tick(left);
   on('skip',flip);
   timer=setInterval(()=>{left--;if(left<=0)flip();else scene.tick(left);},1000);
@@ -45,7 +44,7 @@ const ready = () => key==='drawer'?picks.length>0:key==='words'?picks.length===3
 //   scene.play(점수, done)  확정한 뒤의 연출과 정답 표시. 끝나면 done()
 //   words: study() 외우기 · tick(남은 초)   atoll: hint() 단서 하나 더 열기   booth: 맨 아래 참고
 function draw(){
-  board(rounds()+scene.view(),label());
+  board(scene.view(),label());
   bind('pick',i=>{
     if(single)picks=[i];
     else if(has(i))picks=key==='robot'?picks.slice(0,picks.indexOf(i)):picks.filter(v=>v!==i);
@@ -81,7 +80,7 @@ function judge(){
   freeze();
   scene.play(gain,()=>{
     points+=gain;
-    $('score').textContent=label();
+    hud(label());
     const right=r.answer.map(i=>r.options[i]);
     solution={steps:mine+escapeText(r.note),answer:key==='forge'?right.join(' ')+' = '+r.target:
       key==='robot'?'가장 빠른 길 '+minutes(r.answer)+'분':key==='marble'?'ABCD'[r.answer[0]]+'. '+right[0]:right.join(' · ')};
@@ -100,7 +99,7 @@ function boothSetup(){
   board(scene.setup(),'시작 준비');
   bind('teams',n=>{teams=n;totals=Array(n).fill(0);index=0;boothRound();});
 }
-const street = html => board(rounds()+html,(index+1)+' / '+pools.length+' 라운드');
+const street = html => board(html,(index+1)+' / '+pools.length+' 라운드');
 function boothRound(){
   r=shuffle(pools[index])[0];orders=[];
   street(scene.street());
