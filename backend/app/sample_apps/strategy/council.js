@@ -16,7 +16,7 @@ function tally(){
 }
 // 모습은 scenes/council.js: view(plan) 원탁과 도시, sync(tally) 건물·계기판·표결, play(done) 확정
 function draw(){
-  board(roundBar(round,3)+scene.view(plans[round]),progress(round,3,score));
+  board(scene.view(plans[round]),progress(round,3,score));
   bind('project',i=>{selected.has(i)?selected.delete(i):selected.add(i);votes.clear();scene.sync(tally());});
   bind('vote',i=>{votes.has(i)?votes.delete(i):votes.add(i);scene.sync(tally());});
   on('pass',()=>{
@@ -24,7 +24,7 @@ function draw(){
     freeze();
     scene.play(()=>{
       score+=10+12-cost;
-      $('score').textContent=progress(round,3,score);
+      hud(progress(round,3,score));
       verdict='right';
       outcome('세 위원회 합의 성공 · 기본 10점 + 절약 '+(12-cost)+'점. 선택하지 못한 사업 하나의 가치를 이야기해 보세요.',round===2,()=>{
         if(++round===3)finish('도시 계획 수립 · '+score+'점','같은 예산이라도 필요한 서비스에 따라 선택은 달라집니다. 포기한 대안 중 가장 가치 있는 것이 기회비용입니다.');
