@@ -2,10 +2,10 @@
 css(`
 .cn{gap:calc(var(--u)*1.1)}
 .cn-top{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}
-.cn-top p{color:#e2e7fb;font-size:max(13px,calc(var(--u)*1.5));flex:1;min-width:14em}
+.cn-top p{color:#e2e7fb;font-size:max(16px,calc(var(--u)*1.65));flex:1;min-width:14em}
 .cn-fund{display:flex;align-items:center;gap:.6em;font-weight:800;color:#ffe3a3}
 .cn-fund div{display:flex;gap:.22em}
-.cn-fund i{width:calc(var(--u)*1.9);height:calc(var(--u)*1.9);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e6b85c 55%,#9a6a1f);box-shadow:0 2px 4px #0008;transition:.35s}
+.cn-fund i{width:calc(var(--u)*1.9);height:calc(var(--u)*1.9);border-radius:50%;background:#ffd02e;box-shadow:none;transition:.35s}
 .cn-fund i.is-out{transform:scale(.62);background:#2a3057;box-shadow:inset 0 0 0 2px #4a528a}
 .cn-mid{display:grid;grid-template-columns:45fr 53fr;gap:calc(var(--u)*1.6);align-items:center}
 .cn-city svg{width:100%}
@@ -14,51 +14,45 @@ css(`
 @keyframes cn-pop{from{transform:scale(0)}to{transform:none}}
 .cn-glow{opacity:.25;transition:opacity .8s}.cn.is-passed .cn-glow{opacity:1}
 .cn-list{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.7)}
-button.cn-plan{display:grid;grid-template-columns:calc(var(--u)*5.2) 1fr;align-items:center;gap:0 .7em;min-height:calc(var(--u)*6.1);padding:.3em .7em .3em .4em;text-align:left;border:0;border-radius:10px;color:#eef1ff;background:linear-gradient(#2c3468,#1d2350);box-shadow:inset 0 0 0 2px #5560a8,0 .3em .7em #0007}
-button.cn-plan:hover:not(:disabled){border:0;background:linear-gradient(#3a4486,#262e66);box-shadow:inset 0 0 0 2px #ffd98a,0 0 22px #ffd98a44}
-button.cn-plan:active:not(:disabled){box-shadow:inset 0 0 0 2px #ffd98a}
-button.cn-plan.active{background:linear-gradient(#5a4a1c,#3d3112);box-shadow:inset 0 0 0 3px #ffd45e,0 0 24px #ffd45e55}
-button.cn-plan:disabled{opacity:.38}button.cn-plan.active:disabled{opacity:1}
+button.cn-plan{display:grid;grid-template-columns:calc(var(--u)*5.2) 1fr;align-items:center;gap:0 .7em;min-height:calc(var(--u)*6.1);padding:.3em .7em .3em .4em;text-align:left;border:0;border-radius:10px;color:#eef1ff;background:#262d5e;box-shadow:inset 0 0 0 2px #5560a8,0 .22em 0 #0006}
+button.cn-plan:hover:not(:disabled){border:0;background:#323b79;box-shadow:inset 0 0 0 2px #ffd02e}
+button.cn-plan:active:not(:disabled){box-shadow:inset 0 0 0 2px #ffd02e}
+button.cn-plan.active{background:#4e4018;box-shadow:inset 0 0 0 3px #ffd02e}
+button.cn-plan:disabled{opacity:1;color:#8a93c4;background:#1a1f47;box-shadow:none}button.cn-plan:not(.active):disabled :is(svg,.cn-get){opacity:.45}button.cn-plan.active:disabled{color:#eef1ff;background:#4e4018;box-shadow:inset 0 0 0 4px #ffd02e}
 .cn-plan svg{grid-row:1/3;width:100%}
-.cn-plan b{display:flex;justify-content:space-between;align-items:center;gap:.4em;font-size:max(14px,calc(var(--u)*1.7));line-height:1.2}
+.cn-plan b{display:flex;justify-content:space-between;align-items:center;gap:.4em;font-size:max(16px,calc(var(--u)*1.7));line-height:1.2}
 .cn-plan b span{color:#ffe3a3;font-size:.88em;white-space:nowrap}
-.cn-get{display:flex;gap:.3em;font-size:max(12px,calc(var(--u)*1.32));font-weight:800;line-height:1.25}
+.cn-get{display:flex;gap:.3em;font-size:max(16px,calc(var(--u)*1.65));font-weight:800;line-height:1.25}
 .cn-get i{font-style:normal;padding:.05em .45em;border-radius:99px;color:#0d1233;background:var(--c);white-space:nowrap}.cn-get i.is-zero{color:#aab2dd;background:#ffffff14}
 .cn-hall{display:grid;grid-template-columns:repeat(3,1fr) calc(var(--u)*15);gap:calc(var(--u)*1)}
-.cn-seat{position:relative;display:grid;grid-template-columns:calc(var(--u)*7.4) 1fr;gap:0 calc(var(--u)*.9);align-items:end;padding:calc(var(--u)*.8) calc(var(--u)*1) 0;height:calc(var(--u)*11.4);border-radius:12px;background:linear-gradient(#1a2050,#12173c);box-shadow:inset 0 0 0 2px var(--c),inset 0 -1.2em 2em #0006;overflow:hidden}
+.cn-seat{position:relative;display:grid;grid-template-columns:calc(var(--u)*7.4) 1fr;gap:0 calc(var(--u)*.9);align-items:end;padding:calc(var(--u)*.8) calc(var(--u)*1) 0;height:calc(var(--u)*11.4);border-radius:12px;background:#171c48;box-shadow:inset 0 0 0 2px var(--c);overflow:hidden}
 .cn-seat>svg{width:100%;align-self:end}
 .cn-face{display:none}.cn-seat:not(.is-met) .cn-face.is-wait,.cn-seat.is-met:not(.is-yes) .cn-face.is-calm,.cn-seat.is-yes .cn-face.is-glad{display:block}
 .cn-seat.is-yes .cn-face.is-glad{animation:cn-cheer .5s ease-in-out infinite alternate}@keyframes cn-cheer{to{transform:translateY(-4px)}}
 .cn-info{align-self:center;display:grid;gap:.3em;padding-bottom:.5em}
-.cn-info strong{display:flex;justify-content:space-between;font-size:max(14px,calc(var(--u)*1.6));line-height:1.2}
+.cn-info strong{display:flex;justify-content:space-between;font-size:max(16px,calc(var(--u)*1.65));line-height:1.2}
 .cn-info strong b{color:var(--c)}
-.cn-bar{height:calc(var(--u)*1.1);border-radius:99px;background:#0a0d26;box-shadow:inset 0 1px 3px #000;overflow:hidden}
-.cn-bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--c);box-shadow:0 0 10px var(--c);transition:width .45s}
-button.cn-vote{min-height:32px;padding:.32em .6em;font-size:max(13px,calc(var(--u)*1.55));border:0;border-radius:8px;color:#0d1233;background:#e9edff;box-shadow:0 3px 0 #0008}
-button.cn-vote:hover:not(:disabled){border:0;box-shadow:0 4px 0 #0008,0 0 16px var(--c)}button.cn-vote:active:not(:disabled){box-shadow:0 1px 0 #0008}
-button.cn-vote.active{background:var(--c);box-shadow:0 3px 0 #0008,0 0 18px var(--c)}
-.cn-gavel{display:grid;justify-items:center;align-content:end;gap:.3em;font-weight:900;color:#ffe3a3;font-size:max(14px,calc(var(--u)*1.6))}
-.cn-gavel svg{width:calc(var(--u)*10.5);filter:drop-shadow(0 .4em .4em #0009)}
+.cn-bar{height:calc(var(--u)*1.1);border-radius:99px;background:#0a0d26;box-shadow:none;overflow:hidden}
+.cn-bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--c);box-shadow:none;transition:width .45s}
+button.cn-vote{min-height:32px;padding:.32em .6em;font-size:max(16px,calc(var(--u)*1.65));border:0;border-radius:8px;color:#0d1233;background:#e9edff;box-shadow:0 3px 0 #0008}
+button.cn-vote:hover:not(:disabled){border:0;box-shadow:0 4px 0 #0008}button.cn-vote:active:not(:disabled){box-shadow:0 1px 0 #0008}
+button.cn-vote.active{background:var(--c);box-shadow:0 3px 0 #0008}
+.cn-gavel{display:grid;justify-items:center;align-content:end;gap:.3em;font-weight:900;color:#ffe3a3;font-size:max(16px,calc(var(--u)*1.65))}
+.cn-gavel svg{width:calc(var(--u)*10.5);filter:none}
 .cn-gavel g{transform-origin:112px 74px;transition:transform .25s}
-.cn-gavel:disabled{opacity:.38}
+.cn-gavel:disabled{opacity:.6}
 .cn-gavel:not(:disabled) g{animation:cn-ready .8s ease-in-out infinite alternate}@keyframes cn-ready{to{transform:rotate(9deg)}}
-.cn-gavel:not(:disabled) svg{filter:drop-shadow(0 0 16px #ffd45e)}
+.cn-gavel:not(:disabled) svg{filter:none}
 .cn.is-passed .cn-gavel:disabled{opacity:1}.cn.is-passed .cn-gavel g{animation:cn-bang .34s 2 cubic-bezier(.5,0,1,.6) alternate}@keyframes cn-bang{from{transform:rotate(20deg)}to{transform:rotate(-14deg)}}
 .cn-burst{position:absolute;left:var(--x);top:var(--y);width:0;height:0;pointer-events:none;z-index:5}
-.cn-burst i{position:absolute;width:.8em;height:.8em;box-shadow:0 0 .8em var(--c);border-radius:50%;background:var(--c);opacity:0}
+.cn-burst i{position:absolute;width:.8em;height:.8em;box-shadow:none;border-radius:50%;background:var(--c);opacity:0}
 .cn.is-passed .cn-burst i{animation:cn-burst 1.1s var(--late) ease-out}
 @keyframes cn-burst{0%{opacity:0;transform:none}8%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
 @media(max-width:700px){.cn-mid{grid-template-columns:1fr}.cn-list{grid-template-columns:1fr}.cn-hall{grid-template-columns:1fr}.cn-seat{height:auto;grid-template-columns:62px 1fr}button.cn-plan{grid-template-columns:46px 1fr}.cn-gavel svg{width:120px}}
 `);
 backdrop(art(1600,900,`
-<defs>
-  <linearGradient id="cnWall" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0d1030"/><stop offset="1" stop-color="#1c2152"/></linearGradient>
-  <linearGradient id="cnPane" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0a1440"/><stop offset=".6" stop-color="#22357c"/><stop offset="1" stop-color="#6a4a86"/></linearGradient>
-  <radialGradient id="cnLight"><stop stop-color="#ffd98a" stop-opacity=".38"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="1600" height="900" fill="url(#cnWall)"/>
-${Array.from({length:6},(_,k)=>{const x=20+k*268;return `<g transform="translate(${x} 60)"><path d="M0 560V90A110 90 0 0 1 220 90V560Z" fill="#090c24"/><path d="M12 552V92A98 80 0 0 1 208 92V552Z" fill="url(#cnPane)"/>${Array.from({length:6},(_,i)=>{const h=90+scatter(i+k*7)*190;return `<rect x="${14+i*32}" y="${552-h}" width="30" height="${h}" fill="#101944"/>${Array.from({length:Math.floor(h/24)},(_,j)=>scatter(i*9+j*3+k*31)>.42?`<rect x="${19+i*32+(j%2)*12}" y="${552-h+10+j*22}" width="7" height="9" fill="#ffd98a" opacity="${(.35+scatter(j+i*5+k)*.6).toFixed(2)}"/>`:'').join('')}`;}).join('')}<path d="M110 12V552M12 250H208" stroke="#090c24" stroke-width="8"/></g>`;}).join('')}
-<circle cx="800" cy="330" r="560" fill="url(#cnLight)"/>
+<rect width="1600" height="900" fill="#13173e"/>
+${Array.from({length:6},(_,k)=>{const x=20+k*268;return `<g transform="translate(${x} 60)"><path d="M0 560V90A110 90 0 0 1 220 90V560Z" fill="#090c24"/><path d="M12 552V92A98 80 0 0 1 208 92V552Z" fill="#22357c"/>${Array.from({length:6},(_,i)=>{const h=90+scatter(i+k*7)*190;return `<rect x="${14+i*32}" y="${552-h}" width="30" height="${h}" fill="#101944"/>${Array.from({length:Math.floor(h/24)},(_,j)=>scatter(i*9+j*3+k*31)>.42?`<rect x="${19+i*32+(j%2)*12}" y="${552-h+10+j*22}" width="7" height="9" fill="#ffd98a" opacity="${(.35+scatter(j+i*5+k)*.6).toFixed(2)}"/>`:'').join('')}`;}).join('')}<path d="M110 12V552M12 250H208" stroke="#090c24" stroke-width="8"/></g>`;}).join('')}
 <path d="M0 700H1600V900H0Z" fill="#0b0e2a"/><path d="M0 700H1600" stroke="#c79a45" stroke-width="4"/>${Array.from({length:9},(_,i)=>`<path d="M${800+(i-4)*150} 700 ${800+(i-4)*330} 900" stroke="#1e2558" stroke-width="3"/>`).join('')}`));
 
 const CN_TINT=['#5aa8ff','#5fd083','#ff8d99'];
@@ -81,7 +75,7 @@ const scene={
   view([title,...needs]){
     this.lots=Array(12).fill(-1); // 칸마다 들어선 사업 번호
     return world('cn',`<div class="cn-top"><h2>${title} 도시 계획</h2><p>세 위원회의 목표를 모두 채우고 동의를 받으세요. 남긴 예산은 한 칸에 1점입니다.</p><div class="cn-fund"><span>남은 예산 <b id="cn-left"></b>칸</span><div aria-hidden="true">${'<i></i>'.repeat(12)}</div></div></div>
-      <div class="cn-mid"><div class="cn-city">${art(640,372,`<ellipse cx="320" cy="222" rx="318" ry="146" fill="#0a0d28" opacity=".7"/><ellipse cx="320" cy="206" rx="316" ry="146" fill="#c79a45"/><ellipse cx="320" cy="200" rx="308" ry="141" fill="#4a2f1a"/><ellipse cx="320" cy="196" rx="298" ry="134" fill="#23452f"/><ellipse class="cn-glow" cx="320" cy="196" rx="298" ry="134" fill="url(#cnLight)"/>
+      <div class="cn-mid"><div class="cn-city">${art(640,372,`<ellipse cx="320" cy="222" rx="318" ry="146" fill="#0a0d28" opacity=".7"/><ellipse cx="320" cy="206" rx="316" ry="146" fill="#c79a45"/><ellipse cx="320" cy="200" rx="308" ry="141" fill="#4a2f1a"/><ellipse cx="320" cy="196" rx="298" ry="134" fill="#23452f"/><ellipse class="cn-glow" cx="320" cy="196" rx="298" ry="134" fill="#2a3070" fill-opacity=".5"/>
       ${Array.from({length:12},(_,n)=>{const c=n%4,r=Math.floor(n/4);return `<g transform="translate(${287+(c-r)*68} ${112+(c+r)*34})">${cnTile('#6b7596','#3b4366')}<path d="M0-22 44 0 0 22-44 0Z" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="6 5"/><g class="cn-lot"></g></g>`;}).join('')}`)}</div>
       <div class="cn-list" role="group" aria-label="사업">${projects.map(([name,cost,...gets],i)=>`<button class="cn-plan" data-project="${i}">${cnIcon(i)}<b>${name}<span>${cost}칸</span></b><span class="cn-get">${gets.map((n,g)=>`<i style="--c:${CN_TINT[g]}"${n?'':' class="is-zero"'}>${groups[g]} ${n}</i>`).join('')}</span></button>`).join('')}</div></div>
       <div class="cn-hall">${groups.map((g,i)=>`<div class="cn-seat" style="--c:${CN_TINT[i]}">${`<svg viewBox="0 0 64 76" aria-hidden="true">${[['wait','sad',false],['calm','smile',false],['glad','smile',true]].map(([name,face,up])=>`<g class="cn-face is-${name}">${kid(32,106,104,CN_TINT[i],['#3b2417','#2a2320','#7a3f1c'][i],{skin:['#f3c9a5','#e8b48c','#f6d3b4'][i],face,up})}</g>`).join('')}</svg>`}
