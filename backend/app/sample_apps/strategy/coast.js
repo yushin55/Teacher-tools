@@ -1,7 +1,7 @@
 const villages=['솔섬','달섬','별섬'];
 let season,stock,earnings,orders,history;
 function start(){season=1;stock=30;earnings=[0,0,0];history=[];council();}
-const calendar=()=>season+' / 5 계절', seasons=()=>roundBar(season-1,5,'계절');
+const calendar=()=>season+' / 5 계절';
 // 모습은 scenes/coast.js. 끝난 뒤의 정리 화면에만 이 표를 씁니다
 function report(){
   return '<div class="grid">'+villages.map((v,i)=>'<div class="tile">'+v+' 소득<b>'+earnings[i]+' / 12</b></div>').join('')+'</div>'+
@@ -10,20 +10,20 @@ function report(){
 }
 function council(){
   orders=[];
-  board(seasons()+scene.council(),calendar());
+  board(scene.council(),calendar());
   on('choose',handoff);
 }
 function handoff(){
   const i=orders.length;
-  board(seasons()+scene.handoff(i),calendar());
+  board(scene.handoff(i),calendar());
   on('ready',()=>{
-    board(seasons()+scene.choose(i),calendar());
+    board(scene.choose(i),calendar());
     bind('catch',n=>{
       freeze();
       scene.sealed(n,()=>{
         orders.push(n);
         if(orders.length<3)return handoff();
-        board(seasons()+scene.gather(),calendar());
+        board(scene.gather(),calendar());
         on('reveal',resolveSeason);
       });
     });
@@ -40,7 +40,7 @@ function resolveSeason(){
     (total>before?'요청량이 자원을 초과해 이번 소득은 모두 0입니다. 어장이 닫혔습니다.':
     '자원 '+before+' − 어획 '+total+' + 회복 '+growth+' = '+stock);
   history.push('<p>'+season+'계절 · '+message+'</p>');
-  board(seasons()+scene.haul(before,total),calendar());
+  board(scene.haul(before,total),calendar());
   scene.play(before,left,growth,()=>outcome(message,season===5||stock===0,()=>{
     if(stock===0||season===5){
       const won=stock>=15&&earnings.every(v=>v>=12);
