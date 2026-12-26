@@ -18,7 +18,7 @@ const signalPoints=()=>Math.max(1,8-opened.reduce((s,i)=>s+price(i),0)-misses.le
 const possible=n=>!misses.includes(n)&&opened.every(i=>clues[i][2](n));
 // 모습은 scenes/signal.js: view() 무대, sync() 남은 후보·단서 표시, miss(n) 헛짚음, play(done) 찾음
 function draw(){
-  board(roundBar(round,3)+scene.view(),progress(round,3,score));
+  board(scene.view(),progress(round,3,score));
   bind('clue',i=>{opened.push(i);scene.sync();});
   bind('num',n=>{
     if(n===target)return found();
@@ -33,7 +33,7 @@ function found(){
   freeze();
   scene.play(()=>{
     score+=points;
-    $('score').textContent=progress(round,3,score);
+    hud(progress(round,3,score));
     verdict='right';
     outcome('신호탑 '+target+'번 · +'+points+'점<br>'+clues.map(c=>c[1]).join(' · '),round===2,()=>{
       if(++round===3) finish('신호 3개 복구 · '+score+'점','홀짝과 3으로 나눈 나머지가 같으면 6씩 떨어진 수가 남아요. 범위를 더하면 하나만 남습니다.');
