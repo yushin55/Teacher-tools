@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ballColor, People } from './Marks';
 import './thinking.css';
 
 // 사고 요소를 수업에 옮긴 게임 일곱 개의 문제 화면. 출제와 채점은 서버(thinking.py)가 맡습니다.
@@ -39,7 +40,7 @@ function Study({ left }) {
     const id=setInterval(show,200);
     return ()=>clearInterval(id);
   },[left]);
-  return <div className="ar-prompt">{now ? <>카드의 자리를 외우세요　<b>{now}초</b></> : '카드를 뒤집는 중…'}</div>;
+  return <div className="ar-prompt">{now ? <>카드의 자리를 외우세요. <b>{now}초</b> 남았습니다</> : '카드를 뒤집습니다'}</div>;
 }
 
 export function ThinkingBoard({ state, picks, toggle, locked }) {
@@ -49,12 +50,12 @@ export function ThinkingBoard({ state, picks, toggle, locked }) {
   const faces={
     words:(o,i)=>o ? <b>{o}</b> : <span className="tk-back">{i+1}</span>,
     robot:(o,i)=>i===problem.start ? <strong>출발</strong> : o===null ? <span>공사 중</span> :
-      <>{i===problem.goal && <small>도착</small>}<b>{o}분</b></>,
-    booth:(o,i)=><><strong>{o}</strong><b>{crowd[i]}명</b><small>{counts ? counts[i]+(state.mode==='team'?'팀':'명')+' 선택' : '예상 손님'}</small></>,
-    marble:(o,i)=><><strong>{'ABCD'[i]}</strong><span>{o}</span>{problem.fractions && <b>{problem.fractions[i]}</b>}</>,
-    forge:o=><b>{o}</b>,
+      <><b>{o}</b>{i===problem.goal && <small>집</small>}</>,
+    booth:(o,i)=><><strong>{o}</strong><People n={crowd[i]}/><b>손님 {crowd[i]}명</b>{counts && <small>{counts[i]}{state.mode==='team'?'팀':'명'} 선택</small>}</>,
+    marble:(o,i)=><><strong className="ar-letter">{'ABCD'[i]}</strong><span>{o}</span>{problem.fractions && <b>{problem.fractions[i]}</b>}</>,
+    forge:(o,i)=><b>{o}</b>,
     drawer:o=><b>{o}</b>,
-    atoll:o=><b>{o}</b>,
+    atoll:(o,i)=><><b>{o}</b>{problem.shown?.includes(i) && <small>등대</small>}</>,
   };
   const card=(o,i)=>{
     const order=picks.indexOf(i);
@@ -64,7 +65,6 @@ export function ThinkingBoard({ state, picks, toggle, locked }) {
       solution?.includes(i) && 'ar-winner',
       game==='robot' && o===null && 'tk-wall',
       game==='robot' && i===problem.start && 'tk-start',
-      game==='forge' && isSign(i) && 'tk-sign',
       problem.shown?.includes(i) && !solution?.includes(i) && 'tk-beacon',
     ].filter(Boolean).join(' ');
     return host||fixed ? <div key={i} className={style}>{face}</div> :
@@ -75,28 +75,28 @@ export function ThinkingBoard({ state, picks, toggle, locked }) {
   return <div className={'ar-puzzle tk ar-'+game}>
     {game==='drawer' && <>
       <div className="tk-drawers">
-        <div className="is-in"><small>서랍 안</small><b>{problem.inside.join(' · ')}</b></div>
-        <div><small>서랍 밖</small><b>{problem.outside.join(' · ')}</b></div>
+        <div className="is-in"><small>같은 서랍에 든 것</small><b>{problem.inside.join(', ')}</b></div>
+        <div><small>이 서랍에 넣지 않은 것</small><b>{problem.outside.join(', ')}</b></div>
       </div>
-      <p>기준 후보　{problem.rules.join('　/　')}</p>
+      <div className="ar-rules is-small"><small>서랍의 기준은 이 중 하나입니다</small>{problem.rules.map(rule=><span key={rule}>{rule}</span>)}</div>
     </>}
     {game==='words' && (study ? <Study left={study}/> : <div className="ar-prompt">{problem.prompt}</div>)}
     {game==='forge' && <>
-      <div className="ar-prompt">주문받은 수　<b>{problem.target}</b></div>
+      <div className="ar-prompt">주문받은 수 <b>{problem.target}</b></div>
       {!host && <div className="tk-formula" aria-label="만든 식">{[0,1,2,3,4].map(n=>
         <span key={n} className={picks[n]===undefined?'':'on'}>{options[picks[n]]}</span>)}</div>}
     </>}
     {game==='atoll' && <div className="ar-clues">{[0,1,2].map(i=><div key={i} className={problem.clues[i]?'lit':''}>
-      <small>단서 0{i+1}</small><b>{problem.clues[i]||'•••'}</b></div>)}</div>}
+      <small>단서 {i+1}</small><b>{problem.clues[i]||'아직 몰라요'}</b></div>)}</div>}
     {game==='marble' && <>
       <div className="tk-balls">{problem.marbles.map(([n,c])=>
-        <i key={n} className={'c'+c} role="img" aria-label={['빨강','파랑','노랑'][c]+' '+n+'번'}>{n}</i>)}</div>
+        <i key={n} role="img" aria-label={['빨강','파랑','노랑'][c]+' '+n+'번'} style={ballColor(c)}>{n}</i>)}</div>
       <div className="ar-prompt">{problem.prompt}</div>
     </>}
     {game==='forge' ? <>
       <div className="ar-options">{cards.slice(0,5)}</div>
       <div className="ar-options tk-signs">{cards.slice(5)}</div>
     </> : <div className="ar-options">{cards}</div>}
-    {game==='robot' && !host && !revealed && <strong>우리 길　{picks.reduce((sum,i)=>sum+options[i],0)}분 · {picks.length}칸</strong>}
+    {game==='robot' && !host && !revealed && <strong className="ar-count">지금까지 {picks.length}칸, {picks.reduce((sum,i)=>sum+options[i],0)}분</strong>}
   </div>;
 }
