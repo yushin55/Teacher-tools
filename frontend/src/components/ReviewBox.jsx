@@ -11,7 +11,7 @@ export default function ReviewBox({ review, title = '공개 전 점검 결과' }
         {review.items.map((item) => (
           <li key={item.check} className={item.passed ? 'is-pass' : 'is-fail'}>
             <span className="review__mark" aria-hidden="true">
-              {item.passed ? '✓' : '!'}
+              {item.passed ? '통과' : '확인'}
             </span>
             <span>
               <strong>{item.check}</strong> {item.reason}
