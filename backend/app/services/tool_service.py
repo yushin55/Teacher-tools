@@ -23,7 +23,7 @@ from app.services.tool_filter import is_public
 
 # 사용자가 보낸 값 중 도구 문서에 그대로 저장하는 필드
 EDITABLE_FIELDS = ("title", "level", "subject", "desc", "tool", "prompt", "memo", "url", "image", "author",
-                   "isGame", "standardKey", "unit", "objective", "levels", "subjects", "minutes", "private")
+                   "isGame", "isHelper", "standardKey", "unit", "objective", "levels", "subjects", "minutes", "private")
 
 
 class ToolError(Exception):
