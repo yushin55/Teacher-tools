@@ -4,6 +4,7 @@ from typing import Annotated, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, computed_field, field_validator, model_validator
 from app.curriculum import STANDARDS
+from app.worksheets import WORKSHEETS
 
 Level = Literal["초등", "중학교", "고등학교"]
 Subject = Annotated[str, StringConstraints(min_length=1, max_length=20, strip_whitespace=True)]
@@ -220,6 +221,11 @@ class Tool(BaseModel):
 
     @computed_field
     @property
+    def hasWorksheet(self) -> bool:
+        return self.id in WORKSHEETS or self.lesson is not None
+
+    @computed_field
+    @property
     def standard(self) -> Optional[dict]:
         return STANDARDS.get(self.standardKey)
 
@@ -255,6 +261,20 @@ class Tool(BaseModel):
         self.levels = list(dict.fromkeys([self.level, *self.levels]))
         self.subjects = list(dict.fromkeys([self.subject, *self.subjects]))
         return self
+
+
+class WorksheetQuestion(BaseModel):
+    prompt: str
+    answer: str
+
+
+class Worksheet(BaseModel):
+    instructions: str
+    questions: list[WorksheetQuestion]
+
+
+class WorksheetDetail(Tool):
+    worksheet: Worksheet | None = None
 
 
 class ToolSaved(BaseModel):

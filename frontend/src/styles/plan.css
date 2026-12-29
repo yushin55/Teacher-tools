@@ -30,6 +30,9 @@
 .sheet-bar a { margin-right: auto; color: inherit; text-decoration: none; font-weight: 700; }
 .sheet-bar label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 15px; cursor: pointer; }
 .sheet-bar input { width: 18px; height: 18px; accent-color: #fff; }
+.sheet-bar select { color: var(--ink); background: #fff; padding: 6px 8px; }
+.sheet-bar .btn { color: var(--ink); background: #fff; }
+.sheet-bar .btn:hover { color: var(--ink); background: #e5e9e7; }
 .sheet { display: flex; flex-direction: column; gap: 6mm; width: min(210mm, 100% - 24px); min-height: 297mm; margin: 24px auto 0; padding: 14mm 15mm 10mm; color: #000; background: #fff;  }
 .sheet__top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; padding-bottom: 4mm; border-bottom: .6mm solid #000; }
 .sheet h1 { font-size: 24pt; font-weight: 900; letter-spacing: -.035em; line-height: 1.2; }
@@ -40,6 +43,13 @@
 .sheet__q { font-size: 12pt; line-height: 1.55; }
 .sheet__a { margin-top: 2mm; font-size: 12pt; font-weight: 700; line-height: 1.55; }
 .sheet__line { display: block; height: 8.5mm; border-bottom: .2mm solid #8a8f98; }
+.sheet__instructions { padding: 4mm; border: .25mm solid #000; font-size: 12pt; line-height: 1.6; white-space: pre-line; }
+.sheet__problems { display: grid; gap: 7mm; margin: 0; padding-inline-start: 6mm; }
+.sheet__problems li { padding-inline-start: 1mm; break-inside: avoid; }
+.sheet__problems li::marker { font-weight: 800; }
+.sheet--paper footer { margin-top: auto; }
+.sheet--record { gap: 4mm; }
+.sheet--record .sheet__line { height: 7mm; }
 .sheet__concepts { display: grid; gap: 2mm; margin: 0; font-size: 11pt; line-height: 1.5; }
 .sheet__concepts div { display: grid; grid-template-columns: 38mm minmax(0, 1fr); gap: 4mm; }
 .sheet__concepts dt { font-weight: 800; }
@@ -56,6 +66,13 @@
 .sheet--cards tr > :first-child { width: auto; text-align: left; font-weight: 700; }
 .sheet--cards .sheet__note { font-weight: 700; }
 .sheet footer { font: 900 9pt var(--serif); color: #555; text-align: right; }
+@media screen and (max-width: 560px) {
+  .sheet { padding: 24px 16px; }
+  .sheet h1 { font-size: 20pt; }
+  .sheet__name { flex-wrap: wrap; }
+  .sheet__name span { min-width: 20mm; }
+  .sheet__concepts div { grid-template-columns: 1fr; gap: 0; }
+}
 
 /* 도입 안내 */
 .plans__hero { padding: clamp(56px, 9vw, 112px) 0 clamp(40px, 6vw, 72px); }
@@ -106,7 +123,7 @@
   .sheet-page, .plans { page: sheet; }
   .sheet-bar { display: none; }
   .sheet-page { min-height: 0; padding: 0; background: none; }
-  .sheet { width: 210mm; height: 296mm; min-height: 0; margin: 0; box-shadow: none; break-after: page; }
+  .sheet { width: 210mm; min-height: 296mm; margin: 0; box-shadow: none; break-after: page; }
   .sheet:last-child { break-after: auto; }
   body:has(.plans) :is(.header, .footer, .to-top, .plans__ask, .plans__print, .btn) { display: none; }
   .plans { padding: 14mm; font-size: 11pt; }

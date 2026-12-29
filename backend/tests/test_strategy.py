@@ -110,3 +110,22 @@ def test_every_strategy_game_connects_to_a_lesson(client):
         assert t["standard"] or t["subject"] == "창체", t["title"]
         html = client.get(f"/api/tools/{t['id']}/html").json()["html"]
         assert json.dumps(lesson["warmup"], ensure_ascii=False)[1:-1] in html
+
+
+def test_printable_games_offer_an_activity_with_a_teacher_key(client):
+    tools = client.get("/api/tools").json()
+    playable_ids = {"whose-side", "fraction-pizza", "dice-probability"}
+    for tool in tools:
+        tool_id = tool["id"]
+        assert "worksheet" not in tool
+        if tool_id.startswith("studio-") or tool_id in playable_ids:
+            assert tool["hasWorksheet"], tool_id
+            response = client.get(f"/api/tools/{tool_id}/worksheet")
+            assert response.status_code == 200, tool_id
+            worksheet = response.json()["worksheet"]
+            assert worksheet["instructions"]
+            assert len(worksheet["questions"]) >= 2
+            assert all(q["prompt"] and q["answer"] for q in worksheet["questions"])
+
+    assert next(t for t in tools if t["id"] == "group-timer")["hasWorksheet"] is False
+    assert client.get("/api/tools/group-timer/worksheet").status_code == 404

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTool } from '../hooks/useTool';
 import { usePageTitle } from '../hooks/usePageTitle';
 import '../styles/plan.css';
@@ -50,40 +50,44 @@ function Report({ report, title }) {
   );
 }
 
-// 게임에 딸린 활동지 (A4 한 장). 인쇄하면 위쪽 버튼 줄은 빠집니다.
-export default function SheetPage() {
-  const { id } = useParams();
-  const { data: tool, loading, error } = useTool(id);
-  const [answers, setAnswers] = useState(false);
-  usePageTitle(tool && `${tool.title} 활동지`);
-
-  if (loading || !tool?.lesson) {
-    return (
-      <div className="container page">
-        <div className="empty">
-          <strong>{loading ? '활동지를 불러오고 있습니다' : error?.message || '이 게임에는 활동지가 없습니다'}</strong>
-          {!loading && <Link to={`/tools/${id}`} className="btn btn--line btn--sm">게임 소개로</Link>}
-        </div>
-      </div>
-    );
-  }
-  const { lesson } = tool;
-  const question = tool.memo.split(' 정리 질문 · ')[1];
+function WorksheetHeading({ tool, label }) {
   return (
-    <div className="sheet-page">
-      <header className="sheet-bar">
-        <Link to={`/tools/${id}`}>게임 소개</Link>
-        <label><input type="checkbox" checked={answers} onChange={(e) => setAnswers(e.target.checked)} /> 답 넣기 (교사용)</label>
-        <button type="button" className="btn btn--dark btn--sm" onClick={() => window.print()}>인쇄하기</button>
-      </header>
-      <article className="sheet">
-        <div className="sheet__top">
-          <div>
-            <h1>{tool.title}</h1>
-            <p>{tool.level} {tool.subject}{tool.standard && `, ${tool.standard.code} ${tool.standard.area}`}</p>
-          </div>
-          <p className="sheet__name"><span>학년 반</span><span>모둠</span><span>이름</span></p>
-        </div>
+    <div className="sheet__top">
+      <div>
+        <h1>{tool.title}</h1>
+        <p>{[label, `${tool.level} ${tool.subject}`, tool.standard && `${tool.standard.code} ${tool.standard.area}`].filter(Boolean).join(' · ')}</p>
+      </div>
+      <p className="sheet__name"><span>학년 반</span><span>모둠</span><span>이름</span></p>
+    </div>
+  );
+}
+
+function PaperWorksheet({ tool, answers }) {
+  const { instructions, questions } = tool.worksheet;
+  return (
+    <article className="sheet sheet--paper">
+      <WorksheetHeading tool={tool} label={answers ? '교사용 학습지' : '종이 학습지'} />
+      <p className="sheet__instructions">{instructions}</p>
+      <ol className="sheet__problems">
+        {questions.map(({ prompt, answer }) => (
+          <li key={prompt}>
+            <p className="sheet__q">{prompt}</p>
+            {answers ? <p className="sheet__a">{answer}</p> : lines(4)}
+          </li>
+        ))}
+      </ol>
+      <footer>쌤메이드</footer>
+    </article>
+  );
+}
+
+function GameRecord({ tool, answers }) {
+  const { lesson } = tool;
+  const question = tool.memo?.split(' 정리 질문 · ')[1];
+  return (
+    <>
+      <article className="sheet sheet--record">
+        <WorksheetHeading tool={tool} label={answers ? '교사용 게임 기록지' : '게임 기록지'} />
 
         <section>
           <h2>시작하기 전에</h2>
@@ -126,7 +130,62 @@ export default function SheetPage() {
         <footer>쌤메이드</footer>
       </article>
       {lesson.report && <Report report={lesson.report} title={tool.title} />}
-      {Object.entries(lesson.cards || {}).map(([team, cards]) => <TeamCards key={team} team={team} cards={cards} title={tool.title} />)}
+    </>
+  );
+}
+
+export default function SheetPage() {
+  const { id } = useParams();
+  return <WorksheetPreview key={id} id={id} />;
+}
+
+function WorksheetPreview({ id }) {
+  const { data: tool, loading, error, reload } = useTool(id, { worksheet: true });
+  const [params, setParams] = useSearchParams();
+  const [answers, setAnswers] = useState(false);
+  usePageTitle(tool && `${tool.title} 학습지`);
+
+  if (loading || error || !tool) {
+    return (
+      <div className="container page">
+        <div className="empty">
+          <strong>{loading ? '학습지를 불러오고 있습니다' : error?.message || '이 게임에는 학습지가 없습니다'}</strong>
+          {!loading && error?.status !== 404 && <button type="button" className="btn btn--line btn--sm" onClick={reload}>다시 시도</button>}
+          {!loading && <Link to={`/tools/${id}`} className="btn btn--line btn--sm">게임 소개로</Link>}
+        </div>
+      </div>
+    );
+  }
+
+  const cards = Object.entries(tool.lesson?.cards || {});
+  const choices = [
+    ...(tool.worksheet ? [['paper', '종이 학습지']] : []),
+    ...(tool.lesson ? [['record', '게임 기록지']] : []),
+    ...cards.map(([team]) => [`card-${team}`, `${team} 카드`]),
+  ];
+  const requested = params.get('type');
+  const type = choices.some(([value]) => value === requested) ? requested : choices[0][0];
+  const isCard = type.startsWith('card-');
+  const printCards = isCard ? cards.filter(([team]) => type === `card-${team}`) : cards;
+
+  return (
+    <div className="sheet-page">
+      <header className="sheet-bar">
+        <Link to={`/tools/${id}`}>게임 소개</Link>
+        {choices.length > 1 && <label>인쇄할 자료
+          <select value={type} onChange={(e) => {
+            setParams({ type: e.target.value }, { replace: true });
+            setAnswers(false);
+          }}>
+            {choices.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>}
+        {!isCard && <label><input type="checkbox" checked={answers} onChange={(e) => setAnswers(e.target.checked)} /> 풀이 포함 (교사용)</label>}
+        <button type="button" className="btn btn--dark btn--sm" onClick={() => window.print()}>학습지 인쇄</button>
+      </header>
+      {type === 'paper' && <PaperWorksheet tool={tool} answers={answers} />}
+      {type === 'record' && <GameRecord tool={tool} answers={answers} />}
+      {printCards.map(([team, teamCards]) => <TeamCards key={team} team={team} cards={teamCards} title={tool.title} />)}
     </div>
   );
 }

@@ -137,6 +137,7 @@ function ToolDetail({ id }) {
             : '교실 화면 하나로 하거나 학생 기기로 접속합니다. 개인전은 40명, 모둠전은 12모둠까지 함께할 수 있습니다.'}</p>}
           <div className="spot__actions">
             {(tool.hasHtml || tool.url) && <RunButton tool={tool} onUsed={setTool} onMessage={setStatus} />}
+            {tool.hasWorksheet && <Link to={`/tools/${id}/sheet`} className="btn btn--line">학습지 인쇄</Link>}
             {published && <>
               <button type="button" className="btn btn--line" onClick={share}>공유 링크 복사</button>
               <button

@@ -13,7 +13,7 @@ export default function LessonPlan({ tool }) {
           <h2 id="plan-title">이 게임으로 하는 한 차시</h2>
           <p>{lesson.goal}</p>
         </div>
-        <Link to={`/tools/${tool.id}/sheet`} className="btn btn--line">활동지 인쇄</Link>
+        <Link to={`/tools/${tool.id}/sheet?type=record`} className="btn btn--line">게임 기록지 인쇄</Link>
       </div>
       <dl className="plan__table">
         <div>

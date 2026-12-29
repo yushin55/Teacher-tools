@@ -51,6 +51,7 @@ export default function GameIntro({ tool, onClose }) {
         </div>
         <div className="game-intro__actions">
           {(tool.hasHtml || tool.url) && <RunButton tool={tool} />}
+          {tool.hasWorksheet && <Link to={`/tools/${tool.id}/sheet`} className="btn btn--line">학습지 인쇄</Link>}
           <Link to={`/tools/${tool.id}`} className="btn btn--line">자세히 보기</Link>
         </div>
       </div>

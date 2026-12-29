@@ -6,10 +6,11 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 
 from app.config import get_settings
 from app.curriculum import STANDARDS
-from app.schemas import ReviewResult, SortKey, Tool, ToolCreated, ToolHtml, ToolInput, ToolSaved, Visibility
+from app.schemas import ReviewResult, SortKey, Tool, ToolCreated, ToolHtml, ToolInput, ToolSaved, Visibility, WorksheetDetail
 from app.services import accounts, review_service, tool_service
 from app.services.repository import Repository, get_repository
 from app.services.tool_filter import filter_tools, is_public
+from app.worksheets import WORKSHEETS
 
 router = APIRouter(prefix="/api/tools", tags=["tools"])
 
@@ -104,6 +105,21 @@ def get_tool_html(
     if html is None:
         raise HTTPException(404, "HTML 로 올린 자료가 아닙니다.")
     return {"html": html}
+
+
+@router.get("/{tool_id}/worksheet", response_model=WorksheetDetail)
+def get_tool_worksheet(
+    tool_id: str,
+    repo: Repository = Depends(get_repository),
+    x_edit_token: Optional[str] = Header(None),
+    x_admin_key: Optional[str] = Header(None),
+    owner: Optional[str] = Depends(accounts.viewer),
+):
+    tool = _visible_tool(repo, tool_id, x_edit_token, x_admin_key, owner)
+    worksheet = WORKSHEETS.get(tool_id)
+    if worksheet is None and tool.get("lesson") is None:
+        raise HTTPException(404, "이 게임에는 학습지가 없습니다.")
+    return {**tool, "worksheet": worksheet}
 
 
 @router.get("/{tool_id}/remixes", response_model=list[Tool])

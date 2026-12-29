@@ -44,7 +44,7 @@ const modes = [
 ];
 
 // 진행 방법과 정리 질문. 자료의 memo 가 "진행 방법 정리 질문 · 질문" 형태입니다.
-function GuideNote({game}) {
+function GuideNote({game,book}) {
   const {data:tool}=useTool('studio-'+game);
   if(!tool?.memo)return null;
   const [guide,question]=tool.memo.split(' 정리 질문 · ');
@@ -56,6 +56,7 @@ function GuideNote({game}) {
     </>}
     <p>{tool.about && <b>진행 팁 </b>}{guide}</p>
     {question && <p><b>정리 질문</b> {question}</p>}
+    {tool.hasWorksheet && <Link to={`/tools/${tool.id}/sheet`} target="_blank" rel="noopener">{book?'기본 학습지 인쇄':'학습지 인쇄'}</Link>}
   </div>;
 }
 
@@ -83,7 +84,7 @@ function Setup({host,game,code,enter,busy,book,setBook,onPrep}) {
       <small>{host?info[1]:'학생 참가'}</small>
       {host ? <>
         <div className="ar-title"><h1>{info[0]}</h1><p>{info[2]}</p></div>
-        <GuideNote game={game}/>
+        <GuideNote game={game} book={book}/>
       </> : <>
         <h1>게임 참가</h1>
         <p>모둠전은 대표 한 명만 접속하세요.</p>

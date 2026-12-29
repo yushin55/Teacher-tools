@@ -68,6 +68,7 @@ export const api = {
   // 수업 도구
   getTools: () => request('/api/tools').then((tools) => tools.map(withCard)),
   getTool: (toolId, auth) => request(`/api/tools/${id(toolId)}`, { headers: authHeaders(auth), login: true }).then(withCard),
+  getToolWorksheet: (toolId, auth) => request(`/api/tools/${id(toolId)}/worksheet`, { headers: authHeaders(auth), login: true }),
   getToolHtml: (toolId, auth) => request(`/api/tools/${id(toolId)}/html`, { headers: authHeaders(auth), login: true }),
   countUse: (toolId) => request(`/api/tools/${id(toolId)}/use`, { method: 'POST' }).then(withCard),
   countView: (toolId) => request(`/api/tools/${id(toolId)}/view`, { method: 'POST' }),

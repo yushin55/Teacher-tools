@@ -109,6 +109,9 @@ function GameRun({ id }) {
           {(tool?.standard || tool?.objective || tool?.unit) &&
             <button type="button" className="btn btn--line btn--sm" onClick={()=>goal.current.showModal()}>수업 목표</button>}
           {tool && canAssess(tool) && <Link to={`/assess/${id}`} className="btn btn--line btn--sm">평가표</Link>}
+          {tool?.hasWorksheet && <Link to={`/tools/${id}/sheet`} target="_blank" rel="noopener" className="btn btn--line btn--sm">
+            {custom || rounds?.length ? '기본 학습지 인쇄' : '학습지 인쇄'}
+          </Link>}
           {hasRulesVideo(game) && <button type="button" className="btn btn--line btn--sm" onClick={() => setRules(true)}>소개 영상</button>}
           {supportsBook(id) && <StrategyBook key={id} id={id} book={custom} onApply={(value) => {
             setCustom(value);
