@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { adaptStrategy, books, fromPage, supportsBook } from '../src/lessons/strategy.js';
+import { quizFromPages } from '../src/lessons/bookQuiz.js';
 
 test('press groups consecutive sentences into passages of three or four', () => {
   const id = 'studio-press';
@@ -26,7 +27,7 @@ test('groups are read from lists and sentences without repeating items', () => {
 });
 
 test('classroom HTML receives escaped rounds for supported games only', () => {
-  const html = '<script>const stories = [];\nstart();\n</script>';
+  const html = '<script>const stories = [];\nenter();\n</script>';
   const book = { rounds: [['첫째', '</script><b>', '셋째']] };
   const lesson = adaptStrategy(html, 'studio-press', book);
   assert.notEqual(lesson, html);
@@ -34,4 +35,23 @@ test('classroom HTML receives escaped rounds for supported games only', () => {
   assert.equal(adaptStrategy(html, 'studio-coast', book), html);
   assert.equal(adaptStrategy(html, 'studio-press', null), html);
   assert.ok(!supportsBook('studio-toString') && Object.keys(books).every((key) => supportsBook('studio-' + key)));
+});
+
+test('PDF review questions use only selected pages and attach to each studio game', () => {
+  const pages = [
+    { page: 4, text: '물질의 상태는 온도에 따라 달라진다. 물을 가열하면 액체가 수증기로 변한다.' },
+    { page: 5, text: '냉각 과정에서는 입자의 운동이 느려진다. 액화로 물방울이 생기고 응고하면 얼음이 된다.' },
+  ];
+  const quiz = quizFromPages(pages);
+  assert.match(quiz, /PDF 쪽: 4\n문제: .*□.*\n정답:/);
+  assert.match(quiz, /PDF 쪽: 5\n문제: .*□.*\n정답:/);
+  for (const row of quiz.split('\n\n')) {
+    const [page, prompt, answer] = row.split('\n').map((line) => line.split(': ')[1]);
+    assert.ok(pages.find((sheet) => sheet.page === Number(page)).text.includes(prompt.replace('□', answer)));
+  }
+  const html = '<script>let bookReview = [];\nenter();\n</script>';
+  const book = { quiz: true, rounds: [{ page: 4, prompt: '</script> □', options: ['answer'], answer: 0 }] };
+  assert.match(adaptStrategy(html, 'studio-timeline', book), /bookReview = \[/);
+  assert.equal(adaptStrategy(html, 'studio-signal', book).split('</script>').length, 2);
+  assert.equal(adaptStrategy(html, 'whose-side', book), html);
 });
