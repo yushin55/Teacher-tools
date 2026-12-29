@@ -5,8 +5,10 @@ import Author from '../components/Author';
 import Cover from '../components/Cover';
 import GameAbout from '../components/GameAbout';
 import GameFacts from '../components/GameFacts';
+import LessonPlan from '../components/LessonPlan';
 import { LearningGoal } from '../components/CurriculumPicker';
 import RulesVideo from '../arena/RulesVideo';
+import { screenOnly } from '../arena/Games';
 import { hasRulesVideo } from '../arena/rulesScripts';
 import { BookmarkIcon } from '../components/Icons';
 import ReviewBox from '../components/ReviewBox';
@@ -14,6 +16,7 @@ import RunButton from '../components/RunButton';
 import VisibilityButton from '../components/VisibilityButton';
 import { STATUS_LABEL } from '../constants/filters';
 import { useSavedTools } from '../hooks/useSavedTools';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { useTool } from '../hooks/useTool';
 import { api } from '../lib/api';
 import { countView } from '../lib/counts';
@@ -35,6 +38,8 @@ function ToolDetail({ id }) {
   const { saved, toggle: toggleSave } = useSavedTools();
   const [status, setStatus] = useState('');
 
+  usePageTitle(tool?.title);
+
   const token = getToken(id);
   const isMine = Boolean(tool?.mine);
   const published = tool?.status === 'published' && !tool.private; // 다른 사람도 볼 수 있는 상태
@@ -44,7 +49,7 @@ function ToolDetail({ id }) {
     if (published && !isMine) countView(id);
   }, [id, published, isMine]);
 
-  if (loading) return <div className="container page"><div className="empty">불러오는 중입니다…</div></div>;
+  if (loading) return <div className="container page"><div className="empty">불러오는 중입니다</div></div>;
   if (error || !tool) {
     return (
       <div className="container page">
@@ -81,13 +86,13 @@ function ToolDetail({ id }) {
   return (
     <div className="container page">
       <nav className="breadcrumb" aria-label="위치">
-        <Link to="/main">← 공유 자료실</Link>
+        <Link to="/main">게임 수업</Link>
       </nav>
 
       {isMine && (
         <div className={`owner-box owner-box--${tool.status}`}>
           <div className="owner-box__text">
-            <strong>내가 올린 자료 · {tool.private ? '비공개' : STATUS_LABEL[tool.status]}</strong>
+            <strong>내가 올린 자료, {tool.private ? '비공개' : STATUS_LABEL[tool.status]}</strong>
             <span>
               {tool.private && '나만 볼 수 있습니다. 목록과 프로필에 나오지 않고, 링크로도 열리지 않습니다. '}
               {tool.status === 'pending' && '점검에서 확인이 필요한 항목이 있어 운영자가 확인한 뒤 공개됩니다.'}
@@ -118,16 +123,18 @@ function ToolDetail({ id }) {
         </div>
         <div className="spot__info">
           <div className="detail__meta">
-            <span>{toolLevels(tool).join(' · ')} / {toolSubjects(tool).join(' · ')}</span>
+            <span>{toolLevels(tool).join(', ')} {toolSubjects(tool).join(', ')}</span>
             {isLinkTool(tool) ? linkHost(tool.url) : tool.hasHtml ? '바로 실행' : '예시 자료'}
           </div>
           <h1 className="detail__title">{tool.title}</h1>
           <p className="detail__desc">{tool.about?.story || tool.desc}</p>
           <p className="detail__by">
-            <strong><Author tool={tool} /></strong> · {tool.createdAt.slice(0, 10)}{!isGame && ` · 사용 ${formatCount(tool.uses)}회`}
+            <strong><Author tool={tool} /></strong>, {tool.createdAt.slice(0, 10)}{!isGame && `, 사용 ${formatCount(tool.uses)}회`}
           </p>
           {isGame && <GameFacts tool={tool}/>}
-          {id.startsWith('studio-') && <p className="note">개인전은 40명, 모둠전은 12모둠까지 함께할 수 있습니다.</p>}
+          {id.startsWith('studio-') && <p className="note">{screenOnly.includes(id.slice(7))
+            ? '교실 화면 하나로 함께 하는 게임입니다. 학생 기기는 필요 없습니다.'
+            : '교실 화면 하나로 하거나 학생 기기로 접속합니다. 개인전은 40명, 모둠전은 12모둠까지 함께할 수 있습니다.'}</p>}
           <div className="spot__actions">
             {(tool.hasHtml || tool.url) && <RunButton tool={tool} onUsed={setTool} onMessage={setStatus} />}
             {published && <>
@@ -147,13 +154,15 @@ function ToolDetail({ id }) {
           </div>
 
           {tool.hasHtml && games.some((game) => game.id === id) && (
-            <Link className="lesson-link" to={`/lesson?game=${id}`}>교과서 PDF로 이 게임 맞춤 설정 →</Link>
+            <Link className="lesson-link" to={`/lesson?game=${id}`}>교과서 PDF로 이 게임 맞춤 설정하기</Link>
           )}
-          {supportsBook(id) && <p className="note"><strong>교과서 연동</strong> · ‘게임 입장’에서 교과서 PDF를 읽거나 내용을 적으면 {books[id.slice(7)].result}으로 바꿀 수 있습니다.</p>}
-          <GameAbout tool={tool}/>
-          <LearningGoal tool={tool}/>
-          {(isGame || tool.assessment) && <AssessmentInfo tool={tool}/>}
-          {tool.memo && (
+          {supportsBook(id) && <p className="note"><strong>교과서 연동</strong> ‘게임 입장’에서 교과서 PDF와 쪽 범위를 고르면 {books[id.slice(7)] ? books[id.slice(7)].result + '이나 교과서 확인 문제를 연결할 수 있습니다.' : '본편 뒤에 교과서 확인 문제를 추가할 수 있습니다.'}</p>}
+          {!tool.lesson && <>
+            <GameAbout tool={tool}/>
+            <LearningGoal tool={tool}/>
+            {(isGame || tool.assessment) && <AssessmentInfo tool={tool}/>}
+          </>}
+          {tool.memo && !tool.lesson && (
             <section className="detail__tip">
               <h2>수업 활용 팁</h2>
               <p>{tool.memo}</p>
@@ -161,11 +170,21 @@ function ToolDetail({ id }) {
           )}
           {tool.original && (
             <p className="detail__origin">
-              원작 · <Link to={`/tools/${tool.original.id}`}>{tool.original.title}</Link> ({tool.original.author})
+              원작 <Link to={`/tools/${tool.original.id}`}>{tool.original.title}</Link> ({tool.original.author})
             </p>
           )}
         </div>
       </div>
+      {tool.lesson && <>
+        <LessonPlan tool={tool} />
+        <div className="detail__more">
+          <div><GameAbout tool={tool}/></div>
+          <div>
+            <LearningGoal tool={tool}/>
+            <AssessmentInfo tool={tool}/>
+          </div>
+        </div>
+      </>}
     </div>
   );
 }
