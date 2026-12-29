@@ -1,13 +1,15 @@
 """데이터 저장소. 읽고 쓰기만 하고, 규칙(점검·키 확인)은 tool_service.py 에 둡니다.
 
 - Firebase 키가 있으면 FirestoreRepository (실제 DB)
-- 없으면 LocalRepository (개인 업로드와 조회·저장·플레이 수는 SQLite, 베타 신청은 메모리)
+- 없으면 LocalRepository (개인 업로드와 조회·저장·플레이 수, 베타 신청과 도입 문의까지 SQLite)
 
 Firestore 컬렉션
   tools         수업 도구 (문서 id = 도구 id). 목록을 가볍게 하려고 HTML 은 따로 저장
   tool_html     수업 도구 HTML { html }
   faqs          자주 묻는 질문
   beta_signups  베타 신청 이메일
+  inquiries     학교 도입 문의
+  posts         AI 교육 글 (강의 영상 · 교육 자료). 예시 글은 app/sample_posts.py 에 있고 DB 에 넣지 않습니다
 """
 
 import copy
@@ -18,9 +20,15 @@ from contextlib import closing
 from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Optional, Protocol
+from uuid import uuid4
 
 from app import seed_data
 from app.firebase import get_db
+from app.sample_posts import SAMPLE_POSTS
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
 class Repository(Protocol):
@@ -33,6 +41,12 @@ class Repository(Protocol):
     def increment(self, tool_id: str, field: str, by: int = 1) -> Optional[dict]: ...
     def list_faqs(self) -> list[dict]: ...
     def add_beta_signup(self, email: str) -> None: ...
+    def add_inquiry(self, doc: dict) -> None: ...
+    def list_contacts(self) -> dict: ...
+    def list_posts(self) -> list[dict]: ...
+    def get_post(self, post_id: str) -> Optional[dict]: ...
+    def save_post(self, post: dict) -> None: ...
+    def delete_post(self, post_id: str) -> None: ...
 
 
 class MemoryRepository:
@@ -41,6 +55,8 @@ class MemoryRepository:
         self._html = dict(seed_data.SAMPLE_HTML)
         self._faqs = copy.deepcopy(seed_data.FAQS)
         self._beta: list[dict] = []
+        self._inquiries: list[dict] = []
+        self._posts: dict[str, dict] = {}
 
     def list_tools(self) -> list[dict]:
         return list(self._tools.values())
@@ -79,7 +95,25 @@ class MemoryRepository:
         return sorted(self._faqs, key=lambda f: f.get("order", 0))
 
     def add_beta_signup(self, email: str) -> None:
-        self._beta.append({"email": email, "createdAt": datetime.now(timezone.utc).isoformat()})
+        self._beta.append({"email": email, "createdAt": _now()})
+
+    def add_inquiry(self, doc: dict) -> None:
+        self._inquiries.append({**doc, "createdAt": _now()})
+
+    def list_contacts(self) -> dict:
+        return {"inquiries": self._inquiries[::-1], "beta": self._beta[::-1]}
+
+    def list_posts(self) -> list[dict]:
+        return [*SAMPLE_POSTS.values(), *self._posts.values()]
+
+    def get_post(self, post_id: str) -> Optional[dict]:
+        return SAMPLE_POSTS.get(post_id) or self._posts.get(post_id)
+
+    def save_post(self, post: dict) -> None:
+        self._posts[post["id"]] = post
+
+    def delete_post(self, post_id: str) -> None:
+        self._posts.pop(post_id, None)
 
 
 class LocalRepository(MemoryRepository):
@@ -92,6 +126,9 @@ class LocalRepository(MemoryRepository):
         with closing(sqlite3.connect(path)) as db:
             db.execute("CREATE TABLE IF NOT EXISTS uploads (id TEXT PRIMARY KEY, doc TEXT, html TEXT)")
             db.execute("CREATE TABLE IF NOT EXISTS counts (id TEXT, field TEXT, n INTEGER, PRIMARY KEY (id, field))")
+            db.execute("CREATE TABLE IF NOT EXISTS contacts (kind TEXT, key TEXT, doc TEXT, PRIMARY KEY (kind, key))")
+            db.execute("CREATE TABLE IF NOT EXISTS posts (id TEXT PRIMARY KEY, doc TEXT)")
+            self._posts = {post_id: json.loads(doc) for post_id, doc in db.execute("SELECT id,doc FROM posts")}
             for tool_id, field, n in db.execute("SELECT id,field,n FROM counts"):
                 if tool_id in self._tools:
                     self._tools[tool_id][field] = n
@@ -156,11 +193,37 @@ class LocalRepository(MemoryRepository):
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("DELETE FROM uploads WHERE id=?", (tool_id,))
 
+    def save_post(self, post):
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("INSERT OR REPLACE INTO posts VALUES (?,?)", (post["id"], json.dumps(post)))
+        super().save_post(post)
+
+    def delete_post(self, post_id):
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("DELETE FROM posts WHERE id=?", (post_id,))
+        super().delete_post(post_id)
+
+    def _contact(self, kind, key, doc):
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("INSERT OR REPLACE INTO contacts VALUES (?,?,?)", (kind, key, json.dumps({**doc, "createdAt": _now()})))
+
+    def add_beta_signup(self, email):
+        self._contact("beta", email.lower(), {"email": email})
+
+    def add_inquiry(self, doc):
+        self._contact("inquiries", uuid4().hex, doc)
+
+    def list_contacts(self):
+        with closing(sqlite3.connect(self.path)) as db:
+            rows = [(kind, json.loads(doc)) for kind, doc in db.execute("SELECT kind,doc FROM contacts")]
+        rows.sort(key=lambda row: row[1]["createdAt"], reverse=True)
+        return {name: [doc for kind, doc in rows if kind == name] for name in ("inquiries", "beta")}
+
 
 # 기본 게임의 소개 글은 HTML 처럼 코드가 원본입니다. DB 에 올려 둔 예전 글이 나오지 않게 덮어씁니다.
 # 조회·저장·플레이 수와 공개 상태는 DB 값을 그대로 둡니다.
 _BUILTIN_TEXT = {
-    t["id"]: {k: t[k] for k in ("title", "desc", "memo", "summary", "about", "players", "minutes") if k in t}
+    t["id"]: {k: t[k] for k in ("title", "desc", "memo", "summary", "about", "lesson", "standardKey", "players", "minutes") if k in t}
     for t in seed_data.TOOLS if t["id"] in seed_data.SAMPLE_HTML
 }
 
@@ -233,6 +296,32 @@ class FirestoreRepository:
         self.db.collection("beta_signups").document(email.lower()).set(
             {"email": email, "createdAt": firestore.SERVER_TIMESTAMP}
         )
+
+    def add_inquiry(self, doc: dict) -> None:
+        from firebase_admin import firestore
+
+        self.db.collection("inquiries").add({**doc, "createdAt": firestore.SERVER_TIMESTAMP})
+
+    def list_contacts(self) -> dict:
+        def rows(name):
+            docs = self.db.collection(name).order_by("createdAt", direction="DESCENDING").limit(200).stream()
+            return [{**d, "createdAt": d["createdAt"].isoformat() if d.get("createdAt") else ""} for d in (doc.to_dict() for doc in docs)]
+        return {"inquiries": rows("inquiries"), "beta": rows("beta_signups")}
+
+    def list_posts(self) -> list[dict]:
+        return [*SAMPLE_POSTS.values(), *({**doc.to_dict(), "id": doc.id} for doc in self.db.collection("posts").stream())]
+
+    def get_post(self, post_id: str) -> Optional[dict]:
+        if post_id in SAMPLE_POSTS:
+            return SAMPLE_POSTS[post_id]
+        doc = self.db.collection("posts").document(post_id).get()
+        return {**doc.to_dict(), "id": doc.id} if doc.exists else None
+
+    def save_post(self, post: dict) -> None:
+        self.db.collection("posts").document(post["id"]).set({k: v for k, v in post.items() if k != "id"})
+
+    def delete_post(self, post_id: str) -> None:
+        self.db.collection("posts").document(post_id).delete()
 
 
 @lru_cache
