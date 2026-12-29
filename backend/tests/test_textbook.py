@@ -2,6 +2,7 @@ import pytest
 
 from app import vertex
 from app.routers.arena import rooms
+from app.strategy_games import GAMES
 
 CASE = """제목: 젖은 창문
 상황: 추운 아침 교실 창문 안쪽에 물방울이 맺혔다.
@@ -73,3 +74,54 @@ def test_textbook_draft(client, monkeypatch):
     assert client.post("/api/textbook/words/draft", json=page).json()["text"] == BOOKS["words"]
     assert "[고칠 점]" in prompts[1]
     assert client.post("/api/textbook/vault/draft", json=page).status_code == 404
+
+
+QUIZ = "PDF 쪽: 4\n문제: 물이 수증기로 바뀌는 현상을 □라고 한다.\n정답: 기화\n오답: 응고 / 액화 / 융해"
+
+
+def test_quiz_can_be_applied_to_each_builtin_game(client):
+    for game, *_ in GAMES:
+        result = client.post(f"/api/textbook/{game}", json={"quiz": True, "text": QUIZ})
+        assert result.is_success
+        data = result.json()
+        assert data["quiz"] and data["total"] == 1
+        row = data["rounds"][0]
+        assert row["page"] == 4 and row["options"][row["answer"]] == "기화"
+    assert client.post("/api/textbook/whose-side", json={"quiz": True, "text": QUIZ}).status_code == 422
+    repeated = QUIZ.replace("응고", "기화")
+    assert client.post("/api/textbook/signal", json={"quiz": True, "text": repeated}).status_code == 422
+
+
+@pytest.mark.parametrize("game", ["vault", "coast", "words", "chain", "wilt"])
+def test_live_quiz_follows_game_and_counts_toward_score(client, game):
+    host = client.post("/api/arena", json={"game": game, "mode": "solo", "book": QUIZ, "book_quiz": True}).json()
+    base = "/api/arena/" + host["code"]
+    token = client.post(base+"/join", json={"name": "달"}).json()["token"]
+    state = host["state"]
+
+    def control(action):
+        result = client.post(base+"/control", json={"token": host["token"], "phase": state["phase"],
+                                                   "index": state["index"], "action": action})
+        assert result.is_success, result.text
+        return result.json()
+
+    state = control("start")
+    assert state["book"] and not state["quiz"]
+    if game == "chain":
+        state = control("finish")
+    else:
+        while not state["quiz"]:
+            state = control("reveal")
+            state = control("next")
+    assert state["phase"] == "play" and state["total"] == state["index"]
+    assert state["problem"]["page"] == 4 and "correct" not in state["problem"]
+    pick = state["problem"]["options"].index("기화")
+    result = client.post(base+"/answer", json={"token": token, "index": state["index"], "picks": [pick]})
+    assert result.is_success and "correct" not in result.json()["problem"]
+    state = control("reveal")
+    assert state["problem"]["correct"] == pick and state["players"][0]["gain"] == 10
+    state = control("next")
+    assert state["phase"] == "final" and state["players"][0]["points"] == 10
+    assert "PDF 4쪽" in state["log"][-1]["question"]
+    assert not control("restart")["quiz"]
+    assert control("close")["closed"]
