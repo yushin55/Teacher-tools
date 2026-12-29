@@ -6,7 +6,7 @@ from app.seed_data import TOOLS
 
 def test_strategy_collection(client):
     games = client.get("/api/tools", params={"q": "전략 게임"}).json()
-    assert len(games) == 22
+    assert len(games) == 53
     for level in ("초등", "중학교", "고등학교"):
         assert sum(game["level"] == level for game in games) >= 2
     for game in games:
@@ -19,7 +19,7 @@ def test_strategy_collection(client):
 
 def test_every_game_card_tells_what_and_how_many(client):
     games = [t for t in client.get("/api/tools").json() if t["id"].startswith("studio-") or t["id"] == "whose-side"]
-    assert len(games) == 23
+    assert len(games) == 54
     for t in games:
         assert 8 <= len(t["summary"]) <= 30 and t["minutes"]
         assert 1 <= t["players"]["min"] <= t["players"]["max"]
@@ -97,3 +97,16 @@ def test_every_strategy_game_has_a_detailed_description(client):
         about = t["about"]
         assert len(about["story"]) >= 60 and len(about["steps"]) == 4 and all(about["steps"])
         assert about["score"] and about["learn"]
+
+
+def test_every_strategy_game_connects_to_a_lesson(client):
+    """도입 질문·개념·정리 문제·활동지가 게임마다 있고, 게임 화면에도 같은 내용이 들어간다."""
+    for t in client.get("/api/tools", params={"q": "전략 게임"}).json():
+        lesson = t["lesson"]
+        assert lesson["goal"] and lesson["warmup"].endswith("?"), t["title"]
+        assert len(lesson["concepts"]) == 2 and all(c["term"] and len(c["text"]) >= 15 for c in lesson["concepts"])
+        assert lesson["check"]["q"] and lesson["check"]["a"]
+        assert 2 <= len(lesson["sheet"]["columns"]) <= 4 and 3 <= lesson["sheet"]["rows"] <= 9
+        assert t["standard"] or t["subject"] == "창체", t["title"]
+        html = client.get(f"/api/tools/{t['id']}/html").json()["html"]
+        assert json.dumps(lesson["warmup"], ensure_ascii=False)[1:-1] in html
