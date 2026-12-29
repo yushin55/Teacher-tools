@@ -43,6 +43,7 @@
 
 /* 카드 */
 .gd-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.gd-cards:has(> :nth-child(4):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); } /* 네 개면 두 개씩 두 줄 */
 .gd-card { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-decoration: none; color: inherit; }
 a.gd-card { transition: border-color .2s, transform .2s; }
 a.gd-card:hover { border-color: var(--accent); transform: translateY(-2px); }
