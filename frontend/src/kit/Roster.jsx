@@ -17,7 +17,7 @@ export default function Roster({ onClose }) {
     <dialog ref={dialog} className="roster" aria-labelledby="roster-title" onClose={onClose} onClick={(e) => e.target === dialog.current && close()}>
       <header>
         <h2 id="roster-title">우리 반</h2>
-        <button type="button" aria-label="닫기" onClick={close}>✕</button>
+        <button type="button" aria-label="닫기" onClick={close}>닫기</button>
       </header>
       <div className="kt-segment" role="group" aria-label="우리 반 정하기">
         {[['count', '인원수만'], ['names', '이름 넣기'], ['out', '오늘 결석']].map(([key, label]) => (
