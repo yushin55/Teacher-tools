@@ -1,24 +1,22 @@
-/* 영어 끝말잇기: 낱말 카드가 기차처럼 이어진다. */
-.ch-train{display:flex;flex-wrap:wrap;gap:.6em .5em;max-height:15.5em;overflow:auto;padding:.2em .2em .5em}
-.ch-train.is-all{max-height:22em;justify-content:center}
-.ch-train>div{display:grid;gap:.1em;min-width:5.4em;padding:.5em .85em;border-radius:10px;background:var(--paper);box-shadow:0 3px 0 #0000004d;text-align:left}
-.arena .ch-train strong{color:var(--ink);font-size:1.3em;line-height:1.2;font-weight:850}
-.arena .ch-train strong b{color:#c4473a}
-.arena .ch-train small{color:#4a4238;font-size:.8em;font-weight:600}
-.ch-train span{color:#7a7060;font-size:.72em}
-.ch-train .is-open{background:#24362f}
-.arena .ch-train .is-open :is(strong,small,span){color:var(--cream)}
-.arena .ch-train .is-open strong b{color:var(--gold)}
-.ch-now{display:flex;align-items:center;gap:1.1em;padding:1em;border:1px solid var(--felt-line);border-radius:12px;background:#0d1613}
-.is-mine .ch-now{border-color:var(--gold)}
-.ch-letter{flex:none;display:grid;place-items:center;width:1.5em;height:1.5em;border-radius:.25em;background:var(--gold);color:#1b1408;font-size:clamp(2.6rem,4.6vw,5rem);font-weight:900;line-height:1}
+/* 영어 끝말잇기: 지하철 노선도. 낱말의 첫 글자가 역 표시에 들어가고, 노선 색은 이은 모둠을 나타냅니다 */
+.ch-train{display:flex;flex-wrap:wrap;gap:1em 0;max-height:17em;overflow:auto;padding:.4em 0}
+.ch-train.is-all{max-height:22em}
+.ch-stop{position:relative;display:grid;grid-template-columns:auto;align-content:start;min-width:6.4em;padding:0 1.2em 0 0}
+.ch-stop::before{content:"";position:absolute;left:0;right:0;top:.85em;height:.5em;background:var(--c)}
+.ch-stop:last-child::before{right:auto;width:2em}
+.ch-stop i{position:relative;display:grid;place-items:center;box-sizing:border-box;width:2.2em;height:2.2em;border:.24em solid #1b2126;border-radius:50%;padding-top:.12em;font:800 1em/1 var(--sign);color:#10151c;background:#fff}
+.arena .ch-stop strong{margin-top:.2em;font:800 1.5em/1.2 var(--sign)}
+.ch-now{display:flex;align-items:center;gap:1.1em;padding-top:.9em;border-top:2px solid var(--key)}
+.is-mine .ch-now{margin-inline:-14px;padding:.9em 14px;color:#fff;background:var(--field)}
+.ch-letter{flex:none;display:grid;place-items:center;box-sizing:border-box;width:1.6em;height:1.6em;padding-top:.08em;border:.12em solid #1b2126;border-radius:50%;font:800 clamp(2.6rem,3.6em,7rem)/1 var(--sign);color:#1b2126;background:#fff}
 .ch-form{display:flex;gap:.6em}
-.arena .ch-form input{flex:1;min-width:0;font-size:1.5em;font-weight:800;border:2px solid var(--gold);background:#0b1210}
+.arena .ch-form input{flex:1;min-width:0;font:800 1.6em/1.2 var(--sign)}
 .ch-form button{flex:none}
 .arena .ch-help{justify-content:flex-start}
-.ar-list .is-turn{border-color:var(--gold)!important}
+.ar-list .is-turn strong{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.25em}
+@media(min-width:961px){.ar-host .ar-chain .ch-train{flex:1;align-content:flex-start;max-height:none;font-size:1.2em}.ar-host .ar-chain .ch-train.is-short{align-content:center;font-size:1.6em}.ar-host .ch-now h2{font-size:2.4em}.ar-host .ch-now p{font-size:1.25em}}
 @media(max-width:620px){
-  .ch-train{max-height:11em;font-size:.9em}
-  .ch-now{padding:.75em;gap:.8em}
-  .arena .ch-help button{flex:1;font-size:.9em;padding:.6em .4em}
+  .ch-train{max-height:12em}
+  .ch-now{gap:.8em}
+  .arena .ch-help button{flex:1;padding:.6em .4em}
 }
