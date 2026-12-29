@@ -1,0 +1,40 @@
+/* 심화 강의와 게임 공방이 함께 쓰는 화면: 강의 이름, 대화창, 종이, 파일 목록, 정리 */
+#steps{gap:26px;font-size:20px}#steps em{margin-left:auto;font-style:normal;font-weight:800;color:#17233a}
+.pg{position:absolute;inset:0;opacity:0;transition:opacity .22s;pointer-events:none}.pg.on{opacity:1}
+.lit{outline:4px solid #e2571f;outline-offset:4px;border-radius:6px}
+/* 파란 화면: 첫 장면, 강의 이름, 끝 장면. 강의가 어려워질수록 짙어집니다 */
+.blue{position:absolute;inset:0;padding:0 0 0 64px;color:#fff;background:#1262c4;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.blue h1{width:760px;font-size:100px;line-height:1.14;font-weight:850;letter-spacing:-.055em}
+.blue .no{margin-bottom:14px;font-size:40px;font-weight:750;color:#cfe2fa}.blue .no em{margin-left:16px;padding:5px 16px 7px;font-size:28px;font-style:normal;color:#17233a;background:#ffe169;border-radius:6px}
+.blue .goal{margin-top:26px;font-size:36px;font-weight:600;color:#cfe2fa}
+.blue ol{padding:0;list-style:none;font-size:54px;line-height:1.36;font-weight:800;letter-spacing:-.05em}.blue li{opacity:.28;transition:opacity .3s}.blue li.on{opacity:1}
+.blue small{margin-top:14px;font-size:19px;font-weight:550;color:#bcd6f6}
+/* 강의 목록 */
+.list{display:grid;grid-template-rows:repeat(7,1fr);height:100%;padding:8px 34px}
+.list div{display:flex;align-items:center;gap:26px;font-size:34px;font-weight:750;letter-spacing:-.04em;border-top:2px solid #dbe4ef;opacity:.25;transition:opacity .3s}.list div:first-child{border:0}.list div.on{opacity:1}
+.list i{width:28px;font-style:normal;color:#1262c4}.list em{margin-left:auto;font-size:26px;font-style:normal;color:#5b6b85}
+/* 정리 */
+.wrap h2{flex:1;display:flex;align-items:center;padding:0 40px;font-size:54px;line-height:1.3;font-weight:850;letter-spacing:-.05em}
+.wrap p{height:176px;padding:28px 40px;font-size:33px;line-height:1.35;font-weight:700;letter-spacing:-.04em;background:#fff2b8;opacity:0;transition:opacity .3s}.wrap p.on{opacity:1}.wrap p b{display:block;margin-bottom:8px;font-size:24px;color:#8a5a00}
+/* 대화창 */
+.log{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:18px 24px;overflow:hidden;font-size:26px;line-height:1.45;font-weight:560}
+.log>*{animation:up .25s}@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.log .me{position:relative;align-self:flex-start;max-width:94%;padding:11px 18px;white-space:pre-line;background:#dfeaf7;border-radius:8px}.log .ai{padding:0 4px;white-space:pre-line}.log .note{align-self:center;font-size:21px;color:#6b7b94}
+.box{margin:0 22px 20px;padding:14px 18px 12px;border:2px solid #93a6bf;border-radius:8px}.box p{min-height:40px;font-size:27px;line-height:1.45;font-weight:560;white-space:pre-line}
+.bar{display:flex;align-items:center;gap:14px;margin-top:10px;font-size:21px;font-weight:650;color:#44546d}.bar i{font-size:32px;line-height:30px;font-style:normal;font-weight:500}.bar span{padding:3px 12px 5px;background:#e9eff8;border-radius:6px}.bar em{margin-left:auto;padding:7px 22px 9px;font-style:normal;font-weight:750;color:#fff;background:#1262c4;border-radius:6px}
+.thumb{width:212px;height:112px;margin-bottom:8px;overflow:hidden;border:2px solid #93a6bf}.thumb iframe{width:890px;height:470px;border:0;transform:scale(.238);transform-origin:0 0}
+.menu{position:absolute;z-index:3;padding:8px;background:#fff;border:2px solid #93a6bf;border-radius:8px;font-size:25px;font-weight:700;opacity:0;transition:opacity .15s}.menu.on{opacity:1}.menu div{padding:9px 16px;border-radius:6px}.menu small{margin-left:14px;font-size:22px;font-weight:550;color:#5b6b85}
+.undo{position:absolute;right:-58px;top:4px;width:44px;height:44px;padding:8px;background:#fff;border:2px solid #93a6bf;border-radius:8px;opacity:0;transition:opacity .2s}.undo.on{opacity:1}
+.ask b{display:block;margin-bottom:10px;font-size:27px}.ask div{margin-top:8px;padding:10px 18px;border:2px solid #b9c8dc;border-radius:8px;font-size:25px;font-weight:650}
+/* 종이: 부탁서, 계획, 규칙 */
+.paper ul{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:10px 36px;list-style:none;font-size:30px;line-height:1.3;font-weight:620;letter-spacing:-.035em}
+.paper li{display:flex;gap:24px;margin:0 -14px;padding:3px 14px;opacity:0;transition:opacity .3s}.paper li.on{opacity:1}.paper li>b{flex:none;width:170px;font-weight:800;color:#1262c4}
+.paper.free li>b{width:auto}.paper li.cut span{color:#8292aa;text-decoration:line-through 3px #c4321f}.paper h3{padding:22px 36px 0;font-size:33px;font-weight:850}
+.memo{position:absolute;left:500px;top:428px;width:412px;padding:14px 20px;font-size:26px;line-height:1.4;font-weight:650;background:#fff2b8;border:2px solid #d9b13b;opacity:0;transition:opacity .2s}.memo.on{opacity:1}
+/* 파일 목록 */
+.files{flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:0 46px;font-size:34px;font-weight:700}.files div{display:flex;align-items:center;gap:20px;align-self:flex-start;padding:8px 18px 8px 10px;opacity:0;transition:opacity .3s}.files div.on{opacity:1}.files small{font-size:25px;font-weight:600;color:#5b6b85}
+/* 코드와 엑셀 */
+.code ol{flex:1;padding:10px 0;list-style:none;counter-reset:n;font:560 21.5px/34px Consolas,Pretendard,monospace;letter-spacing:-.03em;white-space:pre;color:#17233a}.code li{padding-right:10px;counter-increment:n}.code li::before{content:counter(n);display:inline-block;width:44px;margin-right:16px;text-align:right;color:#a3b1c6}
+.code .dim{color:#8292aa}.code .q{background:#fff8dc}.code .sel{background:#bcd8fb}.code .ans{color:#c4321f;font-weight:800}
+.sheet table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:23px;font-weight:600;letter-spacing:-.04em}.sheet td,.sheet th{height:51px;padding:0 10px;border:1px solid #c5d0de;text-align:left;white-space:nowrap;overflow:hidden}.sheet th{height:36px;font-size:18px;text-align:center;color:#5b6b85;background:#eef2f7}.sheet th:first-child{width:46px}.sheet th:nth-child(2){width:372px}.sheet .sel td{background:#d7ecdd}
+.files svg{flex:none}
