@@ -93,7 +93,7 @@ export default function LessonPage() {
   return (
     <div className="container page lesson">
       <div className="page-head">
-        <Link className="muted" to="/main">← 공유 자료실</Link>
+        <Link className="muted" to="/main">게임 수업으로</Link>
         <h1>교과서로 수업 준비</h1>
         <p>수학 교과서에서 오늘 배운 내용을 찾아 게임에 적용합니다. PDF는 이 브라우저에서만 읽습니다.</p>
       </div>
@@ -104,7 +104,7 @@ export default function LessonPage() {
             <input ref={input} type="file" accept=".pdf,application/pdf" disabled={busy}
               onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
             <strong>{book?.name || '교과서 PDF 선택'}</strong>
-            <span>{book ? `총 ${book.total}쪽 · 파일 바꾸기` : '텍스트가 있는 PDF · 최대 150MB'}</span>
+            <span>{book ? `총 ${book.total}쪽, 파일 바꾸기` : '텍스트가 있는 PDF, 최대 150MB'}</span>
           </label>
           {book && <>
             <div className="lesson-range">
@@ -118,7 +118,7 @@ export default function LessonPage() {
             <p className="note">PDF 순서 기준으로 처음 10쪽을 자동 분석합니다. 한 번에 최대 20쪽까지 선택하세요.</p>
             {!rangeOK && <p role="alert">1~{book.total}쪽 사이에서 연속된 1~20쪽을 지정해 주세요.</p>}
           </>}
-          {busy && <p role="status">교과서를 읽고 있습니다…</p>}
+          {busy && <p role="status">교과서를 읽고 있습니다</p>}
           {error && <p role="alert" className="status--error">{error}</p>}
           <details>
             <summary>스캔본이거나 직접 입력하려면</summary>
