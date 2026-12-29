@@ -62,8 +62,8 @@ export function stage(scenes, acts, open, frown = {}) {
   window.go = (name, times, voice, end) => {
     cues = times; talked = end; began = now(); const cap = $('#cap');
     scenes[name].lines.forEach(async ([text, , m], i) => { await at(i, i ? -80 : 0); cap.textContent = text.replace(/([’.,])(?=[가-힣])/g, '$1\u2060'); mood = m; });
-    setInterval(() => $('#tick').classList.toggle('on'), 30);
-    (function frame() { const t = (now() - began) / 1000; cat(1 + t, voice[Math.floor(t * 25)] ?? 0, mood); requestAnimationFrame(frame); })();
+    // 영상이 1초에 25장이므로 그만큼만 그립니다. 더 그리면 화면 받기가 밀립니다
+    let drawn = -1; (function frame() { const t = (now() - began) / 1000, k = Math.floor(t * 25); if (k !== drawn) { drawn = k; cat(1 + t, voice[k] ?? 0, mood); $('#tick').classList.toggle('on'); } requestAnimationFrame(frame); })();
     Promise.resolve(acts[name]?.()).catch((e) => { window.failed = String(e.stack); });
     return performance.timeOrigin + performance.now();
   };
