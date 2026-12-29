@@ -23,7 +23,7 @@ function draw(){
   bind('num',n=>{
     if(n===target)return found();
     misses.push(n);scene.sync();scene.miss(n);
-    $('status').textContent='이 탑은 조용합니다. 다른 후보를 검토하세요.';
+    nope(n+'번 탑은 신호를 보내지 않았어요. 2점이 깎였습니다.');
   });
   scene.sync();
 }
@@ -35,7 +35,7 @@ function found(){
     score+=points;
     hud(progress(round,3,score));
     verdict='right';
-    outcome('신호탑 '+target+'번 · +'+points+'점<br>'+clues.map(c=>c[1]).join(' · '),round===2,()=>{
+    outcome('+'+points+'점 · 신호탑 '+target+'번만 모든 단서에 맞습니다.<br>'+clues.map(c=>c[1]).join(' · '),round===2,()=>{
       if(++round===3) finish('신호 3개 복구 · '+score+'점','홀짝과 3으로 나눈 나머지가 같으면 6씩 떨어진 수가 남아요. 범위를 더하면 하나만 남습니다.');
       else begin();
     });
