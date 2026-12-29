@@ -3,6 +3,7 @@
 실행 (backend 폴더에서):  pytest
 """
 
+from tests.conftest import ADMIN_KEY
 
 
 def test_health(client):
@@ -61,9 +62,15 @@ def test_faqs(client):
     assert [f["order"] for f in faqs] == sorted(f["order"] for f in faqs)
 
 
-def test_beta_signup_validates_email(client):
-    assert client.post("/api/beta", json={"email": "teacher@school.kr"}).status_code == 201
-    assert client.post("/api/beta", json={"email": "not-an-email"}).status_code == 422
+def test_beta_signup_keeps_school_subject_and_promised_downloads(client):
+    body = {"email": "teacher@school.kr", "school": " 새봄중학교 ", "subject": "수학"}
+    assert client.post("/api/beta", json=body).status_code == 201
+    for bad in ({"email": "not-an-email"}, {"school": "  "}, {"school": "가" * 81}, {"subject": ""}):
+        assert client.post("/api/beta", json={**body, **bad}).status_code == 422
+    assert client.post("/api/beta", json={"email": "teacher@school.kr"}).status_code == 422
+    rows = client.get("/api/admin/contacts", headers={"X-Admin-Key": ADMIN_KEY}).json()["beta"]
+    assert [{k: v for k, v in row.items() if k != "createdAt"} for row in rows] == [
+        {"email": "teacher@school.kr", "school": "새봄중학교", "subject": "수학", "freeDownloads": 3}]
 
 
 def test_school_inquiry_is_checked_and_only_admin_reads_it(client):
@@ -78,11 +85,11 @@ def test_local_storage_keeps_contacts_after_restart(tmp_path):
     from app.services.repository import LocalRepository
     repo = LocalRepository(tmp_path / "a.sqlite3")
     repo.add_inquiry({"name": "김하늘", "school": "새봄중학교", "email": "a@b.kr"})
-    repo.add_beta_signup("T@school.kr")
-    repo.add_beta_signup("t@school.kr")
+    repo.add_beta_signup({"email": "T@school.kr", "school": "새봄중학교", "subject": "수학"})
+    repo.add_beta_signup({"email": "t@school.kr", "school": "새봄중학교", "subject": "과학"})
     saved = LocalRepository(tmp_path / "a.sqlite3").list_contacts()
     assert saved["inquiries"][0]["school"] == "새봄중학교" and saved["inquiries"][0]["createdAt"]
-    assert [row["email"] for row in saved["beta"]] == ["t@school.kr"]
+    assert [(row["email"], row["subject"]) for row in saved["beta"]] == [("t@school.kr", "과학")]
 
 
 def test_ai_without_key_returns_503(client):
