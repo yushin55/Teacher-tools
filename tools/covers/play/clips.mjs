@@ -24,7 +24,7 @@ export default {
   ] },
   relay: { seed: 1, beats: [
     go(``, 1900),
-    go(`for(const t of ['두 수의 합은','두 수의 차는','파란 열쇠가 더']){await point(txt(t));await sleep(450)}`),
+    go(`for(const t of ['두 수의 합','두 수의 차','파란 열쇠가 더']){await point(txt(t));await sleep(450)}`),
     go(`await point(d('option',2));await sleep(500);await point(d('option',3))`, 900),
     go(`await tap(d('option',3));await sleep(700);await tap('#commit');away()`, 300),
     go(``, 3600),
@@ -51,7 +51,7 @@ export default {
     go(`await tap(d('answer',2));away()`, 3400),
   ] },
   council: { seed: 1, beats: [
-    go(`for(const t of ['교통 위원회','환경 위원회','복지 위원회']){await point(txt(t));await sleep(300)}`),
+    go(`await point('.cn-row.is-sum');await sleep(1200)`),
     go(`await tap(d('project',0))`, 1500),
     go(`await tap(d('project',3));await sleep(800);await tap(d('project',5))`, 1200),
     go(`for(const i of [0,1,2]){await tap(d('vote',i));await sleep(250)}`),
@@ -71,7 +71,7 @@ export default {
     go(`await tap('#reveal');away()`, 5200),
   ] },
   drawer: { seed: 1, beats: [
-    go(`await point(txt('서랍 안'));await sleep(700);await point(txt('서랍 밖'))`, 900),
+    go(`await point(txt('같은 서랍에 든 동물'));await sleep(700);await point(txt('이 서랍에 넣지 않은 동물'))`, 900),
     go(`await point(txt('다리가 4개다'))`, 1500),
     go(`for(const i of [3,4]){await tap(d('pick',i));await sleep(500)}`),
     go(`await tap('#commit');away()`, 3600),
@@ -79,7 +79,7 @@ export default {
   words: { seed: 1, beats: [
     go(``, 2200),
     go(`for(const i of [3,4,6]){await point(txt(['rice','cheese','bread'][[3,4,6].indexOf(i)]));await sleep(350)}away()`),
-    go(`document.getElementById('skip').click()`, 2200),
+    go(`el('#skip')?.click()`, 2200),
     go(`for(const i of [3,4,6]){await tap(d('pick',i));await sleep(350)}`),
     go(`await tap('#commit');away()`, 3400),
   ] },
@@ -97,7 +97,7 @@ export default {
   ] },
   atoll: { seed: 1, beats: [
     go(`await point(d('pick',6))`, 1500),
-    go(`await point(txt('에서 3칸'));await sleep(500);await point(d('pick',6));await sleep(300);await point(d('pick',3))`, 700),
+    go(`await point('.at-clue');await sleep(500);await point(d('pick',6));await sleep(300);await point(d('pick',3))`, 700),
     go(`await tap('#hint');await sleep(700);await point(d('pick',3));await sleep(400);await point(d('pick',9))`, 600),
     go(`await tap('#hint');await sleep(900);await tap(d('pick',3))`, 900),
     go(`await tap('#commit');away()`, 3600),
@@ -117,9 +117,9 @@ export default {
   chain: { seed: 1, beats: [
     // 출발 낱말을 apple 로 고정
     go(`document.querySelector(d('teams',3)).click();const l=[...basic.keys()].filter(w=>w.length>=4&&w.length<=6&&'adeghklmnprstw'.includes(w.slice(-1))),old=Math.random;Math.random=()=>(l.indexOf('apple')+.5)/l.length;document.getElementById('go').click();Math.random=old;await sleep(900);await point(txt('apple'))`, 1200),
-    go(`await write('elephant');await tap('#form button')`, 2000),
-    go(`for(const w of ['tiger','rabbit']){await write(w);await tap('#form button');await sleep(1500)}`, 200),
-    go(`await write('tabel');await tap('#form button');await sleep(1600);await write('table');await tap('#form button')`, 1600),
+    go(`await write('elephant');await tap('.dock .primary')`, 2000),
+    go(`for(const w of ['tiger','rabbit']){await write(w);await tap('.dock .primary');await sleep(1500)}`, 200),
+    go(`await write('tabel');await tap('.dock .primary');await sleep(1600);await write('table');await tap('.dock .primary')`, 1600),
     go(`await tap('#hint');away()`, 2200),
   ] },
   // 화면 하나로 하는 게임. 문제를 고정하고 버튼(마이크 없이)으로 진행합니다
@@ -129,8 +129,45 @@ export default {
     go(`await tap('#clap');await point('#pad')`, 2400),
     go(`const pad=el('#pad'),hit=()=>{pad.dispatchEvent(new PointerEvent('pointerdown'));const h=hand();h.classList.remove('hit');void h.offsetWidth;h.classList.add('hit')};
       for(let n=0;n<400&&!el('.is-hole.is-now');n++)await sleep(8);hit();await sleep(375);hit()`, 4800),
-    go(`el('#next').click();away();rounds[1]={kind:'next',meter:4,bars:['q q ee q','ee r q r','q q ee q','ee r q r'].map(beats),hide:[[3,0],[3,1],[3,2],[3,3]],why:rounds[1].why};begin();await sleep(700);for(const i of [1,2,3,4]){await point('.rh-bar:nth-of-type('+(i+1)+')');await sleep(300)}`, 900),
+    go(`el('#next').click();away();rounds[1]={kind:'next',meter:4,bars:['q q ee q','ee r q r','q q ee q','ee r q r'].map(beats),hide:[[3,0],[3,1],[3,2],[3,3]],why:rounds[1].why};begin();await sleep(700);for(const i of [1,2,3,4]){await point('.rh-bar:nth-child('+i+')');await sleep(300)}`, 900),
     go(`heard=true;draw();await tap('#clap');await sleep(900);stopPlay();const {cells}=timeline(rounds[1]);check(cells.filter(c=>c.hide).flatMap(c=>HITS[c.k].map(h=>c.at+h*BEAT)));away()`, 3600),
+  ] },
+  timeline: { seed: 1, beats: [
+    go(`await point(txt('고려 건국'));await sleep(700);await point(txt('후백제 멸망'))`, 900),
+    go(`await point('#tl-hand b');await sleep(600);await point('#tl-hand p')`, 1100),
+    go(`await tap(d('gap',1));away()`, 3400),
+    go(`await point('#tl-hand p');await sleep(500);await tap(d('gap',0));away()`, 3200),
+    go(`await point('#tl-hand p');await sleep(500);await tap(d('gap',2));away()`, 4200),
+  ] },
+  scale: { seed: 1, beats: [
+    go(`await point(txt('2x + 2'))`, 2000),
+    go(`await tap('#sc-more');await sleep(500);await tap('#sc-take')`, 1800),
+    go(`await tap(d('split',2));away()`, 2400),
+    go(`for(let n=0;n<6;n++){await tap('#sc-up')}await sleep(300);await tap('#commit');away()`, 4200),
+  ] },
+  rail: { seed: 1, beats: [
+    go(`await point('#rl-star0');await sleep(700);await point('#rl-star3')`, 2400),
+    go(`for(const i of [4,5,3]){await point('#rl-star'+i);await sleep(1300)}`, 2200),
+    go(`await tap('#rl-p1');await sleep(900);for(let n=0;n<4;n++){await tap('#rl-b1');await sleep(280)}`, 2000),
+    go(`await tap('#commit');away()`, 6000),
+  ] },
+  react: { seed: 1, beats: [
+    go(`await point('#rc-1');await sleep(800);await point('#rc-2')`, 1000),
+    go(`await tap(d('more',2))`, 1800),
+    go(`await point('#rc-p0');await sleep(500);await tap(d('more',0))`, 1600),
+    go(`await tap('#commit');away()`, 4600),
+  ] },
+  idiom: { seed: 4, beats: [
+    go(``, 2600),
+    go(`for(const i of [0,2,5,4]){await tap(d('pick',i));await sleep(450)}`, 900),
+    go(`await tap('#commit');away()`, 3800),
+    go(`round=2;begin();await sleep(900);await point(d('pick',2));await sleep(600);await point('#im-peek')`, 1300),
+  ] },
+  gap: { seed: 1, beats: [
+    go(`await point(d('peek',0));$('gp-cardA').classList.add('is-on')`, 2800),
+    go(`$('gp-cardA').classList.remove('is-on');await point('.gp-team.is-a strong')`, 2200),
+    go(`await tap(d('opt',0));await sleep(500);await point('.gp-team.is-b strong');await sleep(500);await tap(d('opt',5))`, 900),
+    go(`await tap(d('opt',6));await sleep(500);await tap('#commit');away()`, 3600),
   ] },
   teach: { seed: 1, beats: [
     go(`await point('#order')`, 2400),
@@ -148,10 +185,107 @@ export default {
   ] },
   // 판정 문장은 이 답안을 실제 AI(choice.judge)에 물어 받은 것입니다
   choice: { seed: 1, beats: [
-    go(`await point('.ch-role b');await sleep(600);await point('.ch-facts')`, 1500),
+    go(`await point('.ask');await sleep(600);await point('.ch-facts li:nth-child(2)')`, 1500),
     go(`await point(d('option',1));await sleep(300);await tap(d('option',0))`, 1300),
-    go(`el('#why').scrollIntoView({block:'center'});const w=await point('#why');w.focus({preventScroll:true});for(const c of '관군이 무너져 고향이 위험하다. 마을 사람들이 나를 따르고 산길을 잘 아니 의병을 모아 지킨다.'){w.value+=c;w.dispatchEvent(new Event('input'));await sleep(60)}`),
-    go(`const e=await point('#commit');e.click();clearTimeout(waiting);away();await sleep(1600);show({action:'어울림',action_note:'성리학적 의리를 중요하게 여기는 양반 선비로서, 무너진 관군을 대신해 의병을 일으키는 행동은 실제 역사와 교과서 전개에 꼭 맞습니다.',grounds:'충분',grounds_note:'관군의 패배라는 당시 상황과 마을 사람들의 신망, 지리에 밝은 자신의 처지를 정확히 들어서 훌륭한 근거를 썼습니다.',tip:'당시 나라와 임금에 대한 충성심뿐만 아니라 내가 살고 있는 소중한 고향과 백성을 지키겠다는 마음을 함께 떠올리면 더욱 좋습니다.'});el('.ch-judge').scrollIntoView({block:'center'})`, 3200),
-    go(`el('.ch-real').scrollIntoView({block:'center',behavior:'smooth'});await sleep(500);await point('.ch-real p')`, 2600),
+    go(`const w=await point('#why');w.focus({preventScroll:true});for(const c of '관군이 무너져 고향이 위험하다. 마을 사람들이 나를 따르고 산길을 잘 아니 의병을 모아 지킨다.'){w.value+=c;w.dispatchEvent(new Event('input'));await sleep(60)}`),
+    go(`const e=await point('#commit');e.click();clearTimeout(waiting);away();await sleep(1600);settle({action:'어울림',action_note:'성리학적 의리를 중요하게 여기는 양반 선비로서, 무너진 관군을 대신해 의병을 일으키는 행동은 실제 역사와 교과서 전개에 꼭 맞습니다.',grounds:'충분',grounds_note:'관군의 패배라는 당시 상황과 마을 사람들의 신망, 지리에 밝은 자신의 처지를 정확히 들어서 훌륭한 근거를 썼습니다.',tip:'당시 나라와 임금에 대한 충성심뿐만 아니라 내가 살고 있는 소중한 고향과 백성을 지키겠다는 마음을 함께 떠올리면 더욱 좋습니다.'})`, 3200),
+    go(`el('#peek').click();await sleep(500);await point('.ch-real')`, 2600),
   ] },
+  cord: { seed: 5, beats: [
+    go(`await point('.cd-word');await sleep(900);await point('.cd-heard')`, 1500),
+    go(`await tap(d('jack',2));await sleep(900);await tap('#commit');away()`, 3600),
+    go(`round=4;call=CALLS[4][0];tries=0;plugs=[];board(scene.view(),progress(4,5,40));scene.sync();await sleep(700);await point('.cd-heard')`, 1800),
+    go(`for(const i of [0,7,2]){await tap(d('jack',i));await sleep(450)}await tap('#commit');away()`, 5200),
+  ] },
+  film: { seed: 1, beats: [
+    go(`await point('.fm-topic')`, 3200),
+    go(`await point(d('cut',2));await sleep(900);await tap(d('cut',2))`, 1700),
+    go(`await point(d('cut',3));await sleep(900);await tap(d('tape',tapes.indexOf('However')))`, 1800),
+    go(`await tap('#commit');away()`, 5400),
+  ] },
+  dive: { seed: 1, beats: [
+    go(`await point(d('t',1));await sleep(1500);await point(d('t',6))`, 1700),
+    go(`await tap(d('t',4))`, 3300),
+    go(`await point('#dv-num');await sleep(300);for(let n=0;n<8;n++){await tap(d('dial',1));await sleep(60)}`, 1300),
+    go(`await tap('#commit');away()`, 5200),
+  ] },
+  court: { seed: 1, beats: [
+    go(`await point('.ct-file p')`, 3600),
+    go(`await point('#ct-g0 .ct-name b')`, 3400),
+    go(`await point('#ct-g1 .ct-name b');await sleep(1200);await tap('[data-key="정당행위"]')`, 1900),
+    go(`await tap('#commit');away()`, 5400),
+  ] },
+  portrait: { seed: 1, beats: [
+    go(`await point('#pt-w2 .pt-pic');await sleep(1300);await tap(d('plate',2))`, 2000),
+    go(`await point('#pt-w0 .pt-pic');await sleep(1100);await tap(d('plate',11))`, 1900),
+    go(`await point('#pt-w3 .pt-pic');await sleep(1100);await tap(d('plate',23))`, 1900),
+    go(`await tap('#commit');away()`, 5600),
+  ] },
+  sophist: { seed: 1, beats: [
+    go(`await point('[data-man="2"] .so-say')`, 3200),
+    go(`await tap(d('man',2));await sleep(1100);await tap(d('tag',show.labels.indexOf('성급한 일반화')))`, 1900),
+    go(`await tap(d('man',1));await sleep(500);await tap(d('tag',show.labels.indexOf('인신공격')));await sleep(700);await tap(d('tag',show.labels.indexOf('올바른 논증')))`, 1500),
+    go(`await tap('#commit');away()`, 6000),
+  ] },
+  forgery: { seed: 1, beats: [
+    go(`await point('#fg-page h3');await sleep(900);await point(d('word',1))`, 2300),
+    go(`await point(d('word',0));await sleep(900);await tap(d('word',0))`, 2100),
+    go(`await tap(d('slip',slips.indexOf('dry')))`, 2800),
+    go(`await tap('#commit');away()`, 5400),
+  ] },
+  liar: { seed: 1, beats: [
+    go(`await point('#li-w0 .li-say')`, 3400),
+    go(`await point('#li-w1 .li-say');await sleep(1300);await point('#li-w2 .li-say')`, 2300),
+    go(`await tap(d('lamp',1));await sleep(500);await tap(d('lamp',2));await sleep(400);await tap(d('lamp',4))`, 1700),
+    go(`await tap('#commit');away()`, 6200),
+  ] },
+  wheel: { seed: 1, beats: [
+    go(`await point('.wh-paper');await sleep(1700);await tap(d('set',opts.a.indexOf(6)))`, 2000),
+    go(`await tap(d('set',4+opts.c.indexOf(8)))`, 2800),
+    go(`await point('.wh-paper');await sleep(900);await tap(d('set',8+opts.T.indexOf(4)))`, 2000),
+    go(`await tap('#commit');away()`, 7400),
+  ] },
+  flask: { seed: 1, beats: [
+    go(`await point('.fl-eq')`, 3400),
+    go(`await sleep(900);await tap(d('turn',0));await sleep(1100);await tap(d('turn',3))`, 2000),
+    go(`await tap(d('turn',6))`, 3200),
+    go(`await tap('#commit');away()`, 6000),
+  ] },
+  strata: { seed: 1, beats: [
+    go(`for(const i of [0,1,2]){await tap(d('no',i));await sleep(650)}`, 1300),
+    go(`await point('.st-tag.is-mark');await sleep(1200);await tap(d('no',3))`, 1700),
+    go(`await tap('#commit');away()`, 2900),
+    go(``, 4200),
+  ] },
+  rink: { seed: 1, beats: [
+    go(`await point('.rk-info p')`, 3400),
+    go(`await tap(d('dial',5));await sleep(260);await tap(d('dial',5));await sleep(260);await tap(d('dial',1));await sleep(220);await tap(d('dial',1))`, 1700),
+    go(`await point('.rk-info p:nth-child(3)');await sleep(1300);await tap(d('spot',3))`, 2000),
+    go(`await tap('#commit');away()`, 6400),
+  ] },
+  auction: { seed: 1, beats: [
+    go(`await point('.au-news p');await sleep(1400);await tap(d('pick',0))`, 1900),
+    go(`await tap(d('pick',4))`, 3000),
+    go(`await point('.au-board');await sleep(1500);await tap(d('pick',6));await sleep(500);await tap(d('pick',9))`, 1500),
+    go(`await tap('#commit');away()`, 6200),
+  ] },
+  treaty: { seed: 1, beats: [
+    go(`await point('#tr-b'+scraps.indexOf('g2'));await sleep(1300);if(held!==scraps.indexOf('g2'))await tap('#tr-b'+scraps.indexOf('g2'));await tap(d('doc',0))`, 1700),
+    go(`await point('#tr-b'+scraps.indexOf('m1'));await sleep(1200);if(held!==scraps.indexOf('m1'))await tap('#tr-b'+scraps.indexOf('m1'));await tap(d('doc',1))`, 1700),
+    go(`for(const [c,k] of [['m2',1],['g3',0]]){if(held!==scraps.indexOf(c))await tap('#tr-b'+scraps.indexOf(c));await sleep(500);await tap(d('doc',k));await sleep(700)}`, 1100),
+    go(`await tap('#commit');away()`, 5800),
+  ] },
+  cipher: { seed: 1, beats: [
+    go(`await point('.ci-know');await sleep(1200);await point('#ci-tape span')`, 2200),
+    go(`for(let n=0;n<3;n++){await tap(d('roll',2));await sleep(420)}`, 1700),
+    go(`await point('#ci-w0')`, 3200),
+    go(`await tap('#commit');away()`, 6200),
+  ] },
+  // 기록이 남는 탐구 게임 10개는 진행이 같습니다. 숫자는 근거로 고를 자료(inquiry_cases.py 의 순서)입니다
+  ...Object.fromEntries(Object.entries({ wilt: [0, 2], arrow: [0], tipoff: [2, 3], alley: [0, 1], record: [0], mosquito: [0, 2], forecast: [0], rebut: [0], purse: [0, 1], hire: [0, 2] }).map(([key, cards]) => [key, { seed: 1, beats: [
+    go(`for(const k of [${cards}]){await point(d('card',order.indexOf(k)));await sleep(900)}`, 2300),
+    go(`await tap(d('option',0));await sleep(900);for(const k of [${cards}]){await tap(d('card',order.indexOf(k)));await sleep(600)}`, 1900),
+    go(`await tap('#commit');away()`, 4600),
+    go(`await tap('#next');await sleep(1300);await point(d('card',4));await sleep(1400);await point(d('option',1))`, 2200),
+  ] }])),
 };
