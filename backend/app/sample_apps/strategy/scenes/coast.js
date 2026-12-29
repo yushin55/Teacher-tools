@@ -1,130 +1,86 @@
-// 공동 어장의 겨울: 눈 내리는 바다의 단면. 물속 물고기 한 마리가 자원 1입니다.
+// 공동 어장의 겨울: 눈 내리는 밤바다를 위에서 내려다봅니다. 점선 안이 공동 어장이고 물고기 한 마리가 자원 1입니다. 몰래 고르는 동안에는 바다가 사라지고 등불만 남습니다.
 css(`
-.ct{gap:calc(var(--u)*1.1)}
-.ct-top{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:.3em 1.2em;flex-wrap:wrap}
-.ct-top p{color:#c4e4ee;font-size:max(16px,calc(var(--u)*1.65))}.ct-top p b{color:#ffd02e}
-.ct-sea{position:relative;height:calc(var(--u)*35);border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 3px #bfe9f455;isolation:isolate}
-.ct-sea>svg{position:absolute;inset:0;width:100%;height:100%}
-.ct-fish{transition:transform .9s cubic-bezier(.5,0,.3,1) var(--late,0s),opacity .35s calc(var(--late,0s) + .6s)}
-.ct-fish.is-gone{opacity:0}.ct-fish.is-new{animation:ct-new .55s var(--late,0s) cubic-bezier(.3,1.7,.5,1) backwards}
-@keyframes ct-new{from{opacity:0;transform:translate(var(--x),var(--y)) scale(0)}}
-.ct-fish>g{animation:ct-swim var(--t) ease-in-out infinite alternate}@keyframes ct-swim{from{transform:translateX(-7px)}to{transform:translate(9px,3px)}}
-.ct-boat{transition:transform 1s cubic-bezier(.4,0,.3,1)}.ct-boat>g{animation:ct-rock 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 80%}@keyframes ct-rock{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
-.ct-line{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .6s .9s}.ct-sea.is-out .ct-line{stroke-dashoffset:0}
-.ct-wave{animation:ct-wave 5s ease-in-out infinite alternate}@keyframes ct-wave{to{transform:translateX(-46px)}}
-.ct-sign{position:absolute;top:4%;left:var(--x);translate:-50% 0;min-width:calc(var(--u)*17);padding:.3em .8em .45em;border-radius:10px;color:#eafaff;background:#0b2c3d;box-shadow:0 0 0 2px var(--c);font-weight:800;font-size:max(16px,calc(var(--u)*1.65));line-height:1.3}
-.ct-sign span{display:flex;justify-content:space-between;gap:.8em}.ct-sign span b{color:var(--c)}
-.ct-bar{position:relative;height:.62em;margin-top:.25em;border-radius:99px;background:#041620;overflow:hidden}
-.ct-bar i{display:block;height:100%;border-radius:99px;background:var(--c);transition:width .6s}
-.ct-catch{position:absolute;left:var(--x);top:24%;translate:-50% 0;padding:.05em .7em;border-radius:99px;font-weight:900;font-size:max(16px,calc(var(--u)*2.3));color:#0b2c3d;background:var(--c);box-shadow:none;animation:ct-tag .45s cubic-bezier(.3,1.6,.5,1)}
-@keyframes ct-tag{from{opacity:0;transform:scale(.3)}}
-/* 자원 눈금: 5계절 뒤 목표는 15 이상 */
-.ct-gauge{position:absolute;right:1.2%;top:4%;bottom:4%;padding:.4em 0 .6em;border-radius:12px;background:#0b2c3d;width:calc(var(--u)*7.4);display:grid;grid-template-rows:auto 1fr;gap:.3em;justify-items:center;font-weight:900;color:#eafaff;font-size:max(16px,calc(var(--u)*1.65));line-height:1.15;text-align:center}
-.ct-gauge b{display:block;font-size:1.7em;color:#8ff0ff}
-.ct-tube{position:relative;width:calc(var(--u)*3);border-radius:99px;background:#041620cc;box-shadow:inset 0 0 0 3px #bfe9f4aa}
-.ct-tube i{position:absolute;left:4px;right:4px;bottom:4px;border-radius:99px;background:#69cee7;transition:height .8s}
-.ct-tube span{position:absolute;right:100%;bottom:37.5%;margin-right:.35em;translate:0 50%;white-space:nowrap;padding:.05em .5em;border-radius:99px;background:#ffd02e;color:#1b1408;font-size:.92em}
-.ct-tube::after{content:'';position:absolute;left:-.35em;right:-.35em;bottom:37.5%;height:3px;background:#ffd02e}
-.ct-sea.is-closed{filter:grayscale(.75) brightness(.72)}
-.ct-foot{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:calc(var(--u)*1);align-items:stretch}
-.ct-rule{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.7em;padding:.5em .9em;border-radius:12px;background:#0b2c3d;box-shadow:inset 0 0 0 2px #7fd0e455;color:#d8f2fa;font-weight:700;font-size:max(16px,calc(var(--u)*1.65));line-height:1.35}
-.ct-rule svg{width:calc(var(--u)*4);height:calc(var(--u)*4)}.ct-rule b{color:#ffd02e}
-/* 지난 계절 기록: 제목 옆 단추를 누르면 바다 위로 펼쳐집니다 */
-.ct-top details{margin:0 auto 0 0;padding:0;border:0;background:none}
-.ct-top summary{padding:.35em 1.1em;border-radius:99px;background:#0b2c3d;box-shadow:inset 0 0 0 2px #7fd0e455;color:#d8f2fa;font-weight:800;font-size:max(16px,calc(var(--u)*1.65));cursor:pointer}
-.ct-top summary:hover,.ct-top details[open] summary{box-shadow:inset 0 0 0 2px #8ff0ff}
-.ct-log{position:absolute;z-index:4;left:0;top:calc(100% + .5em);max-width:100%;max-height:calc(var(--u)*33);overflow:auto;padding:.3em 1.4em 1em;border-radius:14px;background:#08222ff5;box-shadow:0 0 0 2px #7fd0e4}
-.ct-top .ct-log p{color:#eafaff;line-height:1.5}
-/* 비공개 선택: 세 마을의 봉투 */
-.ct-secret{min-height:calc(var(--u)*39);align-content:center;justify-items:center;text-align:center}
-.ct-secret h2{font-size:max(24px,calc(var(--u)*4))}
-.ct-secret p{color:#eafaff;font-size:max(16px,calc(var(--u)*1.9))}
-.ct-mails{display:flex;gap:calc(var(--u)*3);justify-content:center}
-.ct-mail{display:grid;justify-items:center;gap:.4em;font-weight:900;color:#d5ecf5;font-size:max(16px,calc(var(--u)*1.7));opacity:.62}
-.ct-mail svg{width:calc(var(--u)*15)}
-.ct-mail.is-now{opacity:1;color:#ffd02e;transform:translateY(calc(var(--u)*-1))}.ct-mail.is-now svg{filter:none}
-.ct-mail.is-shut{opacity:1;color:#eafaff}
-.ct-mail .ct-seal{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(2);transition:.3s cubic-bezier(.5,0,.8,.6)}.ct-mail.is-shut .ct-seal{opacity:1;transform:none}
-.ct-nets{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*1.4);width:100%}
-button.ct-net{display:grid;justify-items:center;gap:.2em;padding:calc(var(--u)*1.2) .3em calc(var(--u)*1);border:0;border-radius:16px;color:#eafaff;background:#114258;box-shadow:inset 0 0 0 2px #7fd0e477,0 .22em 0 #0006;font-size:max(18px,calc(var(--u)*2.7));font-weight:900}
-button.ct-net:hover:not(:disabled){border:0;box-shadow:inset 0 0 0 3px #ffd02e;background:#17546f}
-button.ct-net:active:not(:disabled){box-shadow:inset 0 0 0 3px #ffd02e}
-.ct-net svg{width:calc(var(--u)*14);height:calc(var(--u)*13)}
-.ct-facts{display:flex;gap:.8em;justify-content:center;flex-wrap:wrap}
-.ct-facts span{padding:.25em 1em;border-radius:99px;background:#0b2c3d;color:#d8f2fa;font-weight:800;font-size:max(16px,calc(var(--u)*1.8))}.ct-facts b{color:#8ff0ff}
-@media(max-width:700px){.ct-sea{height:270px}.ct-sign{min-width:0;font-size:11px;padding:.3em .5em}.ct-foot{grid-template-columns:1fr}.ct-rule svg{width:34px;height:34px}.ct-nets{grid-template-columns:repeat(3,1fr)}.ct-net svg{width:80px;height:74px}.ct-mail svg{width:84px}.ct-gauge{width:46px}.ct-tube{width:20px}}
+:root{--bg:#030a14;--light:#1b466b;--lx:38%;--ly:40%;--key:#ffc46b;--go:#ffc46b;--go-ink:#241504;--strip:#0b1a29;--light-ok:#1f5e5a}
+/* 눈 내리는 밤바다. 섬마다 창에 불을 켠 마을이 있고, 점선 안이 함께 쓰는 어장입니다 */
+.ct::before{content:"";position:absolute;inset:calc(-60vh - 400px) -50vw -60vh;z-index:2;pointer-events:none;opacity:.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='400' fill='%23fff'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3Ccircle cx='120' cy='90' r='1.3' opacity='.7'/%3E%3Ccircle cx='210' cy='40' r='1.6' opacity='.8'/%3E%3Ccircle cx='300' cy='130' r='2.1' opacity='.6'/%3E%3Ccircle cx='70' cy='190' r='1.5' opacity='.7'/%3E%3Ccircle cx='180' cy='240' r='2.2' opacity='.5'/%3E%3Ccircle cx='330' cy='280' r='1.4' opacity='.8'/%3E%3Ccircle cx='110' cy='330' r='1.8' opacity='.6'/%3E%3Ccircle cx='250' cy='370' r='1.3' opacity='.7'/%3E%3C/svg%3E");animation:ct-snow 26s linear infinite}@keyframes ct-snow{to{transform:translateY(400px)}}
+.ct-chart{position:absolute;left:0;top:0;width:calc(var(--u)*100);height:calc(var(--u)*37);z-index:-1}
+.ct-land{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*.5);width:calc(var(--u)*20);text-align:center;font-size:calc(var(--u)*1.9);font-weight:600;color:#12283b}.ct-land strong{display:block;font:700 calc(var(--u)*2.8)/1.3 var(--myung)}
+.ct-fish{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*4.6);transition:left .8s var(--late),top .8s var(--late),opacity .2s calc(var(--late) + .6s)}.ct-fish.is-gone{opacity:0}
+.ct-one .ct-body{fill:#cfe9fb}.ct-one .ct-dark{fill:#6fa6cc}.ct-fish.is-new .ct-body{fill:#8df0b8}.ct-fish.is-new .ct-dark{fill:#3aa871}
+.ct-got{position:absolute;left:calc(var(--u)*(var(--x) + 5));top:calc(var(--u)*8.3);width:calc(var(--u)*10);text-align:center;font-size:calc(var(--u)*2.6);font-weight:800;color:var(--key)}
+.ct-side{position:absolute;left:calc(var(--u)*76);right:0;top:calc(var(--u)*.6)}
+.ct-stock{font-size:calc(var(--u)*2);color:var(--sub)}.ct-stock b{display:block;padding-top:.08em;font:800 calc(var(--u)*12)/1 var(--sign);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#fff}.ct-stock b.is-low{color:#ff8b78}
+.ct-rules{margin-top:calc(var(--u)*2);border-top:2px solid #fff9;font-size:calc(var(--u)*1.9)}.ct-rules p{display:flex;justify-content:space-between;padding:calc(var(--u)*.55) 0;border-bottom:1px solid var(--line)}.ct-rules strong{font-size:1.15em;color:var(--key)}
+.ct-log{margin-top:calc(var(--u)*1.2);font-size:calc(var(--u)*1.8)}
+@media(min-width:701px){.play.ct:not(.ct-secret){top:calc(var(--u)*1)}}
+/* 몰래 고르는 동안에는 바다가 사라지고 등불 하나만 남습니다 */
+body:has(.ct-secret){--light:#5a3a14;--lx:50%;--ly:42%}.ct-secret::before{display:none}
+.ct-crews{position:absolute;inset:calc(var(--u)*3) 0 calc(var(--u)*4);display:grid;grid-template-rows:repeat(3,1fr);gap:calc(var(--u)*1)}
+.ct-crew{display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*3);border:calc(var(--u)*.16) solid #ffffff24;background:#0b0f1499;font-size:calc(var(--u)*2.5);color:var(--sub)}.ct-crew strong{font:700 calc(var(--u)*4.8)/1.2 var(--myung)}.ct-crew.is-now{color:#2a1804;border-color:#ffe6b8;background:linear-gradient(90deg,#ffe1a6,#f0b552);box-shadow:0 0 calc(var(--u)*4) #ffb84a66}
+.ct-nets{position:absolute;inset:calc(var(--u)*1) 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*1.4)}
+.ct-pick{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:calc(var(--u)*.7);padding:calc(var(--u)*1.2);border:calc(var(--u)*.18) solid #b98a4a8c;background:linear-gradient(#241a10,#120d08);box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2) #000b;font-size:calc(var(--u)*3);transition:transform .15s}.ct-pick .ct-one{width:calc(var(--u)*9)}.ct-pick b{margin-top:calc(var(--u)*1)}.ct-pick:hover:not(:disabled){background:linear-gradient(#4a3216,#241708);transform:translateY(calc(var(--u)*-.6))}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}.tile{padding:8px 0;border-bottom:1px solid var(--line)}.tile b{float:right}.meter{height:10px;margin-top:6px;background:#ffffff26}.meter i{display:block;height:100%;background:var(--key)}
+@media(max-width:700px){#stage .play .ct-chart{position:absolute;left:14px;top:8px;--u:calc((100vw - 28px)/72);width:calc(var(--u)*100);height:calc(var(--u)*37)}#stage .play .ct-sea{--u:calc((100vw - 28px)/72);height:calc(var(--u)*37)}.ct-land{top:calc(var(--u)*-.5);font-size:13px;line-height:1.1}.ct-land strong{font-size:16px;line-height:1.2}.ct-stock b{font-size:64px}.ct-stock,.ct-rules,.ct-log{font-size:17px}.ct-crews{grid-auto-rows:84px;grid-template-rows:none}.ct-crew{padding:0 16px;font-size:18px}.ct-crew strong{font-size:30px}.ct-nets{grid-template-columns:1fr}.ct-pick{flex-direction:row;justify-content:flex-start;min-height:62px;font-size:20px}.ct-pick .ct-one{width:42px}.ct-pick b{margin:0 0 0 auto}.grid{grid-template-columns:1fr}}
 `);
-backdrop(art(1600,900,`
-<defs>
-  <linearGradient id="ctSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2536"/><stop offset="0.3" stop-color="#0d2536"/><stop offset="0.3" stop-color="#24566d"/><stop offset="0.8" stop-color="#24566d"/><stop offset="0.8" stop-color="#0c2b3d"/><stop offset="1" stop-color="#0c2b3d"/></linearGradient>
-  <linearGradient id="ctDeep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9bbd"/><stop offset="0.25" stop-color="#2f9bbd"/><stop offset="0.25" stop-color="#14607f"/><stop offset="0.75" stop-color="#14607f"/><stop offset="0.75" stop-color="#07293f"/><stop offset="1" stop-color="#07293f"/></linearGradient>
-</defs>
-<rect width="1600" height="900" fill="url(#ctSky)"/>
-<path d="M0 470 150 350 260 420 400 300 560 450 760 370 900 440 1080 310 1260 450 1400 370 1600 470V900H0Z" fill="#33718c"/><path d="M400 300 452 349 420 344 396 362 366 340 345 353ZM1080 310 1140 357 1110 352 1084 372 1050 346 1030 354ZM150 350 190 376 160 374 128 386 112 382Z" fill="#dff2f8" opacity=".75"/>
-<path d="M0 520H1600V900H0Z" fill="#0d3347"/>${Array.from({length:26},(_,i)=>`<path d="M${(scatter(i)*1560).toFixed(0)} ${(540+scatter(i+50)*340).toFixed(0)}q18-9 36 0t36 0" stroke="#8fd3e6" stroke-opacity=".2" stroke-width="3" fill="none"/>`).join('')}
-${Array.from({length:70},(_,i)=>`<circle class="ct-snow" cx="${(scatter(i+7)*1600).toFixed(0)}" cy="-10" r="${(1.6+scatter(i+80)*3).toFixed(1)}" fill="#fff" opacity="${(.35+scatter(i+160)*.55).toFixed(2)}" style="animation-duration:${(7+scatter(i+240)*9).toFixed(1)}s;animation-delay:-${(scatter(i+320)*16).toFixed(1)}s"/>`).join('')}`));
-css(`.ct-snow{animation:ct-snow linear infinite}@keyframes ct-snow{to{transform:translate(70px,930px)}}`);
-
-const CT_TINT=['#ff9d8a','#ffd97a','#9df0b4'], CT_X=[150,430,710];
-const ctShape=(k=1)=>`<path d="M-15 0Q-4-11 11-3L20-10V10L11 3Q-4 11-15 0Z" transform="scale(${k})" fill="#f2bd4b" stroke="#7a4a0c" stroke-width="1.4" stroke-linejoin="round"/><circle cx="${-8*k}" cy="${-1.5*k}" r="${1.7*k}" fill="#3a1f05"/>`;
-// 마흔 마리의 자리. 늘 같은 자리에서 헤엄칩니다
-const CT_SPOT=Array.from({length:40},(_,i)=>{const k=(i*17+5)%40;return [36+(k%10)*84+scatter(k)*34,150+Math.floor(k/10)*35+scatter(k+60)*16];});
-const ctIsland=(x,i)=>`<g transform="translate(${x} 0)"><path d="M-104 128Q-84 92-38 88T40 82 104 128Z" fill="#7d8fa0"/><path d="M-96 116Q-78 90-38 86T42 80 92 112Q60 98 30 104T-40 104-96 116Z" fill="#f2fbff"/><path d="M-58 88V68H-28V90Z" fill="#c9794f"/><path d="M-64 70-43 52-22 70Z" fill="#f2fbff"/><rect x="-48" y="75" width="10" height="13" fill="#ffe08a"/><path d="M-10 90V62H26V88Z" fill="${['#b3574a','#d09a3c','#4f9468'][i]}"/><path d="M-17 65 8 42 33 65Z" fill="#f2fbff"/><rect x="0" y="70" width="12" height="11" fill="#ffe08a"/><path d="M50 88 62 58 74 88ZM52 74 62 50 72 74Z" fill="#2f6b57"/><path d="M57 62 62 50 67 62Z" fill="#fff"/></g>`;
-const ctBoat=(x,i)=>`<g class="ct-boat" data-boat="${i}" style="transform:translate(${x+118}px,124px)"><path class="ct-line" pathLength="1" d="M0 6V74" stroke="#eafaff" stroke-width="2.500" fill="none"/><g><path d="M-30-8H30L20 11H-20Z" fill="${CT_TINT[i]}" stroke="#0b2c3d" stroke-width="2.500"/><path d="M-30-8H30V-3H-30Z" fill="#fff" opacity=".6"/><path d="M-6-8V-26H12V-8Z" fill="#eafaff" stroke="#0b2c3d" stroke-width="2"/><rect x="-1" y="-21" width="8" height="7" fill="#2f9bbd"/><path d="M-14-8V-38" stroke="#0b2c3d" stroke-width="3"/><path d="M-14-38-30-31-14-26Z" fill="${CT_TINT[i]}"/></g></g>`;
-const ctSea=(fish,catches)=>`<div class="ct-sea" role="group" aria-label="어장 자원 ${fish}마리"><svg viewBox="0 -50 1000 350" preserveAspectRatio="none" aria-hidden="true"><rect y="-50" width="1000" height="180" fill="#6f98ab"/><path d="M0 96 90 60 170 92 300 48 420 90 560 58 700 94 840 50 1000 92V130H0Z" fill="#7fa9bb" opacity=".6"/>${CT_X.map(ctIsland).join('')}<path class="ct-wave" d="M0 126${'q23-9 46 0t46 0'.repeat(12)}V300H0Z" fill="url(#ctDeep)"/><path d="M0 300V276Q120 262 260 278T560 272 1000 280V300Z" fill="#c9b98a" opacity=".55"/><g stroke="#2f8f6a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"><path d="M70 286q-12-18 0-32t0-26M86 288q10-16 0-28M610 284q-10-18 2-32t-2-22M628 286q10-12 0-26"/></g>
-  ${CT_SPOT.map(([x,y],i)=>`<g class="ct-fish${i<fish?'':' is-gone'}" style="--x:${x.toFixed(0)}px;--y:${y.toFixed(0)}px;transform:translate(${x.toFixed(0)}px,${y.toFixed(0)}px)"><g style="--t:${(1.8+scatter(i+9)*2).toFixed(1)}s"><g${i%3?'':' transform="scale(-1 1)"'}>${ctShape(.92)}</g></g></g>`).join('')}${CT_X.map(ctBoat).join('')}</svg>
-  ${villages.map((v,i)=>`<div class="ct-sign" style="--x:${CT_X[i]/10}%;--c:${CT_TINT[i]}"><span>${v} 소득 <b>${earnings[i]-(catches?catches[i]:0)} / 12</b></span><div class="ct-bar"><i style="width:${Math.min(100,(earnings[i]-(catches?catches[i]:0))/12*100)}%"></i></div></div>`).join('')}
-  <div class="ct-gauge"><div>자원<br><b id="ct-stock">${fish}</b> / 40</div><div class="ct-tube"><i style="height:calc(${fish/40*100}% - 8px)"></i><span>목표 15</span></div></div></div>`;
-const ctMail=(i,state)=>`<div class="ct-mail ${state}" style="--c:${CT_TINT[i]}">${art(150,104,`<rect x="5" y="14" width="140" height="86" rx="7" fill="#f6ead0" stroke="#8a6a3c" stroke-width="3"/><path d="M6 98 58 54M144 98 92 54" stroke="#c9ab74" stroke-width="3"/><path d="M6 17 75 68 144 17Z" fill="#fff6df" stroke="#8a6a3c" stroke-width="3" stroke-linejoin="round"/><g class="ct-seal"><circle cx="75" cy="60" r="18" fill="${CT_TINT[i]}" stroke="#0b2c3d" stroke-opacity=".5" stroke-width="3"/><g transform="translate(76 60)" opacity=".85">${ctShape(.75)}</g></g>`)}<span>${villages[i]}</span></div>`;
-const ctMails=now=>`<div class="ct-mails" aria-hidden="true">${[0,1,2].map(i=>ctMail(i,i<orders.length?'is-shut':i===now?'is-now':'')).join('')}</div>`;
-const CT_NET=n=>art(140,130,`<path d="M20 30Q70 4 120 30" stroke="#e6b85c" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 30Q22 120 70 124T120 30Q70 50 20 30Z" fill="#0b2c3d88" stroke="#bfe9f4" stroke-width="3"/><g stroke="#bfe9f4" stroke-opacity=".5" stroke-width="2" fill="none"><path d="M36 38Q42 96 70 123M54 42Q58 90 70 123M86 42Q82 90 70 123M104 38Q98 96 70 123M22 56Q70 74 118 56M28 80Q70 98 112 80M40 101Q70 114 100 101"/></g>${[[70,72],[48,60],[92,60],[56,90],[86,92]].slice(0,n).map(([x,y],i)=>`<g transform="translate(${x} ${y}) rotate(${[-8,14,-16,10,-10][i]})">${ctShape(1)}</g>`).join('')}`);
+const CT_X=[1,26,51];
+// 물고기 40마리의 자리: 여덟 마리씩 다섯 줄. 앞 번호부터 채워 적게 남으면 어장이 비어 보입니다
+const CT_SPOT=Array.from({length:40},(_,i)=>{const c=(i*5)%8, row=Math.floor(i/8);return [4+c*8.2+(row%2)*3+scatter(i)*1.4,14+row*4.2+scatter(i+60)*.9];});
+const ctFish=art(60,30,'<path class="ct-body" d="M2 15Q18-1 42 9L58 1Q53 15 58 29L42 21Q18 31 2 15Z"/><path class="ct-dark" d="M2 15Q22 19 42 15L56 15Q56 22 58 29L42 21Q18 31 2 15Z"/><circle cx="13" cy="11.500" r="2.400" fill="#07182a"/>','ct-one');
+const ctSpot=(i,on)=>`<i class="ct-fish${on?'':' is-gone'}" style="--x:${CT_SPOT[i][0].toFixed(1)};--y:${CT_SPOT[i][1].toFixed(1)};--late:0s">${ctFish}</i>`;
+// 눈 덮인 섬 셋과 창에 불을 켠 집들, 달빛이 비치는 공동 어장
+const CT_HOUSE=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-1.300 0V-1.700H1.300V0Z" fill="#5a3a22"/><path d="M-1.700-1.500 0-3 1.700-1.500Z" fill="#f6fbff"/><path d="M-.500-.300V-1.200H.500V-.300Z" fill="#ffd27a"/></g>`;
+const CT_CHART=art(100,37,`<defs><linearGradient id="cti" x2=".3" y2="1"><stop stop-color="#ffffff"/><stop offset=".6" stop-color="#cfdde9"/><stop offset="1" stop-color="#7e98b0"/></linearGradient><radialGradient id="ctm" cx=".42" cy=".1" r=".95"><stop stop-color="#3f97c4"/><stop offset=".5" stop-color="#17537c"/><stop offset="1" stop-color="#0a2c49"/></radialGradient><radialGradient id="ctw"><stop stop-color="#ffc46b" stop-opacity=".55"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0"/></radialGradient></defs>
+  <path d="M1 12.600H72V35.600H1Z" fill="url(#ctm)" stroke="#a9dcff" stroke-width=".28" stroke-dasharray="1.600 .9"/>
+  ${Array.from({length:15},(_,i)=>`<path d="M${(4+scatter(i)*62).toFixed(1)} ${(14.500+scatter(i+40)*19).toFixed(1)}q1.200-.600 2.400 0t2.400 0" fill="none" stroke="#c9ebff" stroke-opacity=".22" stroke-width=".2"/>`).join('')}
+  ${[11,36,61].map((x,i)=>`<g transform="translate(${x} ${i*.3})"><ellipse cx="7" cy="-.9" rx="5" ry="2.700" fill="url(#ctw)"/><path d="M-9.500 4C-10-.4-4-1.200 0-.6S10-1 9.600 3.600 4 8.200-1 7.600-9 8-9.500 4Z" fill="#061524" transform="translate(.4 1)"/><path d="M-9.500 3.400C-10-1-4-1.600 0-1S10-1.400 9.600 3 4 7.600-1 7-9 7.400-9.500 3.400Z" fill="url(#cti)"/>${CT_HOUSE(7.4,.5,1.1)}${CT_HOUSE(-7.6,.4,.95)}${CT_HOUSE(4.6,-.2,.8)}</g>`).join('')}`,'ct-chart');
+const ctSea=(n,income=earnings)=>`${CT_CHART}<div class="ct-sea" role="img" aria-label="어장에 물고기 ${n}마리">${villages.map((v,i)=>`<div class="ct-land" style="--x:${CT_X[i]}"><strong>${v}</strong><span data-income>소득 ${income[i]} / 12</span></div>`).join('')}${Array.from({length:40},(_,i)=>ctSpot(i,i<n)).join('')}</div>`;
+const ctStock=n=>`<div class="ct-stock">어장에 남은 물고기<b id="ct-stock" class="${n<15?'is-low':''}">${n}</b>많아도 40마리까지만 삽니다</div>`;
+const ctCrews=now=>`<div class="ct-crews">${villages.map((v,i)=>`<div class="ct-crew ${i===now?'is-now':''}"><strong>${v}</strong><span>${i<now?'결정했음':i===now?'지금 차례':'기다리는 중'}</span></div>`).join('')}</div>`;
 const scene={
+  // 처음 하는 사람에게 비춰 줄 곳과 할 말 (board.html 의 tour)
+  guide:[
+    ['.ct-stock','세 마을이 함께 쓰는 <mark>어장</mark>입니다. 지금 물고기가 이만큼 있습니다'],
+    ['.ct-sea>*','계절마다 <mark>몇 마리를 잡을지</mark> 이야기한 뒤, 마을마다 몰래 정합니다. 잡은 만큼 소득이 됩니다'],
+    ['.ct-rules','<mark>남긴 물고기</mark>가 많아야 다시 많이 늘어납니다'],
+    ['.ask','다섯 계절 뒤 세 마을의 소득이 모두 <mark>12 이상</mark>, 어장에 <mark>15마리 이상</mark> 남으면 함께 성공입니다'],
+  ],
+  prop:()=>art(250,170,`<svg x="0" y="6" width="250" height="130" viewBox="-11 -5 22 13"><path d="M-9.500 4C-10-.4-4-1.200 0-.6S10-1 9.600 3.600 4 8.200-1 7.600-9 8-9.500 4Z" fill="#0a2c49" transform="translate(.3 .9)"/><path d="M-9.500 3.400C-10-1-4-1.600 0-1S10-1.400 9.600 3 4 7.600-1 7-9 7.400-9.500 3.400Z" fill="#dbe7f1"/>${CT_HOUSE(-4.6,2.6,1.7)}${CT_HOUSE(3.4,3.6,2)}${CT_HOUSE(-.4,1,1.3)}</svg>${[[34,132],[104,146],[176,130]].map(([x,y])=>`<svg x="${x}" y="${y}" width="52" height="26" viewBox="0 0 60 30"><path d="M2 15Q18-1 42 9L58 1Q53 15 58 29L42 21Q18 31 2 15Z" fill="#cfe9fb"/></svg>`).join('')}`),
   council(){
-    return world('ct',`<div class="ct-top"><h2>어촌 회의</h2>${history.length?`<details><summary>지난 계절 기록</summary><div class="ct-log">${history.join('')}</div></details>`:''}<p>공동 목표: 5계절 뒤 <b>자원 15 이상</b>, 각 마을 <b>소득 12 이상</b></p></div>${ctSea(stock)}
-      <div class="ct-foot"><div class="ct-rule"><svg viewBox="-24 -16 48 32" aria-hidden="true">${ctShape(1)}</svg><span>마을마다 <b>1~5마리</b>를 잡고, 한 마리가 소득 1입니다.</span></div>
-      <div class="ct-rule"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4V36M4 20H36M9 9 31 31M31 9 9 31" stroke="#8ff0ff" stroke-width="4" stroke-linecap="round"/></svg><span>계절이 바뀌면 <b>10마리 이상</b> 남았을 때 8마리, 적으면 2마리 늘어요.</span></div>
-      <div class="ct-rule"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#ff9d8a" stroke-width="5"/><path d="M9 31 31 9" stroke="#ff9d8a" stroke-width="5"/></svg><span>한 마리도 안 남으면 <b>어장이 닫힙니다.</b> 최대 40마리입니다.</span></div>
-      <button id="choose" class="primary">협상 마치고<br>비공개 선택</button></div>`);
+    const past=[30,...history.map(h=>Number((/= (\d+)<\/p>$/.exec(h)||[])[1])).filter(n=>n>=0)];
+    return playfield('ct',{ask:'세 마을이 <mark>얼마씩 잡을지</mark> 먼저 의논하세요',tip:'한 마을이 1~5마리를 잡습니다. 약속을 지킬지는 각 마을이 몰래 정합니다',go:goButton('몰래 고르기','choose')},
+      `${ctSea(stock)}<div class="ct-side">${ctStock(stock)}<div class="ct-rules"><p>10마리 이상 남기면<strong>+8</strong></p><p>그보다 적게 남기면<strong>+2</strong></p><p>다 잡으면<strong>어장이 닫힘</strong></p></div>${past.length>1?`<div class="ct-log">계절마다 남은 수<br>${past.join(', ')}</div>`:''}</div>`);
   },
-  handoff(i){
-    return world('ct ct-secret',`${ctMails(i)}<h2>${villages[i]} 모둠이 기기를 받으세요</h2><p>다른 모둠은 화면을 보지 마세요. 선택은 세 마을이 모두 결정한 뒤 공개합니다.</p><button class="primary" id="ready">준비됐어요</button>`);
-  },
+  handoff(i){ return playfield('ct ct-secret',{ask:`${villages[i]} 모둠이 기기를 받으세요`,tip:'다른 모둠은 고개를 돌려 주세요. 셋이 모두 고른 뒤 함께 공개합니다',go:goButton('준비됐어요','ready')},ctCrews(i)); },
   choose(i){
-    return world('ct ct-secret',`<h2>${villages[i]}의 어획량 선택</h2><div class="ct-facts"><span>현재 자원 <b>${stock}마리</b></span><span>우리 마을 소득 <b>${earnings[i]}</b></span><span>남은 계절 <b>${6-season}</b></span></div>
-      <div class="ct-nets">${[1,2,3,4,5].map(n=>`<button class="ct-net" data-catch="${n}">${CT_NET(n)}${n}마리</button>`).join('')}</div>`);
+    return playfield('ct ct-secret',{ask:`${villages[i]}은 몇 마리를 잡을까요?`,tip:`어장에 ${stock}마리, 우리 마을 소득은 ${earnings[i]} / 12입니다. 이번을 포함해 ${6-season}계절이 남았습니다`},
+      `<div class="ct-nets">${[1,2,3,4,5].map(n=>`<button class="ct-pick" data-catch="${n}">${ctFish.repeat(n)}<b>${n}마리</b></button>`).join('')}</div>`);
   },
-  // 고른 수는 드러내지 않고, 봉투를 봉하는 소리만 냅니다
+  // 고른 수는 드러내지 않고, 접는 소리만 냅니다
   sealed(n,done){ sound((noise,tone)=>{noise(0,.18,'highpass',1800,3600,.12);tone(.16,.14,'sine',150,60,.5);}); after(180,done); },
-  gather(){
-    return world('ct ct-secret',`${ctMails(-1)}<h2>세 모둠의 결정이 끝났습니다</h2><p>봉투를 함께 열어 볼까요?</p><button class="primary" id="reveal">함께 결과 보기</button>`);
-  },
-  haul(before,total){
-    return world('ct',`<div class="ct-top"><h2>어획량 공개</h2><p>${total>before?'':'배가 돌아오면 새 물고기가 늘어납니다'}</p></div>${ctSea(before,total>before?null:orders)}`);
-  },
+  gather(){ return playfield('ct ct-secret',{ask:'세 마을의 결정이 모두 끝났습니다',tip:'의논한 대로 골랐을까요?',go:goButton('함께 열어 보기','reveal')},ctCrews(3)); },
+  haul(before,total){ return playfield('ct',{ask:'세 마을이 잡은 물고기는 모두 '+total+'마리입니다'},`${ctSea(before,total>before?earnings:earnings.map((v,i)=>v-orders[i]))}<div class="ct-side">${ctStock(before)}</div>`); },
   play(before,left,growth,done){
-    const sea=stage.querySelector('.ct-sea'), fish=[...sea.querySelectorAll('.ct-fish')], total=orders.reduce((a,b)=>a+b,0), spot=i=>`translate(${CT_SPOT[i][0].toFixed(0)}px,${CT_SPOT[i][1].toFixed(0)}px)`;
-    const gauge=n=>{$('ct-stock').textContent=n;sea.querySelector('.ct-tube i').style.height=`calc(${n/40*100}% - 8px)`;};
-    sound((noise,tone)=>{noise(0,1.4,'lowpass',300,900,.3);[1.3,1.42,1.54,1.66].forEach((d,k)=>tone(d,.1,'sine',380+k*80,700+k*80,.09));
-      if(growth)[2.7,2.82,2.94,3.06].forEach((d,k)=>tone(d,.16,'sine',523+k*131,523+k*131,.1));else buzz(tone,2.6);});
-    // 배가 나가 그물을 내리고
-    after(60,()=>{sea.classList.add('is-out');sea.querySelectorAll('.ct-boat').forEach((b,i)=>b.style.transform=`translate(${CT_X[i]+30}px,124px)`);});
-    // 마을별로 잡은 만큼 배로 끌어 올립니다
-    after(1350,()=>{
+    const sea=stage.querySelector('.ct-sea'), fish=[...sea.querySelectorAll('.ct-fish')], total=orders.reduce((a,b)=>a+b,0);
+    const gauge=n=>{$('ct-stock').textContent=n;$('ct-stock').classList.toggle('is-low',n<15);};
+    sound((noise,tone)=>{noise(0,1.1,'lowpass',300,900,.3);[.7,.82,.94,1.06].forEach((d,k)=>tone(d,.1,'sine',380+k*80,700+k*80,.09));
+      if(growth)[2.3,2.42,2.54,2.66].forEach((d,k)=>tone(d,.16,'sine',523+k*131,523+k*131,.1));else buzz(tone,2.2);});
+    // 마을별로 잡은 만큼 그 섬으로 옮겨 갑니다
+    after(700,()=>{
       let next=before-1;
-      orders.forEach((n,i)=>{for(let k=0;k<n&&next>=0;k++,next--){const f=fish[next];f.style.setProperty('--late',k*.09+'s');f.style.transform=`translate(${CT_X[i]+30}px,126px) scale(.7)`;f.classList.add('is-gone');}});
-      villages.forEach((v,i)=>{
-        sea.insertAdjacentHTML('beforeend',`<span class="ct-catch" style="--x:${CT_X[i]/10}%;--c:${CT_TINT[i]}">${orders[i]}마리</span>`);
-        const sign=sea.querySelectorAll('.ct-sign')[i];
-        sign.querySelector('b').textContent=earnings[i]+' / 12';sign.querySelector('.ct-bar i').style.width=Math.min(100,earnings[i]/12*100)+'%';
+      orders.forEach((n,i)=>{
+        for(let k=0;k<n&&next>=0;k++,next--){const f=fish[next];f.style.setProperty('--late',k*.09+'s');f.style.setProperty('--x',CT_X[i]+7.6);f.style.setProperty('--y',2);f.classList.add('is-gone');}
+        sea.insertAdjacentHTML('beforeend',`<span class="ct-got" style="--x:${CT_X[i]}">${n}마리</span>`);
       });
+      sea.querySelectorAll('[data-income]').forEach((s,i)=>{s.textContent='소득 '+earnings[i]+' / 12';});
       gauge(left);
+      tell(total>before?'어장에 있던 것보다 많이 잡으려 했습니다':'어장에 '+left+'마리가 남았습니다');
     });
     // 남은 물고기가 새끼를 칩니다
-    after(2700,()=>{
-      for(let i=left;i<left+growth;i++){const f=fish[i];f.style.transition='none';f.style.transform=spot(i);f.style.setProperty('--late',(i-left)*.07+'s');f.classList.remove('is-gone');f.classList.add('is-new');}
+    after(2300,()=>{
+      for(let i=left;i<left+growth;i++){const f=fish[i];f.style.setProperty('--x',CT_SPOT[i][0].toFixed(1));f.style.setProperty('--y',CT_SPOT[i][1].toFixed(1));f.style.setProperty('--late','0s');f.classList.remove('is-gone');f.classList.add('is-new');}
       gauge(left+growth);
-      if(total>before||!left)sea.classList.add('is-closed');
+      tell(growth?'봄이 오고 '+growth+'마리가 태어났습니다. 초록 물고기입니다':'어장이 닫혔습니다');
     });
-    after(3700,done);
+    after(3400,done);
   },
 };
