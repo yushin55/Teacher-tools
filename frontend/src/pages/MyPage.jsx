@@ -17,7 +17,7 @@ export default function MyPage() {
   const { checking, user } = useAuth();
   const { saved, toggle } = useSavedTools();
   const allTools = useApiData(api.getTools);
-  const savedTools = allTools.data.filter((t) => (t.isGame || shelfIds.includes(t.id)) && saved.has(t.id));
+  const savedTools = allTools.data.filter((t) => (t.isGame || t.isHelper || shelfIds.includes(t.id)) && saved.has(t.id));
 
   return (
     <div className="container page">
