@@ -1,77 +1,76 @@
-// 좌표 섬 탐사대: 양피지 보물 지도가 곧 좌표평면입니다. 단서를 열면 그 점에 등대가 켜집니다.
+// 좌표 섬 탐사대: 등불 아래 펼친 낡은 해도가 좌표평면이고, 원점 둘레에 섬이 그려져 있습니다. 등대에서 잰 거리로 보물이 묻힌 점을 찾아 가위표를 합니다.
+// 점마다 좌표를 적어 두지 않고 축의 눈금만 보여 줍니다. 고른 점과 등대의 좌표만 이름표로 확인합니다.
 css(`
-.at{grid-template-columns:1fr calc(var(--u)*33);gap:calc(var(--u)*2.4);align-items:stretch}
-.at-map{position:relative;padding:calc(var(--u)*1.6) calc(var(--u)*2.6);color:#4a2f12;background:#e6cb92;border-radius:8px;box-shadow:none;clip-path:polygon(0 1.5%,3% 0,17% 1.200%,34% 0,52% 1%,70% 0,88% 1.200%,100% 0,99.200% 16%,100% 35%,99% 54%,100% 74%,99.200% 100%,82% 98.800%,63% 100%,44% 99%,25% 100%,9% 98.800%,0 100%,.8% 80%,0 61%,1% 40%,0 21%)}
-.at-map>svg{position:absolute;inset:0;width:100%;height:100%}
-.at-grid{position:relative;display:grid;grid-template-columns:repeat(5,1fr)}
-.at-grid::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0000 calc(50% - 1px),#7a552c66 0 calc(50% + 1px),#0000 0) 0 0/20% 100%,linear-gradient(#0000 calc(50% - 1px),#7a552c66 0 calc(50% + 1px),#0000 0) 0 0/100% 20%}
-.at-axis{position:absolute;background:#6b2f16}.at-axis.is-x{left:-1.5%;right:-1.5%;top:50%;height:3px;margin-top:-1.5px}.at-axis.is-y{top:-1.5%;bottom:-1.5%;left:50%;width:3px;margin-left:-1.5px}
-.at-axis::after{content:'';position:absolute;border:.42em solid #0000}.at-axis.is-x::after{left:100%;top:50%;margin-top:-.42em;border-left:.6em solid #6b2f16;border-right:0}.at-axis.is-y::after{bottom:100%;left:50%;margin-left:-.42em;border-bottom:.6em solid #6b2f16;border-top:0}
-.at-axis b{position:absolute;font:900 italic max(16px,calc(var(--u)*1.9))/1 var(--serif);color:#6b2f16}.at-axis.is-x b{right:-.2em;bottom:.45em}.at-axis.is-y b{top:-.1em;left:.6em}
-button.at-point{position:relative;height:calc(var(--u)*7.7);min-height:44px;padding:0;border:0;border-radius:10px;background:none;box-shadow:none;color:#4a2f12}
-button.at-point::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);translate:-50% -50%;border-radius:50%;background:#6b4320;box-shadow:0 0 0 3px #f5e3b6;transition:.15s}
-button.at-point span{position:absolute;left:50%;top:calc(50% + var(--u)*1.1);translate:-50% 0;padding:0 .3em;border-radius:5px;white-space:nowrap;font-weight:800;font-size:max(16px,calc(var(--u)*1.65));line-height:1.35;background:#f3deaecc}
-button.at-point:hover:not(:disabled),button.at-point:active:not(:disabled){border:0;background:none;box-shadow:none;transform:none}
-button.at-point:hover:not(:disabled)::before{width:calc(var(--u)*2.5);height:calc(var(--u)*2.5);background:#d5301f;box-shadow:0 0 0 3px #fff3cf}
-button.at-point:disabled{opacity:1}
-button.at-point.active,button.at-point.active:disabled{background:none;box-shadow:none;z-index:2}
-button.at-point.active::before{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);border-radius:0;box-shadow:none;background:conic-gradient(from 45deg,#0000 0 0),linear-gradient(45deg,#0000 41%,#d5301f 41% 59%,#0000 59%),linear-gradient(-45deg,#0000 41%,#d5301f 41% 59%,#0000 59%);filter:none}
-button.at-point.active span{color:#fff;background:#d5301f}
-.at-tower{position:absolute;right:calc(50% + var(--u)*.7);bottom:calc(50% - var(--u)*1.6);width:calc(var(--u)*4.2);z-index:1;pointer-events:none;animation:at-rise .5s cubic-bezier(.3,1.6,.5,1)}
-@keyframes at-rise{from{opacity:0;transform:translateY(40%) scale(.4)}}
-.at-tower .at-ray{transform-box:fill-box;transform-origin:center;animation:at-ray 1.6s ease-in-out infinite alternate}@keyframes at-ray{from{opacity:.35;transform:scale(.8)}to{opacity:.95;transform:scale(1.15)}}
-button.at-point.is-beacon span{color:#fff;background:#1f6f8f}
-button.at-point.is-beacon:not(.active)::before{background:#1f6f8f;box-shadow:0 0 0 3px #fff3cf,0 0 0 6px #1f6f8f}
-button.at-point.is-dug::before{opacity:0}
-.at-find{position:absolute;left:50%;top:50%;width:calc(var(--u)*7);translate:-50% -80%;z-index:4;pointer-events:none;animation:at-pop .55s cubic-bezier(.3,1.7,.5,1)}@keyframes at-pop{from{opacity:0;transform:translateY(30%) scale(.3)}}
-.at-spade{position:absolute;left:50%;top:50%;width:calc(var(--u)*7);translate:-20% -92%;z-index:5;pointer-events:none;transform-origin:10% 95%;animation:at-dig .4s 3 ease-in-out}@keyframes at-dig{0%,100%{transform:rotate(18deg) translateY(-14%)}55%{transform:rotate(-6deg) translateY(4%)}}
-.at-sand{position:absolute;left:50%;top:50%;width:calc(var(--u)*.7);aspect-ratio:1;border-radius:50%;background:#b98544;z-index:5;opacity:0;pointer-events:none;animation:at-sand .4s 3 ease-out}@keyframes at-sand{40%{opacity:0;transform:none}45%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
-.at-side{display:grid;align-content:start;gap:calc(var(--u)*.95)}.at-side .stack{gap:calc(var(--u)*.75)}
-.at-side p{color:#fff;font-size:max(16px,calc(var(--u)*1.65))}
-.at-clue{display:grid;grid-template-columns:calc(var(--u)*4) 1fr;align-items:center;gap:.7em;min-height:calc(var(--u)*5);padding:.2em 1em .2em .7em;border-radius:12px;color:#eafcff;font-weight:900;font-size:max(16px,calc(var(--u)*2.1));background:#0b3d52;box-shadow:inset 0 0 0 2px #7fdcec88}
-.at-clue svg{width:88%}
-.at-clue.is-shut{color:#9fd0dc;font-size:max(16px,calc(var(--u)*1.7));background:#0f4d66;box-shadow:inset 0 0 0 2px #7fdcec33}.at-clue.is-shut svg{opacity:.4}
-#hint{min-height:calc(var(--u)*4.1);padding:.25em 1em;font-size:max(16px,calc(var(--u)*1.75))}
-.at-worth{display:flex;justify-content:space-between;align-items:center;padding:.4em 1em;border-radius:12px;color:#1b1408;font-weight:900;background:#fff;font-size:max(16px,calc(var(--u)*1.8))}.at-worth b{font-size:1.4em}
-@media(max-width:700px){.at{grid-template-columns:1fr}.at-map{padding:14px 10px}button.at-point{height:58px}.at-tower{width:32px}.at-find,.at-spade{width:52px}.at-clue{grid-template-columns:30px 1fr}}
+:root{--bg:#0c0704;--light:#6d4116;--lx:36%;--ly:52%;--key:#f3b95a;--field:#241407;--strip:#1d1108;--go:#f3b95a;--go-ink:#271303;--pick:#d8402b;--pick-ink:#fff;--light-ok:#6b6a1c}
+/* 등불을 켠 선장실 책상 위에 펼친 낡은 해도 */
+.atl::before{content:"";position:absolute;inset:-60vh -50vw;z-index:-3;opacity:.75;background:repeating-linear-gradient(91deg,#0000 0 5px,#0000002e 5px 7px,#0000 7px 19px,#ffffff08 19px 20px),repeating-linear-gradient(0deg,#3a200d 0 118px,#120903 118px 121px);mask:radial-gradient(ellipse 60vw 70vh at 42% 50%,#000,#0004)}
+.at-map{position:absolute;left:0;top:calc(var(--u)*-.6);width:calc(var(--u)*68);height:calc(var(--u)*38)}.at-map>svg{position:relative;z-index:-1;filter:drop-shadow(0 calc(var(--u)*.9) calc(var(--u)*1.4) #000d)}
+.at-map text{font:600 2.2px var(--math);fill:#2b170a}.at-map .at-var{font-style:italic;font-size:3px}
+.at-point{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*6.4);height:calc(var(--u)*6.4);display:grid;place-items:center;transform:translate(-50%,-50%)}
+.at-point::before{content:"";width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);border-radius:50%;background:#2b170a}
+.at-point:hover:not(:disabled)::before{width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);background:#a92416}
+.at-point svg{position:absolute;width:calc(var(--u)*5);pointer-events:none}
+.at-point.is-beacon::after{content:"";position:absolute;z-index:-1;width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff6c4 0,#ffd968a6 28%,#ffd96800 68%)}
+.at-point.active::before,.at-point.is-found::before,.at-point.is-beacon::before{opacity:0}
+.at-tag{position:absolute;left:50%;top:100%;transform:translate(-50%,-22%);display:none;padding:0 .35em;font:600 calc(var(--u)*2.1)/1.35 var(--math);color:#fff3dc;background:#2b170a;white-space:nowrap;z-index:2}
+.at-point:is(.active,.is-beacon,.is-found) .at-tag{display:block}.at-point.active .at-tag{background:#b32717}.at-point.is-found .at-tag{background:#17653b}.at-point.is-empty .at-tag{background:#b32717}
+.at-side{display:none}
+.at-read{position:absolute;left:calc(var(--u)*73);right:0;top:calc(var(--u)*-.6);height:calc(var(--u)*38);display:flex;flex-direction:column}
+.at-read h3{padding-bottom:calc(var(--u)*.8);border-bottom:2px solid var(--key);font:700 calc(var(--u)*2.2)/1.3 var(--myung);color:var(--key)}
+.at-clue{padding:calc(var(--u)*.9) 0;border-bottom:1px solid var(--line);font-size:calc(var(--u)*2);line-height:1.25;color:var(--sub)}.at-clue b{display:block;font-size:calc(var(--u)*4.4);color:#fff}.at-clue span{font-family:var(--math);font-size:1.2em;color:var(--ink)}
+#hint{margin-top:calc(var(--u)*1.4);font-size:calc(var(--u)*1.8);font-weight:700;border-color:#f3b95a99}
+.at-worth{margin-top:auto;font-size:calc(var(--u)*2);color:var(--sub)}.at-worth b{font-size:1.7em;color:var(--key)}
+@media(min-width:701px){.dock .tip{max-width:calc(var(--u)*68)}}
+@media(max-width:700px){#stage .play .at-map{position:relative;left:0;top:0;--u:calc((100vw - 28px)/68);margin:14px 0 20px}.at-map text{font-size:3px}.at-map .at-var{font-size:4px}.at-point{width:44px;height:44px}.at-tag{font-size:16px}#stage .play .at-side{display:none}#stage .play .at-read{display:block;padding:12px;background:#1d1108}.at-read h3{font-size:17px}.at-clue{font-size:17px}.at-clue b{display:inline;font-size:22px}.at-worth{font-size:17px;margin-top:10px}#hint{font-size:17px}}
 `);
-backdrop(art(1600,900,`
-<rect width="1600" height="900" fill="#4ca4bf"/><rect width="1600" height="900" fill="#052a3a" opacity=".34"/>
-<path d="M0 470H1600V900H0Z" fill="#15768f"/>${Array.from({length:30},(_,i)=>`<path class="at-ripple" style="animation-delay:-${(scatter(i)*5).toFixed(1)}s" d="M${(scatter(i+4)*1560).toFixed(0)} ${(500+scatter(i+50)*380).toFixed(0)}q16-9 32 0t32 0" stroke="#c9f6fb" stroke-opacity=".35" stroke-width="4" fill="none"/>`).join('')}
-<g transform="translate(20 700)"><ellipse cx="60" cy="116" rx="150" ry="34" fill="#f0d79a"/><path d="M52 112Q72 40 46-40" stroke="#8a5a2c" stroke-width="16" fill="none" stroke-linecap="round"/><g fill="#2f9a62"><path d="M46-42Q-30-74-64-20Q-10-44 46-34Z"/><path d="M46-42Q110-90 152-36Q96-50 46-34Z"/><path d="M46-42Q20-116-34-104Q14-84 42-36Z"/><path d="M46-42Q84-118 128-98Q74-84 50-36Z"/><path d="M44-40Q30 0 0 14Q14-20 44-40Z"/></g><circle cx="40" cy="-30" r="9" fill="#7a4a22"/><circle cx="56" cy="-28" r="9" fill="#7a4a22"/></g>
-<g transform="translate(1510 720)"><path d="M-22 60 -14-60H14L22 60Z" fill="#f7f4ec"/><path d="M-19 20H19L17-6H-17ZM-15-34H15L14-54H-14Z" fill="#d5503c"/><rect x="-13" y="-84" width="26" height="24" fill="#ffe08a"/><path d="M-18-84 0-104 18-84Z" fill="#d5503c"/><ellipse cy="66" rx="70" ry="16" fill="#8fa08a"/></g>`));
-css(`.at-cloud{animation:at-cloud 34s linear infinite alternate}@keyframes at-cloud{to{transform:translateX(110px)}}.at-ripple{animation:at-ripple 3.4s ease-in-out infinite alternate}@keyframes at-ripple{to{transform:translateX(26px)}}`);
-
-const AT_LAND=art(640,440,`<g fill="none" stroke="#5f9aa0" stroke-width="3" opacity=".5"><path d="M30 60q12-8 24 0t24 0M560 90q12-8 24 0t24 0M40 330q12-8 24 0t24 0M540 380q12-8 24 0t24 0"/></g><path d="M120 90Q190 40 300 62T480 70Q560 110 536 190T560 320Q520 400 400 384T210 396Q100 380 104 290T84 180Q86 120 120 90Z" fill="#cfae6a" opacity=".45" stroke="#8a5a24" stroke-width="3" stroke-dasharray="10 7"/><path d="M430 128l22-32 20 32M458 132l24-38 24 38M170 330l20-28 20 28" stroke="#8a5a24" stroke-width="4" fill="none" opacity=".45" stroke-linejoin="round"/>
-  <g transform="translate(143 394)" opacity=".7"><circle r="32" fill="none" stroke="#8a5a24" stroke-width="3"/><path d="M0-40 8 0 0 40-8 0ZM-40 0 0-8 40 0 0 8Z" fill="#a3522a"/><text y="-44" text-anchor="middle" style="font:900 16px Pretendard,sans-serif" fill="#7a3a16">N</text></g>`).replace('<svg','<svg preserveAspectRatio="none"');
-const AT_TOWER=art(60,84,`<circle class="at-ray" cx="30" cy="17" r="16" fill="#ffe08a" opacity=".6"/><path d="M19 80 24 28H36L41 80Z" fill="#fffaf0" stroke="#5a2a16" stroke-width="2.500"/><path d="M22 52 23 41H37L38 52ZM20.500 70 21.400 61H38.600L39.500 70Z" fill="#d5402c"/><rect x="24" y="11" width="12" height="16" fill="#ffdf6b" stroke="#5a2a16" stroke-width="2.500"/><path d="M20 12 30 2 40 12Z" fill="#d5402c" stroke="#5a2a16" stroke-width="2"/>`);
-const AT_CHEST=art(120,104,`<circle cx="60" cy="48" r="46" fill="#ffe08a" opacity=".55"/><path d="M14 44Q14 12 60 12T106 44Z" transform="translate(0 -8)" fill="#a0662f" stroke="#3a1f0a" stroke-width="4"/><path d="M20 42Q60 20 100 42L94 52H26Z" fill="#f2c14b"/><circle cx="42" cy="36" r="7" fill="#ff7a6a"/><circle cx="76" cy="34" r="7" fill="#6fe0ff"/><path d="M12 50H108V96H12Z" fill="#a0662f" stroke="#3a1f0a" stroke-width="4"/><path d="M12 62H108M30 50V96M90 50V96" stroke="#f2c14b" stroke-width="7"/><rect x="50" y="56" width="20" height="20" rx="3" fill="#f2c14b" stroke="#3a1f0a" stroke-width="3"/>`);
-const AT_HOLE=art(120,80,'<ellipse cx="60" cy="50" rx="54" ry="24" fill="#c99a56" stroke="#7a4c1e" stroke-width="4"/><ellipse cx="60" cy="50" rx="38" ry="14" fill="#2c1808"/>');
-const AT_SPADE=art(90,120,'<path d="M20 92 66 18" stroke="#8a5a2c" stroke-width="9" stroke-linecap="round"/><path d="M52 10 82 28" stroke="#8a5a2c" stroke-width="9" stroke-linecap="round"/><path d="M4 112Q-2 88 14 76L36 90Q32 110 4 112Z" fill="#aab4c4" stroke="#33404f" stroke-width="3"/>');
-const atClue=i=>i<used?`<div class="at-clue">${AT_TOWER}<span>${escapeText(r.hints[i])}</span></div>`:`<div class="at-clue is-shut">${AT_TOWER}<span>단서 ${i+1} · 아직 닫힘</span></div>`;
+const atXY=i=>[33+(i%5-2)*12.4,19+(Math.floor(i/5)-2)*7.6];
+const AT_LIGHT=art(50,50,'<path d="M18 47 21 18H29L32 47Z" fill="#fff" stroke="#2b170a" stroke-width="2"/><path d="M20.200 26H29.800L30.600 34H19.400Z" fill="#c8321f"/><path d="M19 18V10L25 5 31 10V18Z" fill="#2b170a"/><path d="M22 11H28V16H22Z" fill="#fff3a6"/>');
+const AT_CROSS=art(50,50,'<path d="M10 10 40 40M40 10 10 40" stroke="#c8321f" stroke-width="9"/>');
+const AT_HOLE=art(50,50,'<ellipse cx="25" cy="28" rx="21" ry="13" fill="#7a5a2c"/><ellipse cx="25" cy="30" rx="16" ry="9" fill="#3e2b10"/>');
+const AT_CHEST=art(50,50,'<path d="M5 22Q5 9 16 9H34Q45 9 45 22V42H5Z" fill="#8a4a1c" stroke="#2c1806" stroke-width="2.400"/><path d="M5 22H45M13 9V42M37 9V42" stroke="#f0b914" stroke-width="3.400"/><path d="M20 18H30V29H20Z" fill="#f0b914" stroke="#2c1806" stroke-width="2"/>');
+const atNum=n=>String(n).replace('-','−');
 const scene={
+  // 처음 하는 사람에게 비춰 줄 곳과 할 말 (board.html 의 tour)
+  guide:[
+    ['.at-map','이 섬의 점 가운데 <mark>한 곳에 보물</mark>이 묻혀 있습니다'],
+    ['.at-read>div:not(.at-worth)','등대에서 보물까지의 <mark>거리</mark>입니다. 가로로 간 칸과 세로로 간 칸을 더한 수입니다'],
+    ['#hint','거리가 맞는 점이 여러 개면 등대를 <mark>하나 더</mark> 켜세요. 대신 2점이 깎입니다'],
+    ['.at-map','보물이 있을 <mark>점을 누르고</mark> 땅을 파세요'],
+  ],
+  mat:'paper',
+  prop:()=>art(260,170,'<defs><radialGradient id="atz"><stop stop-color="#f7e6b8"/><stop offset="1" stop-color="#b98a45"/></radialGradient></defs><path d="M12 26 74 14 132 26 192 12 250 24 244 150 190 140 130 154 72 142 16 154Z" fill="url(#atz)"/><path d="M74 14 72 142M132 26 130 154M192 12 190 140" stroke="#7a5222" stroke-opacity=".6" stroke-width="2"/><path d="M52 92C50 62 84 46 126 46S210 60 208 90 170 126 128 126 54 120 52 92Z" fill="#4f8b86" opacity=".45"/><path d="M66 90C66 68 94 58 126 58S194 68 194 90 164 114 128 114 66 112 66 90Z" fill="#fbeec6" stroke="#6b4419" stroke-width="2"/><path d="M26 86H236M130 26V150" stroke="#2b170a" stroke-width="2.400"/><path d="M84 106Q100 82 118 98T154 74" fill="none" stroke="#2b170a" stroke-width="3" stroke-dasharray="6 6"/><path d="M156 60l22 22M178 60l-22 22" stroke="#b32717" stroke-width="7"/>'),
   view(){
-    return world('at',`<div class="at-map">${AT_LAND}<div class="at-grid" role="group" aria-label="좌표평면"><div class="at-axis is-x"><b>x</b></div><div class="at-axis is-y"><b>y</b></div>${r.options.map((v,i)=>`<button class="at-point" data-pick="${i}"><span>${v}</span></button>`).join('')}</div></div>
-      <div class="at-side"><h2>보물이 묻힌 점을 찾으세요</h2><p>거리는 가로와 세로로 움직인 칸 수의 합입니다.</p><div class="stack" id="at-clues" aria-live="polite"></div>
-      <button id="hint"></button><div class="at-worth"><span>지금 맞히면</span><b id="at-now"></b></div><button class="primary" id="commit">표시한 곳 파기</button></div>`);
+    const x=n=>33+n*12.4, y=n=>19-n*7.6, far=[-6,-5,-4,-3,-2,-1,1,2,3,4,5,6];
+    return playfield('atl',{ask:'등대에서 잰 거리로 <mark>보물이 묻힌 점</mark>을 찾으세요',go:goButton('여기를 파기','commit','점 하나를 골라 주세요')},`<div class="at-map keep">${art(68,38,`
+      <defs><radialGradient id="atp" cx=".46" cy=".46" r=".72"><stop stop-color="#f3dfae"/><stop offset=".62" stop-color="#d9b775"/><stop offset="1" stop-color="#93672f"/></radialGradient><radialGradient id="ati" cy=".44" r=".62"><stop stop-color="#fbeec6"/><stop offset="1" stop-color="#e2bd74"/></radialGradient><clipPath id="atc"><path d="M0 0H68V38H0Z"/></clipPath></defs>
+      <path d="M-.4 .5 5-.3 13 .2 24-.4 37 .1 49-.4 60 .2 68.500-.3 68.200 7 68.700 16 68.100 25 68.600 33 68.300 38.400 58 38.100 45 38.600 31 38.100 18 38.500 7 38 -.5 38.400-.1 29-.6 19-.1 9Z" fill="url(#atp)"/>
+      <g clip-path="url(#atc)"><path d="M2 14C4 4 14 -1 26 -2S50 -1 60 4 68 20 64 30 46 41 32 40 6 39 2 30 0 20 2 14Z" fill="#4f8b86" opacity=".5"/><path d="M3.400 14.600C6 5 15 1 26.500 0S50 0 59 5 66 20 62.500 29 45.500 39 32 38.500 7.500 37.500 3.600 29.500 1.500 20 3.400 14.600Z" fill="none" stroke="#2c5f5c" stroke-width=".22" stroke-dasharray=".9 .6"/></g>
+      <path d="M4.600 15C7 6 16 2 27 1S49 1 58 6 64 20 61 28 45 37.500 32 37 9 36 5 29 3 20 4.600 15Z" fill="url(#ati)" stroke="#6b4419" stroke-width=".4"/>
+      <path d="${far.map(n=>`${x(n)>0&&x(n)<68?`M${x(n)} .4V37.800`:''}${y(n)>0&&y(n)<38?`M.4 ${y(n)}H67.800`:''}`).join('')}" stroke="#2b170a" stroke-width=".16" opacity=".5"/><path d="M.4 19H67.600M33 .4V37.800" stroke="#2b170a" stroke-width=".5"/>
+      ${[-2,-1,1,2].map(n=>`<text x="${x(n)+.6}" y="21.300">${atNum(n)}</text><text x="32.300" y="${y(n)-.6}" text-anchor="end">${atNum(n)}</text>`).join('')}<text x="32.300" y="21.300" text-anchor="end">0</text><text class="at-var" x="65.400" y="18">x</text><text class="at-var" x="34.200" y="2.800">y</text>`)}
+      <div role="group" aria-label="좌표평면">${r.options.map((v,i)=>{const [x,y]=atXY(i);return `<button class="at-point bare" style="--x:${x};--y:${y}" data-pick="${i}" aria-label="${v}"><span class="at-tag">${v}</span></button>`;}).join('')}</div></div>
+      <div class="at-side" aria-hidden="true"></div><div class="at-read"><h3>보물까지의 거리</h3><div id="at-clues" aria-live="polite"></div><button id="hint"></button><p class="at-worth">지금 맞히면 <b id="at-now"></b></p></div>`);
   },
   clues(){
-    $('at-clues').innerHTML=[0,1,2].map(atClue).join('');
+    $('at-clues').innerHTML=r.hints.slice(0,used).map(h=>{const m=/^(.*)에서 (\d+)칸$/.exec(h);return m?`<div class="at-clue"><span>${m[1]}</span> 등대에서<b>${m[2]}칸</b></div>`:`<div class="at-clue">${escapeText(h)}</div>`;}).join('');
     $('at-now').textContent=12-2*used+'점';
-    $('hint').textContent=used<3?'단서 '+(used+1)+' 열기 (−2점)':'단서를 모두 열었어요';$('hint').disabled=used===3;
-    r.beacons.slice(0,used).forEach(i=>{const b=stage.querySelector(`[data-pick="${i}"]`);if(!b.classList.contains('is-beacon')){b.classList.add('is-beacon');b.insertAdjacentHTML('beforeend',`<i class="at-tower">${AT_TOWER}</i>`);}});
+    $('hint').textContent='다음 등대 켜기 (2점 깎임)';$('hint').hidden=used===3;
+    r.beacons.slice(0,used).forEach(i=>{const b=stage.querySelector(`[data-pick="${i}"]`);if(!b.classList.contains('is-beacon')){b.classList.add('is-beacon');b.insertAdjacentHTML('afterbegin',AT_LIGHT);}});
   },
   hint(){ this.clues(); sound((noise,tone)=>{tone(0,.5,'triangle',330,330,.14);tone(.12,.6,'triangle',494,494,.12);}); },
   sync(last){
+    tell(picks.length?r.options[picks[0]]+'에서 등대까지 가로 칸과 세로 칸을 더해 보세요':'거리는 가로로 움직인 칸과 세로로 움직인 칸을 더한 수입니다');
+    stage.querySelectorAll('.at-x').forEach(x=>x.remove());
+    if(picks.length)stage.querySelector(`[data-pick="${picks[0]}"]`).insertAdjacentHTML('beforeend',AT_CROSS.replace('class=""','class="at-x"'));
     if(last===undefined)return this.clues();
     sound((noise,tone)=>{noise(0,.08,'bandpass',1200,700,.25);tone(.02,.08,'sine',260,180,.2);});
   },
   play(gain,done){
-    const spot=stage.querySelector(`[data-pick="${picks[0]}"]`), treasure=stage.querySelector(`[data-pick="${r.answer[0]}"]`);
-    spot.insertAdjacentHTML('beforeend',`<i class="at-spade">${AT_SPADE}</i>`+Array.from({length:8},(_,i)=>`<i class="at-sand" style="--dx:calc(var(--u)*${((scatter(i)-.5)*9).toFixed(1)});--dy:calc(var(--u)*${-(2+scatter(i+9)*4).toFixed(1)})"></i>`).join(''));
-    sound((noise,tone)=>{[.2,.6,1].forEach(d=>noise(d,.2,'bandpass',900,400,.45));gain>0?chime(tone,1.3):(tone(1.3,.35,'sine',300,170,.2),tone(2,.5,'triangle',523,523,.12));});
-    after(1250,()=>{spot.querySelectorAll('.at-spade,.at-sand').forEach(el=>el.remove());spot.classList.add('is-dug');spot.insertAdjacentHTML('beforeend',`<i class="at-find">${gain>0?AT_CHEST:AT_HOLE}</i>`);});
-    after(gain>0?1300:2000,()=>{if(gain>0)return;treasure.classList.add('is-dug');treasure.insertAdjacentHTML('beforeend',`<i class="at-find">${AT_CHEST}</i>`);});
-    after(gain>0?2100:2800,done);
+    const at=i=>stage.querySelector(`[data-pick="${i}"]`), dig=(b,svg)=>{b.classList.toggle('is-empty',svg===AT_HOLE);b.querySelectorAll('svg').forEach(s=>s.remove());b.insertAdjacentHTML('afterbegin',svg);b.classList.add('is-found');};
+    tell('파는 중');
+    sound((noise,tone)=>{[.1,.45,.8].forEach(d=>noise(d,.2,'bandpass',900,400,.45));gain>0?chime(tone,1.1):tone(1.1,.35,'sine',300,170,.2);});
+    after(1050,()=>{dig(at(picks[0]),gain>0?AT_CHEST:AT_HOLE);tell(gain>0?'보물 상자를 찾았습니다':'여기는 빈 모래였습니다');});
+    after(gain>0?1100:1700,()=>{if(gain>0)return;dig(at(r.answer[0]),AT_CHEST);tell('보물은 '+r.options[r.answer[0]]+'에 있었습니다');});
+    after(gain>0?1800:2400,done);
   },
 };
