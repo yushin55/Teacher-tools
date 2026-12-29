@@ -29,7 +29,7 @@ function begin(){
       const top=options.map((route,k)=>Math.abs(expected(route)-best)<1e-9?'항로 '+('ABC'[k]):'').filter(Boolean);
       solution={answer:top.join(', '),steps:'성공 확률 × 보상 − 연료비<br>'+options.map((route,k)=>
         '항로 '+('ABC'[k])+' · '+route[0]+'/'+route[1]+' × '+route[2]+' − '+route[3]+' = '+fmt(expected(route))).join('<br>')};
-      outcome(optimal?'최대 기댓값을 찾았습니다. +3점':'실제 성공 여부와 별개로 기댓값이 가장 큰 항로를 확인하세요.',round===missions.length-1,()=>{
+      outcome(optimal?'+3점 · 기댓값 '+fmt(best)+', 세 항로 가운데 가장 큽니다.':'0점 · 고른 항로 '+'ABC'[i]+'의 기댓값은 '+fmt(expected(options[i]))+', 가장 큰 기댓값은 '+fmt(best)+'입니다.<br>탐사가 성공했는지는 점수에 들어가지 않습니다.',round===missions.length-1,()=>{
         if(++round===missions.length)finish('탐사 종료 · '+score+' / '+missions.length*3+'점','누적 실제 수익 '+net+'입니다. 기댓값은 같은 조건을 여러 번 반복했을 때의 장기 평균입니다.');
         else begin();
       });
