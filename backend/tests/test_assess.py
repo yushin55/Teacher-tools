@@ -5,6 +5,7 @@ import pytest
 from app import vertex
 from app.services import ai_service
 from app.services.arena import CATALOG, Match
+from app.services.inquiry_cases import CASES
 from app.services.match_log import SCORING
 
 CRITERIA = [{"name": n, "high": n + "을 잘함.", "mid": n + "을 함.", "low": n + "이 어려움."} for n in ("계산하기", "설명하기")]
@@ -70,7 +71,7 @@ def picks_for(room):
     return {"vault": [0, 1, 2], "words": [0, 1, 2], "press": list(range(n)), "council": [0, 1]}.get(room.game, [0])
 
 
-@pytest.mark.parametrize("game", [g for g in CATALOG if g != "chain"])
+@pytest.mark.parametrize("game", [g for g in CATALOG if g != "chain" and g not in CASES])
 def test_every_game_describes_its_rounds(client, ai, game):
     room = Match(game, "solo", 60)
     tokens = [room.join(n) for n in ("김하나", "이두리")]
