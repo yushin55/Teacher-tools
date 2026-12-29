@@ -317,13 +317,32 @@ SAMPLE_HTML.update(_apps)
 
 _standards = {
     "whose-side": "[9국01-08]", "studio-vault": "[2수01-08]", "studio-market": "[4사07-01]",
-    "studio-relay": "[4수01-06]", "studio-signal": "[6수01-04]", "studio-press": "[6국02-01]",
+    "studio-relay": "[4수01-06]", "studio-signal": "[4수01-06]", "studio-press": "[6국02-01]",
     "studio-lab": "[9과08-01]", "studio-council": "[9사(일사)08-01]",
     "studio-orbit": "[12확통03-02]", "studio-coast": "[10통사2-03-02]",
     "studio-drawer": "[4과02-01]", "studio-words": "[6영01-03]", "studio-forge": "[6수01-01]",
     "studio-robot": "[9정03-03]", "studio-atoll": "[9수02-05]", "studio-booth": "[9사(일사)09-01]",
     "studio-marble": "[12확통02-04]", "studio-chain": "[4영02-03]",
     "studio-rhythm": "[9음02-01]", "studio-teach": "[9정04-02]",
+    "studio-riddle": "[9과04-03]", "studio-choice": "[9역12-03]",
+    "studio-timeline": "[9역10-01]", "studio-scale": "[9수02-04]", "studio-rail": "[9수02-16]",
+    "studio-react": "[9과16-02]", "studio-idiom": "[9한01-04]", "studio-gap": "[9영02-03]",
+    "studio-cord": "[10공국1-04-02]", "studio-film": "[10공영1-01-04]", "studio-dive": "[12미적Ⅰ-03-06]",
+    "studio-court": "[12법사02-03]", "studio-portrait": "[12유전01-02]",
+    "studio-sophist": "[10공국1-02-01]", "studio-forgery": "[10공영1-02-06]", "studio-liar": "[10공수2-02-05]",
+    "studio-wheel": "[12대수02-02]", "studio-flask": "[12화학03-04]", "studio-strata": "[12지구02-01]",
+    "studio-rink": "[12물리01-03]", "studio-auction": "[12경제02-01]", "studio-treaty": "[10한사1-03-04]",
+    "studio-cipher": "[12정02-02]",
+    "studio-wilt": "[9과12-01]",
+    "studio-arrow": "[9수04-07]",
+    "studio-tipoff": "[9국02-04]",
+    "studio-alley": "[9사(일사)04-03]",
+    "studio-record": "[9역01-02]",
+    "studio-mosquito": "[10통과2-03-04]",
+    "studio-forecast": "[12확통03-07]",
+    "studio-rebut": "[10공국1-01-02]",
+    "studio-purse": "[10통사2-02-01]",
+    "studio-hire": "[12현윤03-03]",
 }
 for _tool in TOOLS:
     if _tool["id"] in _standards:
