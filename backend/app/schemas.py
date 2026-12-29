@@ -168,6 +168,44 @@ class About(BaseModel):
     learn: str
 
 
+class Concept(BaseModel):
+    term: str
+    text: str
+
+
+class Check(BaseModel):
+    q: str
+    a: str
+
+
+class Sheet(BaseModel):
+    columns: list[str]
+    rows: int
+
+
+class InfoCard(BaseModel):
+    """정보 차이 활동에서 한 팀만 보는 카드. 상대에게 물어야 하는 칸은 None."""
+
+    title: str
+    mission: str
+    note: str
+    columns: list[str]
+    rows: list[list[str | None]]
+    facts: list[list[str | None]]
+
+
+class Lesson(BaseModel):
+    """게임을 수업에 잇는 자료 (app/lessons.py)."""
+
+    goal: str
+    warmup: str
+    concepts: list[Concept]
+    check: Check
+    sheet: Sheet
+    report: list[dict[str, str]] | None = None
+    cards: dict[str, list[InfoCard]] | None = None
+
+
 class Tool(BaseModel):
     isGame: bool = False
     standardKey: str = ""
@@ -175,6 +213,7 @@ class Tool(BaseModel):
     objective: str = ""
     summary: str = Field("", description="표지에 쓰는 한 줄 소개. 비어 있으면 desc 를 씁니다.")
     about: Optional[About] = None
+    lesson: Optional[Lesson] = None
     players: Optional[Players] = None
     minutes: Optional[int] = None
     assessment: Optional[Assessment] = None
@@ -231,6 +270,84 @@ class Visibility(BaseModel):
     private: bool
 
 
+# ---------------- AI 교육 (강의 영상 · 교육 자료) ----------------
+
+
+class PostInput(BaseModel):
+    """글 올리기 / 수정 요청. 영상과 파일은 서버에 저장하지 않고 공개 링크로 받습니다."""
+
+    kind: Literal["video", "doc"]
+    title: str = Field(..., min_length=2, max_length=60)
+    desc: str = Field(..., min_length=5, max_length=200)
+    url: str = Field("", max_length=500, description="영상 또는 자료 링크. 영상은 필수, 자료는 본문만 있어도 됩니다.")
+    body: str = Field("", max_length=10_000)
+    tool: str = Field("", max_length=30, description="내용에서 쓰는 AI 도구")
+    image: str = Field("", max_length=1000, description="대표 이미지 주소")
+    author: str = Field(..., min_length=1, max_length=20)
+    private: bool = False
+    sourceConfirmed: bool = False
+
+    @field_validator("title", "desc", "url", "body", "tool", "image", "author", mode="before")
+    @classmethod
+    def _strip(cls, v):
+        return v.strip() if isinstance(v, str) else v
+
+    @field_validator("url", "image")
+    @classmethod
+    def _check_link(cls, v: str) -> str:
+        if v and not v.startswith(("http://", "https://")):
+            raise ValueError("링크는 http:// 또는 https:// 로 시작해야 합니다.")
+        return v
+
+    @model_validator(mode="after")
+    def _need_content(self):
+        if self.kind == "video" and not self.url:
+            raise ValueError("강의 영상은 영상 링크가 있어야 합니다.")
+        if not self.url and not self.body:
+            raise ValueError("자료 링크나 본문 중 하나는 있어야 합니다.")
+        return self
+
+
+class Lesson(BaseModel):
+    """여러 강의로 된 글에서 강의 하나."""
+
+    title: str
+    level: str = Field("", description="기초, 중급, 고급")
+    length: str = Field("", description="영상 길이 (1:50)")
+    desc: str = ""
+    url: str
+    image: str = ""
+    body: str = ""
+
+
+class Post(BaseModel):
+    id: str
+    kind: Literal["video", "doc"]
+    title: str
+    desc: str
+    url: str = ""
+    body: str = ""
+    tool: str = ""
+    image: str = ""
+    author: str = ""
+    ownerId: str = ""
+    createdAt: str
+    status: Status = "published"
+    private: bool = False
+    review: Optional[ReviewResult] = None
+    lessons: list[Lesson] = Field(default_factory=list, description="강의가 여럿인 글. 이때 영상은 url 대신 여기에 있습니다. 지금은 예시 글에만 씁니다.")
+    mine: bool = Field(False, description="요청한 사람이 고칠 수 있는 글인지 (저장하지 않는 값)")
+
+
+class PostSaved(BaseModel):
+    post: Post
+    review: ReviewResult
+
+
+class PostCreated(PostSaved):
+    editToken: str = Field(..., description="수정·삭제용 키. 이 응답에서만 한 번 내려갑니다.")
+
+
 class Profile(BaseModel):
     """올린 사람 프로필. 이름은 자료를 올릴 때 적은 이름입니다."""
 
@@ -239,6 +356,7 @@ class Profile(BaseModel):
     mine: bool = False
     hidden: int = Field(0, description="다른 사람에게 보이지 않는 자료 수 (본인에게만 알려 줌)")
     tools: list[Tool] = Field(default_factory=list)
+    posts: list[Post] = Field(default_factory=list, description="AI 교육에 올린 글")
 
 
 class ToolHtml(BaseModel):
@@ -257,6 +375,21 @@ class Faq(BaseModel):
 
 class BetaSignup(BaseModel):
     email: EmailStr
+
+
+class Inquiry(BaseModel):
+    """학교 도입 문의. 답장에 필요한 것만 받는다."""
+
+    name: str = Field(min_length=1, max_length=40)
+    school: str = Field(min_length=1, max_length=80)
+    email: EmailStr
+    size: str = Field("", max_length=60, description="함께 쓸 학급이나 선생님 수")
+    message: str = Field("", max_length=1000)
+
+    @field_validator("name", "school", mode="before")
+    @classmethod
+    def _strip(cls, value):
+        return value.strip() if isinstance(value, str) else value
 
 
 class LinkPreview(BaseModel):
