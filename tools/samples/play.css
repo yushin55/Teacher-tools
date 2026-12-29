@@ -1,0 +1,25 @@
+/* 두 강의 영상(video.html, deep/index.html)이 함께 쓰는 모양 */
+@font-face{font-family:Pretendard;src:url(/fonts/PretendardVariable.woff2) format('woff2');font-weight:45 920}
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:720px;overflow:hidden;font-family:Pretendard,sans-serif;color:#17233a;background:#e6edf5;word-break:keep-all;letter-spacing:-.02em}
+#steps{position:absolute;inset:0 0 auto;display:flex;gap:38px;height:58px;padding:0 40px;align-items:center;font-size:21px;font-weight:600;color:#8292aa;background:#fff}
+#steps b{color:#1262c4;font-weight:800}
+#view{position:absolute;inset:58px 0 104px}
+#cap{position:absolute;inset:auto 0 0;height:104px;padding:0 330px 0 40px;display:flex;align-items:center;font-size:29px;font-weight:600;line-height:1.36;color:#fff;background:#17233a;text-wrap:balance}
+#cat{position:absolute;right:0;bottom:84px;width:300px}#cat svg{display:block;overflow:visible}
+.plain #steps{display:none}.plain #view{top:0}.plain #cat{width:440px;right:40px}
+/* 창 */
+.win{position:absolute;left:40px;top:22px;width:890px;height:514px;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:2px solid #93a6bf}
+.win>b{position:relative;z-index:1;flex:none;height:42px;padding:0 18px;font-size:19px;line-height:40px;font-weight:650;color:#44546d;background:#d3deeb}
+.win iframe{flex:1;width:100%;border:0}
+/* 실제 화면. 누를 곳을 크게 당겨 보여 줍니다 */
+.shot{height:auto;aspect-ratio:1000/562}
+.cam{position:absolute;left:0;top:0;width:1000px;height:562px;transform-origin:0 0;transition:transform .8s cubic-bezier(.4,0,.15,1)}
+.cam img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .22s}.cam img.on{opacity:1}
+.ring{position:absolute;border:4px solid #e2571f;border-radius:8px;opacity:0;transition:opacity .2s}.ring.on{opacity:1}
+mark{color:inherit;background:linear-gradient(#ffe169,#ffe169) no-repeat 0 60%/0 78%;transition:background-size .5s}mark.on{background-size:100% 78%}
+.caret{display:inline-block;width:3px;height:1em;margin-left:3px;vertical-align:-.12em;background:#1262c4;animation:b 1s steps(2) infinite}@keyframes b{50%{opacity:0}}
+/* 녹화는 화면이 바뀔 때만 한 장씩 옵니다. 움직임의 마지막 화면이 빠지지 않게 구석의 점을 계속 바꿉니다 */
+#tick{position:absolute;right:0;bottom:0;width:2px;height:2px;background:#17233a}#tick.on{background:#18243b}
+#hand{position:absolute;left:0;top:0;z-index:9;opacity:0;transform:translate(820px,480px);transition:transform .6s cubic-bezier(.3,.7,.2,1),opacity .25s}
+#hand i{position:absolute;left:-19px;top:-19px;width:46px;height:46px;border-radius:50%;border:5px solid #e2571f;opacity:0}#hand.hit i{animation:hit .4s}@keyframes hit{0%{opacity:1;scale:.3}100%{opacity:0;scale:1.4}}
