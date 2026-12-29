@@ -38,11 +38,45 @@ export function newSheet(toolId, { id = crypto.randomUUID(), label = '', mode = 
 }
 
 // 실시간 대전의 최종 결과로 평가표를 만듭니다. 같은 결과로 다시 누르면 만들어 둔 표를 엽니다.
+const resultsOf = (state) => state.players.map((p) => ({ name: p.name, points: p.points, rounds: p.history ?? null, ...(p.exit?.texts && { exit: p.exit }) }));
+const matchId = (code, results) => [code, ...results.map((r) => `${r.name}:${r.points}`)].join('|');
 export function sheetFromMatch(toolId, code, state) {
-  const results = state.players.map((p) => ({ name: p.name, points: p.points, rounds: p.history ?? null }));
-  const id = [code, ...results.map((r) => `${r.name}:${r.points}`)].join('|');
+  const results = resultsOf(state), id = matchId(code, results);
   if (!readSheets().some((s) => s.id === id)) saveSheet(newSheet(toolId, { id, mode: state.mode, results, log: state.log ?? [] }));
   return id;
+}
+
+// 게임 뒤에 쓴 정리 글. 같은 방의 결과로 만든 표가 이미 있으면 글만 더하고, 적어 둔 수준과 메모는 그대로 둡니다.
+export function keepExit(toolId, code, state) {
+  const results = resultsOf(state), id = matchId(code, results), old = readSheets().find((s) => s.id === id);
+  saveSheet(old ? { ...old, results } : newSheet(toolId, { id, mode: state.mode, results, log: state.log ?? [] }));
+  return id;
+}
+
+// 글을 쓰는 탐구 게임은 단계가 끝날 때마다 저장합니다. 선생님이 이미 적은 수준과 메모는 그대로 둡니다.
+export function keepInquiry(toolId, state) {
+  const results = state.players.map((p) => ({ name: p.name, points: p.points, rounds: p.history ?? null }));
+  const old = readSheets().find((s) => s.id === state.run);
+  saveSheet(old ? { ...old, results, log: state.log ?? [] }
+    : newSheet(toolId, { id: state.run, mode: state.mode, results, log: state.log ?? [] }));
+  return state.run;
+}
+
+const STEPS = ['첫 판단', '새 자료를 본 뒤', '반론에 한 답', '마무리 글'];
+// 학생이 쓴 글 [{ step, choice, cards, given, texts }]. 글이 없는 게임이면 빈 목록
+export function writingOf(sheet, row) {
+  const { rounds, exit } = sheet.results.find((r) => r.name === row.result) ?? {};
+  const after = (exit?.texts ?? []).map((text, i) => ({ step: exit.titles[i], choice: '', cards: [], given: '', texts: [text] }));
+  return (rounds ?? []).flatMap((r, i) => (r?.writing ? [{ step: STEPS[i] ?? `${i + 1}단계`, choice: r.choice, cards: r.cards ?? [], given: r.given ?? '', texts: r.writing }] : [])).concat(after);
+}
+
+// 판단이 어떻게 달라졌는지 기록에 있는 사실만 한 문장으로. 선생님이 관찰 메모에 옮겨 고쳐 씁니다
+export function traceOf(sheet, row) {
+  const [first, second] = ['첫 판단', '새 자료를 본 뒤'].map((step) => writingOf(sheet, row).find((w) => w.step === step));
+  if (!first || !second) return '';
+  const now = second.choice.replace(/ \((유지|바꿈)\)$/, '');
+  const source = second.cards.length ? ` 근거로 고른 자료는 ‘${second.cards.join('’, ‘')}’임.` : '';
+  return (first.choice === now ? `새 자료를 검토한 뒤에도 첫 의견 ‘${now}’을(를) 유지함.` : `새 자료를 검토한 뒤 의견을 ‘${first.choice}’에서 ‘${now}’ 쪽으로 고침.`) + source;
 }
 
 // 평가할 때 참고할 게임 기록 한 줄
@@ -51,6 +85,7 @@ export function evidenceOf(sheet, row) {
   if (!result) return '';
   const total = `${sheet.mode === 'team' ? `${result.name} ` : ''}총 ${result.points}점`;
   if (!result.rounds) return total;
+  if (!result.rounds.length) return ''; // 정리 글만 받은 방
   const done = result.rounds.filter(Boolean).length;
   return `${total} · 참여 ${done}/${result.rounds.length}회 · ${result.rounds
     .map((r) => (r ? `${r.choice}(${r.gain > 0 ? '+' : ''}${r.gain})` : '미제출')).join(', ')}`;
@@ -118,9 +153,10 @@ export function csvOf(assessment, title, sheet) {
   // 엑셀이 수식으로 읽지 않도록 = + - @ 로 시작하는 값 앞에 작은따옴표를 둡니다.
   const cell = (v) => `"${String(v ?? '').replace(/^[=+\-@\t]/, "'$&").replace(/"/g, '""')}"`;
   const head = ['학생', ...assessment.criteria.map((c) => c.name), ...(assessment.performance ? ['합계'] : []),
-    '관찰 메모', '게임 기록', ...(assessment.record ? ['생활기록부 초안'] : [])];
+    '관찰 메모', '게임 기록', '학생이 쓴 글', ...(assessment.record ? ['생활기록부 초안'] : [])];
   const rows = sheet.rows.map((row) => [row.name, ...assessment.criteria.map((c) => label[row.levels[c.name]] ?? ''),
     ...(assessment.performance ? [scoreOf(assessment, sheet, row) ?? ''] : []),
-    row.memo, evidenceOf(sheet, row), ...(assessment.record ? [draftOf(assessment, title, row)] : [])]);
+    row.memo, evidenceOf(sheet, row),
+    writingOf(sheet, row).map((w) => `[${w.step}] ${w.texts.join(' / ')}`).join('\n'), ...(assessment.record ? [draftOf(assessment, title, row)] : [])]);
   return '\ufeff' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n');
 }
