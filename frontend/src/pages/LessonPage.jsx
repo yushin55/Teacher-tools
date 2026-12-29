@@ -93,7 +93,7 @@ export default function LessonPage() {
   return (
     <div className="container page lesson">
       <div className="page-head">
-        <Link className="muted" to="/main">게임 수업으로</Link>
+        <Link className="muted" to="/main">게임 교실로</Link>
         <h1>교과서로 수업 준비</h1>
         <p>수학 교과서에서 오늘 배운 내용을 찾아 게임에 적용합니다. PDF는 이 브라우저에서만 읽습니다.</p>
       </div>
