@@ -1,85 +1,54 @@
-// 사라진 낱말 카드: 마술 공연장. 카드 아홉 장이 15초 뒤 뒤집히고, 고른 세 장을 마술봉으로 엽니다.
+// 사라진 낱말 카드: 붉은 펠트를 깐 카드 테이블에 놓인 낱말 카드 아홉 장. 15초 뒤 뒤집히면 카드 번호만 남습니다.
 css(`
-.wd{gap:calc(var(--u)*1.2)}
-.wd-ask{display:grid;place-items:center;min-height:calc(var(--u)*6.6);padding:.35em 1.4em;border-radius:14px;text-align:center;background:#1f0a33}
-.wd-ask h2{font-size:max(19px,calc(var(--u)*2.6));color:#fff2d6}.wd-ask p{color:#dcc3f0;font-size:max(16px,calc(var(--u)*1.65))}
-.wd-stage{display:grid;grid-template-columns:1fr calc(var(--u)*22);gap:calc(var(--u)*2.4);align-items:center}
-.wd-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.2) calc(var(--u)*1.4);perspective:calc(var(--u)*130)}
-.wd-card{position:relative;display:block;width:100%;height:calc(var(--u)*10.6);padding:0;border:0;background:none;box-shadow:none;transform-style:preserve-3d;transition:transform .55s var(--late,0s) cubic-bezier(.5,0,.3,1.2)}
-button.wd-card:hover:not(:disabled),button.wd-card:active:not(:disabled),button.wd-card.active,button.wd-card:disabled{background:none;box-shadow:none;border:0;opacity:1}
-.wd-card>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:box-shadow .2s}
-.wd-front{color:#2a1236;font-weight:900;font-size:max(20px,calc(var(--u)*3.3));line-height:1.1;background:#fcf4df;padding:0 .4em;text-align:center}
-.wd-front.is-long{font-size:max(16px,calc(var(--u)*2.3))}
-.wd-back{transform:rotateY(180deg);color:#ffe9ad;font:900 calc(var(--u)*4.2)/1 var(--serif);
-  background:#7a2aa8;box-shadow:inset 0 0 0 calc(var(--u)*.7) #5b1a86}
-.wd.is-hidden .wd-card:not(.is-open){transform:rotateY(180deg)}
-.wd.is-hidden button.wd-card:hover:not(:disabled):not(.is-open){transform:rotateY(180deg) translateZ(calc(var(--u)*-3))}
-.wd-card:hover:not(:disabled) .wd-back{background:#9438c9}
-.wd.is-hidden .wd-card.active:not(.is-open){transform:rotateY(180deg) translateZ(calc(var(--u)*-7)) translateY(calc(var(--u)*-.5))}
-.wd-card.active .wd-back{color:#14171f;background:#ffd02e;box-shadow:none}
-.wd-card.is-right .wd-front{color:#fff;background:#1f9d57}
-.wd-card.is-right .wd-front::after{content:'★';position:absolute;right:.35em;top:.2em;color:#ffd02e;font-size:.62em}
-.wd-card.is-wrong .wd-front{color:#6b4a5e;background:#f0dfe4;box-shadow:inset 0 0 0 5px #d93a30}
-.wd-card.is-wrong .wd-front::after{content:'×';position:absolute;right:.35em;top:.05em;color:#b3364d;font-size:.8em}
-.wd-card.is-rest .wd-front{color:#6e5a7c;background:#c9bdd2}
-/* 마술사와 모래시계 */
-.wd-side{position:relative;display:grid;justify-items:center;gap:calc(var(--u)*.8);text-align:center;font-weight:800;color:#f1dcff;font-size:max(16px,calc(var(--u)*1.7))}
-.wd-mage{width:calc(var(--u)*20)}
-.wd-wand{transform-box:fill-box;transform-origin:0% 100%;transition:transform .3s}
-.wd.is-casting .wd-wand{animation:wd-wand .7s ease-in-out}@keyframes wd-wand{30%{transform:rotate(-34deg)}60%{transform:rotate(26deg)}}
-.wd-star{animation:wd-star 1.3s ease-in-out infinite alternate}@keyframes wd-star{from{opacity:.35}to{opacity:1}}
-.wd-time{position:relative;display:grid;place-items:center;width:calc(var(--u)*11);height:calc(var(--u)*11);min-width:84px;min-height:84px;border-radius:50%;background:radial-gradient(circle,#2a0f3d 0 57%,#0000 58%),conic-gradient(#ffd02e calc(var(--p,1)*1turn),#5b2a7a 0);box-shadow:none;font:900 max(32px,calc(var(--u)*4.6))/1 Pretendard,system-ui,sans-serif;color:#ffe9ad;font-variant-numeric:tabular-nums}
-.wd-time.is-last{background:radial-gradient(circle,#4a0f24 0 57%,#0000 58%),conic-gradient(#ff7a6a calc(var(--p,1)*1turn),#5b2a7a 0);animation:wd-tick 1s ease-in-out infinite}@keyframes wd-tick{50%{transform:scale(1.07)}}
-.wd-got{display:flex;gap:.4em}.wd-got i{width:calc(var(--u)*2.7);height:calc(var(--u)*3.6);border-radius:5px;background:#ffffff14;box-shadow:inset 0 0 0 2px #ffd02e88;transition:.25s}.wd-got i.is-on{background:#89207f;box-shadow:inset 0 0 0 2px #fff3c4}
-.wd-puff{position:absolute;inset:-12%;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#fff 0,#e7b8ffcc 32%,#0000 68%);opacity:0;z-index:3;transform:translateZ(calc(var(--u)*7))}
-.is-puff .wd-puff{animation:wd-puff .6s ease-out}@keyframes wd-puff{0%{opacity:0;transform:translateZ(60px) scale(.3)}30%{opacity:1}100%{opacity:0;transform:translateZ(60px) scale(1.35)}}
-@media(max-width:700px){.wd-stage{grid-template-columns:1fr}.wd-card{height:74px}.wd-back{font-size:28px}.wd-mage{display:none}.wd-ask{border-radius:18px}.wd-got i{width:22px;height:30px}}
+:root{--bg:#0b0406;--light:#6a1d2c;--lx:42%;--ly:44%;--key:#ffd58a;--go:#ffe3b0;--go-ink:#2c0b10;--pick:#ffd58a;--pick-ink:#2c0b10;--light-ok:#4c5a2a}
+/* 붉은 펠트를 깐 카드 테이블 */
+.wd::before{content:"";position:absolute;inset:-60vh -50vw;z-index:-2;background:repeating-linear-gradient(45deg,#ffffff07 0 1px,#0000 1px 4px),repeating-linear-gradient(-45deg,#0000001f 0 1px,#0000 1px 4px)}
+.wd-cards{position:absolute;left:0;top:0;width:calc(var(--u)*80);height:calc(var(--u)*37);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:calc(var(--u)*1.3);perspective:calc(var(--u)*120)}
+.wd-card{position:relative;min-height:0;padding:0;border:0;color:#2c0b10;background:none;transform-style:preserve-3d;transition:transform .16s}
+.wd-front,.wd-back{position:absolute;inset:0;display:grid;place-items:center;font:800 calc(var(--u)*5)/1 var(--sign);padding-top:.12em;border-radius:calc(var(--u)*.7);backface-visibility:hidden;transition:transform .4s;box-shadow:0 calc(var(--u)*.6) calc(var(--u)*1.4) #000a}
+.wd-front{background:linear-gradient(150deg,#fffdf6,#efe2c9)}.wd-front.is-long{font-size:calc(var(--u)*4)}
+.wd-back{color:#ffe3b0;background:radial-gradient(circle,#3d0d17 0 calc(var(--u)*3.6),#0000 calc(var(--u)*3.7)),repeating-linear-gradient(45deg,#e7b56a4d 0 calc(var(--u)*.14),#0000 calc(var(--u)*.16) calc(var(--u)*1.2)),repeating-linear-gradient(-45deg,#e7b56a4d 0 calc(var(--u)*.14),#0000 calc(var(--u)*.16) calc(var(--u)*1.2)),linear-gradient(150deg,#a02a3e,#641422);box-shadow:inset 0 0 0 calc(var(--u)*.7) #7d1a2b,inset 0 0 0 calc(var(--u)*.85) #e7b56a,0 calc(var(--u)*.6) calc(var(--u)*1.4) #000a;transform:rotateX(180deg)}
+.is-hidden .wd-card:not(.is-open) .wd-front{transform:rotateX(180deg)}.is-hidden .wd-card:not(.is-open) .wd-back{transform:none}
+.wd-card:hover:not(:disabled){background:none;transform:translateY(calc(var(--u)*-.4))}.wd-card.active,.wd-card.active:hover:not(:disabled){background:none}.wd-card.active:not(.is-open){transform:translateY(calc(var(--u)*-.8))}.wd-card.active:not(.is-open) .wd-back{color:#2c0b10;background:linear-gradient(150deg,#fff0c9,#f3c36b);box-shadow:0 0 0 calc(var(--u)*.3) #fff,0 calc(var(--u)*1) calc(var(--u)*2) #000c}
+.wd-card.is-right .wd-front{color:#fff;background:linear-gradient(150deg,#2f9b62,#17653b)}.wd-card.is-wrong .wd-front{color:#fff;background:linear-gradient(150deg,#cf4433,#8e2016)}
+.wd-side{position:absolute;right:0;top:calc(var(--u)*-.6);width:calc(var(--u)*17);font-size:calc(var(--u)*2);line-height:1.35}
+.wd-side b{display:block;padding-top:.08em;font:800 calc(var(--u)*14)/1 var(--sign);letter-spacing:-.04em;color:var(--key)}.wd-side b.is-last{color:#ff8b78}
+@media(max-width:700px){#stage .play .wd-cards{grid-auto-rows:92px;grid-template-rows:none;gap:8px}.wd-front,.wd-back{font-size:24px}.wd-front.is-long{font-size:19px}#stage .play .wd-side{display:flex;align-items:center;gap:12px;font-size:17px}.wd-side b{font-size:52px}}
 `);
-backdrop(art(1600,900,`
-<defs>
-  <pattern id="wdCurtain" width="92" height="900" patternUnits="userSpaceOnUse"><rect width="92" height="900" fill="#8c1c40"/><rect x="58" width="34" height="900" fill="#741434"/></pattern>
-</defs>
-<rect width="1600" height="900" fill="#35155c"/>
-${Array.from({length:60},(_,i)=>`<circle cx="${(200+scatter(i)*1200).toFixed(0)}" cy="${(60+scatter(i+70)*640).toFixed(0)}" r="${(1+scatter(i+140)*2.2).toFixed(1)}" fill="#ffe9ad" opacity="${(.2+scatter(i+20)*.55).toFixed(2)}"${i%4?'':` class="wd-star" style="animation-delay:-${i%5*.3}s"`}/>`).join('')}
-<path d="M0 730H1600V900H0Z" fill="#4a2414"/><path d="M0 730H1600" stroke="#e6b85c" stroke-width="7"/>${Array.from({length:12},(_,i)=>`<path d="M${800+(i-5.5)*150} 733 ${800+(i-5.5)*230} 900" stroke="#331609" stroke-width="4"/>`).join('')}<ellipse cx="800" cy="800" rx="620" ry="70" fill="#ffe9ad" opacity=".14"/>
-<path d="M0 0H215Q190 420 95 640Q150 760 170 900H0ZM1600 0H1385Q1410 420 1505 640Q1450 760 1430 900H1600Z" fill="url(#wdCurtain)"/><path d="M0 610Q70 660 104 632M1600 610Q1530 660 1496 632" stroke="#e6b85c" stroke-width="15" fill="none" stroke-linecap="round"/>
-<path d="M0 0H1600V44Q1500 112 1400 44Q1300 112 1200 44Q1100 112 1000 44Q900 112 800 44Q700 112 600 44Q500 112 400 44Q300 112 200 44Q100 112 0 44Z" fill="url(#wdCurtain)"/><path d="M0 44Q100 112 200 44Q300 112 400 44Q500 112 600 44Q700 112 800 44Q900 112 1000 44Q1100 112 1200 44Q1300 112 1400 44Q1500 112 1600 44" fill="none" stroke="#e6b85c" stroke-width="6"/>`));
-
-const WD_MAGE=art(200,190,`<ellipse cx="92" cy="182" rx="70" ry="8" fill="#000" opacity=".35"/><path d="M42 178Q30 108 62 96H122Q154 108 142 178Z" fill="#3a1260" stroke="#160726" stroke-width="3"/><path d="M42 178Q36 130 60 100L74 178ZM142 178Q148 130 124 100L110 178Z" fill="#b32650"/>${kid(92,184,150,'#20122f','#2a1a2e')}<path d="M80 114H104L98 134H86Z" fill="#fff"/><path d="M84 116 92 121 100 116V126L92 121 84 126Z" fill="#d5301f"/>
-  <path d="M60 42H124V-6Q92-18 60-6Z" transform="translate(0 6)" fill="#20122f" stroke="#160726" stroke-width="3"/><path d="M60 34H124V44H60Z" fill="#b32650"/><path d="M42 46Q92 62 142 46Q140 36 124 38Q92 48 60 38Q44 36 42 46Z" fill="#20122f" stroke="#160726" stroke-width="3"/>
-  <g class="wd-wand"><path d="M136 128 180 78" stroke="#20122f" stroke-width="8" stroke-linecap="round"/><path d="M172 87 180 78" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path class="wd-star" d="M182 52l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1Z" fill="#ffe08a"/></g><circle cx="134" cy="130" r="9" fill="#fff"/>`);
-const wdCards=hidden=>`<div class="wd-cards">${r.options.map((w,i)=>{const front=`<span class="wd-front${w.length>9?' is-long':''}" lang="en">${escapeText(w)}</span>`;
-  return hidden?`<button class="wd-card" data-pick="${i}" aria-label="${i+1}번 카드" style="--late:${i*.05}s">${front}<span class="wd-back">${i+1}</span><i class="wd-puff"></i></button>`:`<div class="wd-card">${front}</div>`;}).join('')}</div>`;
+const wdCards=hidden=>`<div class="wd-cards" role="group" aria-label="낱말 카드 아홉 장">${r.options.map((w,i)=>{
+  const inner=`<span class="wd-front${w.length>7?' is-long':''}">${escapeText(w)}</span><span class="wd-back">${i+1}</span>`;
+  return hidden?`<button class="wd-card" data-pick="${i}" aria-label="${i+1}번 카드">${inner}</button>`:`<div class="wd-card">${inner}</div>`;}).join('')}</div>`;
 const scene={
-  study(){
-    return world('wd',`<div class="wd-ask"><h2>낱말 카드의 자리를 외우세요</h2><p>시간이 다 되면 카드가 뒤집히고 문제가 나옵니다</p></div>
-      <div class="wd-stage">${wdCards(false)}<div class="wd-side"><div class="wd-time" id="wd-time" role="timer"></div><span>초 남았어요</span><button class="primary" id="skip">다 외웠어요</button></div></div>`);
-  },
+  // 처음 하는 사람에게 비춰 줄 곳과 할 말 (board.html 의 tour)
+  guide:[
+    ['.wd-cards','낱말과 <mark>카드의 자리</mark>를 함께 외우세요'],
+    ['.wd-side','<mark>15초</mark>가 지나면 카드가 모두 뒤집힙니다'],
+    ['.wd-cards','그다음 문제가 나오면, 알맞은 낱말이 있던 <mark>카드 세 장</mark>을 고르세요'],
+  ],
+  demo(){start();clearInterval(timer);},
+  mat:'paper',
+  prop:()=>art(260,180,'<defs><linearGradient id="wdp" x2="1" y2="1"><stop stop-color="#a02a3e"/><stop offset="1" stop-color="#5a101d"/></linearGradient><pattern id="wdq" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0h12v12H0z" fill="none" stroke="#e7b56a" stroke-opacity=".5"/></pattern></defs>'+[[74,-13,0],[186,13,0],[130,0,1]].map(([x,t,up])=>`<g transform="translate(${x} ${up?86:98}) rotate(${t})"><path d="M-46-66h92v138h-92z" fill="#000" opacity=".45" transform="translate(3 6)"/><rect x="-46" y="-66" width="92" height="138" rx="8" fill="${up?'#fbf5e6':'url(#wdp)'}"/>${up?'<text y="14" text-anchor="middle" style="font:800 27px var(--sign)" fill="#2c0b10">word</text>':'<rect x="-38" y="-58" width="76" height="122" rx="4" fill="url(#wdq)" stroke="#e7b56a" stroke-width="2"/>'}</g>`).join('')),
+  study(){ return playfield('wd',{ask:'카드 아홉 장의 <mark>자리</mark>를 외우세요',tip:'시간이 다 되면 카드가 뒤집히고 문제가 나옵니다',go:goButton('다 외웠어요','skip')},`${wdCards(false)}<div class="wd-side"><b id="wd-time" role="timer"></b>초 뒤에<br>뒤집힙니다</div>`); },
   tick(left){
-    const el=$('wd-time');el.textContent=left;el.style.setProperty('--p',left/15);el.classList.toggle('is-last',left<=5);
+    const el=$('wd-time');el.textContent=left;el.classList.toggle('is-last',left<=5);
     if(left<=5)sound((noise,tone)=>tone(0,.07,'square',left%2?880:660,left%2?880:660,.05));
   },
   view(){
-    // 앞면으로 그린 뒤 한 장씩 뒤집습니다
-    after(40,()=>{const wd=stage.querySelector('.wd');if(!wd)return;wd.classList.add('is-hidden');
-      sound(noise=>{for(let i=0;i<9;i++)noise(.05+i*.05,.1,'highpass',1500,3800,.12);});
-      after(1000,()=>stage.querySelectorAll('button.wd-card').forEach(b=>b.style.setProperty('--late','0s')));});
-    return world('wd',`<div class="wd-ask"><h2>${escapeText(r.prompt)}</h2></div><div class="wd-stage">${wdCards(true)}
-      <div class="wd-side"><div class="wd-mage">${WD_MAGE}</div><div class="wd-got" aria-hidden="true"><i></i><i></i><i></i></div><button class="primary" id="commit">세 장 공개하기</button></div></div>`);
+    // 앞면으로 그린 뒤 뒤집습니다
+    after(40,()=>{const wd=stage.querySelector('.wd');if(!wd)return;wd.classList.add('is-hidden');sound(noise=>{noise(0,.12,'highpass',1500,3800,.2);noise(.1,.1,'highpass',1500,3800,.14);});});
+    return playfield('wd',{ask:escapeText(r.prompt),go:goButton('세 장 공개하기','commit','카드 세 장을 골라 주세요')},`${wdCards(true)}<div class="wd-side"><b id="wd-left"></b><span id="wd-word"></span></div>`);
   },
   sync(last){
-    stage.querySelectorAll('.wd-got i').forEach((c,i)=>c.classList.toggle('is-on',i<picks.length));
+    $('wd-left').textContent=3-picks.length;$('wd-word').innerHTML=picks.length===3?'이제 공개하세요':'장 더<br>고르세요';
+    tell(picks.length===3?'자리가 맞는지 한 번 더 떠올려 보세요':'카드를 다시 누르면 고른 것이 풀립니다');
     if(last!==undefined)sound((noise,tone)=>{noise(0,.09,'highpass',1800,3600,.12);if(has(last))tone(.02,.14,'sine',520+picks.length*130,520+picks.length*130,.1);});
   },
   play(gain,done){
-    const wd=stage.querySelector('.wd'), cards=[...stage.querySelectorAll('[data-pick]')], order=[...picks].sort((a,b)=>a-b);
-    wd.classList.add('is-casting');
-    sound((noise,tone)=>{for(let i=0;i<7;i++)tone(i*.07,.12,'sine',900+i*170,900+i*170,.06);
-      order.forEach((i,k)=>{noise(.6+k*.45,.3,'bandpass',900,2600,.25);r.answer.includes(i)?tone(.7+k*.45,.4,'sine',1047+k*180,1047+k*180,.15):tone(.7+k*.45,.25,'square',150,110,.08);});
-      if(gain>=10)chime(tone,2.1);});
-    // 고른 카드부터 하나씩, 나머지는 한꺼번에 엽니다
-    order.forEach((i,k)=>after(600+k*450,()=>cards[i].classList.add('is-open','is-puff',r.answer.includes(i)?'is-right':'is-wrong')));
-    after(2050,()=>cards.forEach((c,i)=>{if(!picks.includes(i))c.classList.add('is-open',r.answer.includes(i)?'is-right':'is-rest');c.setAttribute('aria-label',r.options[i]);}));
-    after(2750,done);
+    const cards=[...stage.querySelectorAll('[data-pick]')], order=[...picks].sort((a,b)=>a-b);
+    tell('고른 카드부터 엽니다');
+    sound((noise,tone)=>{order.forEach((i,k)=>{noise(.2+k*.45,.1,'highpass',1500,3800,.2);r.answer.includes(i)?tone(.3+k*.45,.4,'sine',1047+k*180,1047+k*180,.15):tone(.3+k*.45,.25,'square',150,110,.08);});if(gain>=10)chime(tone,1.7);});
+    order.forEach((i,k)=>after(200+k*450,()=>cards[i].classList.add('is-open',r.answer.includes(i)?'is-right':'is-wrong')));
+    after(1600,()=>{cards.forEach((c,i)=>{if(!picks.includes(i)){c.classList.add('is-open');if(r.answer.includes(i))c.classList.add('is-right');}c.setAttribute('aria-label',r.options[i]);});tell('초록 카드 세 장이 정답입니다');});
+    after(2400,done);
   },
 };
