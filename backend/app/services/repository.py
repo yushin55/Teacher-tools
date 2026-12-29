@@ -7,7 +7,7 @@ Firestore 컬렉션
   tools         수업 도구 (문서 id = 도구 id). 목록을 가볍게 하려고 HTML 은 따로 저장
   tool_html     수업 도구 HTML { html }
   faqs          자주 묻는 질문
-  beta_signups  베타 신청 이메일
+  beta_signups  베타 사전신청 (이메일, 학교, 과목, 약속한 무료 다운로드 횟수)
   inquiries     학교 도입 문의
   posts         AI 교육 글 (강의 영상 · 교육 자료). 예시 글은 app/sample_posts.py 에 있고 DB 에 넣지 않습니다
 """
@@ -40,7 +40,7 @@ class Repository(Protocol):
     def get_html(self, tool_id: str) -> Optional[str]: ...
     def increment(self, tool_id: str, field: str, by: int = 1) -> Optional[dict]: ...
     def list_faqs(self) -> list[dict]: ...
-    def add_beta_signup(self, email: str) -> None: ...
+    def add_beta_signup(self, doc: dict) -> None: ...
     def add_inquiry(self, doc: dict) -> None: ...
     def list_contacts(self) -> dict: ...
     def list_posts(self) -> list[dict]: ...
@@ -94,8 +94,8 @@ class MemoryRepository:
     def list_faqs(self) -> list[dict]:
         return sorted(self._faqs, key=lambda f: f.get("order", 0))
 
-    def add_beta_signup(self, email: str) -> None:
-        self._beta.append({"email": email, "createdAt": _now()})
+    def add_beta_signup(self, doc: dict) -> None:
+        self._beta.append({**doc, "createdAt": _now()})
 
     def add_inquiry(self, doc: dict) -> None:
         self._inquiries.append({**doc, "createdAt": _now()})
@@ -207,8 +207,8 @@ class LocalRepository(MemoryRepository):
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("INSERT OR REPLACE INTO contacts VALUES (?,?,?)", (kind, key, json.dumps({**doc, "createdAt": _now()})))
 
-    def add_beta_signup(self, email):
-        self._contact("beta", email.lower(), {"email": email})
+    def add_beta_signup(self, doc):
+        self._contact("beta", doc["email"].lower(), doc)
 
     def add_inquiry(self, doc):
         self._contact("inquiries", uuid4().hex, doc)
@@ -289,12 +289,12 @@ class FirestoreRepository:
         docs = self.db.collection("faqs").order_by("order").stream()
         return [{**doc.to_dict(), "id": doc.id} for doc in docs]
 
-    def add_beta_signup(self, email: str) -> None:
+    def add_beta_signup(self, doc: dict) -> None:
         from firebase_admin import firestore
 
         # 같은 이메일은 한 문서로 (중복 신청 방지)
-        self.db.collection("beta_signups").document(email.lower()).set(
-            {"email": email, "createdAt": firestore.SERVER_TIMESTAMP}
+        self.db.collection("beta_signups").document(doc["email"].lower()).set(
+            {**doc, "createdAt": firestore.SERVER_TIMESTAMP}
         )
 
     def add_inquiry(self, doc: dict) -> None:
