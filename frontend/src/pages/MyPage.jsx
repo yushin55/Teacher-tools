@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import MyPosts from '../aiclass/MyPosts';
 import Cover from '../components/Cover';
 import ToolCard from '../components/ToolCard';
 import VisibilityButton from '../components/VisibilityButton';
@@ -28,13 +29,14 @@ export default function MyPage() {
       </div>
 
       {!checking && <MyUploads key={user?.uid} user={user} />}
+      {!checking && <MyPosts key={`posts-${user?.uid}`} user={user} />}
 
       <section className="my-section">
         <div className="info__head">
           <strong>저장한 수업 도구</strong>
           <span className="note">{savedTools.length}개</span>
         </div>
-        {allTools.loading && <p className="note detail__empty">불러오는 중입니다…</p>}
+        {allTools.loading && <p className="note detail__empty">불러오는 중입니다</p>}
         {!allTools.loading && savedTools.length === 0 && (
           <p className="note detail__empty">
             목록에서 책갈피 버튼을 누르면 여기에 모입니다. <Link to="/main">수업 도구 둘러보기</Link>
@@ -105,7 +107,7 @@ function MyUploads({ user }) {
       <span className="status" role="status">
         {message}
       </span>
-      {items === null && <p className="note detail__empty">불러오는 중입니다…</p>}
+      {items === null && <p className="note detail__empty">불러오는 중입니다</p>}
       {items?.length === 0 && <p className="note detail__empty">아직 올린 자료가 없습니다.</p>}
       <ul className="my-list">
         {items?.map((item) => (
@@ -118,7 +120,7 @@ function MyUploads({ user }) {
                   {item.tool.private && <><span className="badge badge--private">비공개</span>{' '}</>}
                   {!(item.tool.private && item.tool.status === 'published')
                     && <span className={`badge badge--${item.tool.status}`}>{STATUS_LABEL[item.tool.status]}</span>}{' '}
-                  {item.tool.level} · {item.tool.subject} · 조회 {item.tool.views} · 저장 {item.tool.saves} · {item.tool.isGame ? '플레이' : '사용'} {item.tool.uses}
+                  {item.tool.level} {item.tool.subject}, 조회 {item.tool.views}, 저장 {item.tool.saves}, {item.tool.isGame ? '플레이' : '사용'} {item.tool.uses}
                 </span>
               ) : (
                 <span className="muted">
