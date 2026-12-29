@@ -1,114 +1,65 @@
-// 끝말잇기 특급: 해 질 녘 다리 위를 달리는 기차. 이은 낱말이 한 칸씩 뒤에 붙습니다.
+// 끝말잇기 특급: 어두운 승강장 벽에 불이 켜진 지하철 노선도입니다. 역(동그라미)에는 두 낱말이 함께 쓰는 글자가, 역과 역 사이에는 낱말이 놓입니다. 선의 색은 그 낱말을 이은 모둠입니다.
 css(`
-.ch{gap:calc(var(--u)*1.4)}
-.ch-line{position:relative;height:calc(var(--u)*19)}
-.ch-bridge{position:absolute;left:-60%;width:220%;bottom:calc(var(--u)*-13);height:calc(var(--u)*15.4);pointer-events:none;-webkit-mask:linear-gradient(#000 45%,#0000);mask:linear-gradient(#000 45%,#0000)}
-.scene .ch-bridge svg{width:100%;height:100%}
-.train{position:absolute;left:calc(var(--u)*17);right:0;bottom:calc(var(--u)*1.7);display:flex;align-items:flex-end;gap:calc(var(--u)*1.1);padding:calc(var(--u)*2) calc(var(--u)*1) calc(var(--u)*1.7) calc(var(--u)*7);overflow:hidden}
-/* 기차에 다 못 싣는 앞 낱말은 하늘에 모두 적어 둡니다 (이미 나온 낱말은 다시 쓸 수 없으니까요) */
-.ch-past{position:absolute;z-index:3;left:calc(var(--u)*25);right:calc(var(--u)*9);top:0;max-height:calc(var(--u)*9.6);overflow:auto;padding:.3em .9em;border-radius:10px;color:#ffe9cf;background:#2b1810;font-weight:700;font-size:max(16px,calc(var(--u)*1.65));line-height:1.5}
-.ch-past:empty{display:none}.ch-past b{color:#ffd02e;margin-right:.5em}
-.car{position:relative;flex:none;min-width:calc(var(--u)*11);padding:.35em .9em .5em;border-radius:.35em .35em .2em .2em;text-align:center;color:#2b1a10;font-weight:900;font-size:max(20px,calc(var(--u)*2.9));line-height:1.2;background:#f9e9c3;box-shadow:inset 0 .22em 0 #c5382c,inset 0 -.18em 0 #7a4a22}
-.car.is-1{box-shadow:inset 0 .22em 0 #2f7d8c,inset 0 -.18em 0 #7a4a22}.car.is-2{box-shadow:inset 0 .22em 0 #3f8f56,inset 0 -.18em 0 #7a4a22}
-.car b{color:#d5301f}
-.car small{display:block;color:#7a5a34;font-size:max(14px,.45em);font-weight:700;line-height:1.3;min-height:1.3em}
-.car::after{content:'';position:absolute;left:12%;right:12%;top:100%;height:.52em;background:radial-gradient(circle at .26em 50%,#ffd02e 0 .08em,#241711 .09em .25em,#0000 .27em) 0 0/.52em 100% no-repeat,radial-gradient(circle at calc(100% - .26em) 50%,#ffd02e 0 .08em,#241711 .09em .25em,#0000 .27em) 100% 0/100% 100% no-repeat}
-.car:not(:last-child)::before{content:'';position:absolute;left:100%;bottom:.18em;width:calc(var(--u)*1.1);height:.16em;background:#241711;box-shadow:0 1px 0 #ffd02e88}
-.car.open{color:#ffe9bd;background:#3e4c7a;box-shadow:inset 0 .22em 0 #ffd02e,inset 0 -.18em 0 #161c36}
-.car.open b{color:#ffd02e}.car.open small{color:#c3cbea}
-.car.is-new{animation:ch-hook .75s cubic-bezier(.2,.8,.3,1)}@keyframes ch-hook{0%{transform:translateX(calc(var(--u)*26))}78%{transform:translateX(calc(var(--u)*-.8))}100%{transform:none}}
-.train.is-all{position:static;flex-wrap:wrap;overflow:visible;justify-content:center;gap:1.1em .9em;padding:4px 0 20px}.train.is-all .car{font-size:20px;min-width:0}.train.is-all .car small{font-size:12px}.train.is-all .car::before{display:none}
-.ch-loco{position:absolute;left:calc(var(--u)*-1.5);bottom:calc(var(--u)*1.75);width:calc(var(--u)*24);z-index:2;pointer-events:none}
-.ch-wheel{transform-box:fill-box;transform-origin:center}
-.ch-puff{opacity:0;transform-box:fill-box;transform-origin:center;animation:ch-puff 3.6s var(--late) ease-out infinite}
-@keyframes ch-puff{0%{opacity:0;transform:scale(.35)}14%{opacity:.85}100%{opacity:0;transform:translate(150px,-58px) scale(2.3)}}
-.is-running .ch-wheel{animation:ch-turn .5s linear 3}@keyframes ch-turn{to{transform:rotate(-360deg)}}
-.is-running .ch-loco{animation:ch-jolt .14s linear 10 alternate}@keyframes ch-jolt{to{transform:translate(-2px,-1px)}}
-/* 역 간판 · 승차권 · 시계 */
-.ch-desk{position:relative;z-index:3;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:calc(var(--u)*2);padding:calc(var(--u)*1.4) calc(var(--u)*2);border-radius:16px;background:#2b1810}
-.ch-sign{display:grid;justify-items:center;gap:.75em;font-weight:800;color:#f0cf97;font-size:max(16px,calc(var(--u)*1.65))}
-.letter{display:grid;place-items:center;width:calc(var(--u)*10);height:calc(var(--u)*10);min-width:74px;min-height:74px;border-radius:50%;color:#1b1408;font:900 max(44px,calc(var(--u)*6.2))/1 Pretendard,system-ui,sans-serif;background:#ffd02e}
-.ch-main{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--u)*1)}
-.ch-main h2{color:#fff0d2}.ch-main h2 span{color:#ffd02e}
-.ch-main p{color:#f3dcbd;font-size:max(16px,calc(var(--u)*1.7))}
-.ch-main form{display:flex;gap:calc(var(--u)*1)}
-.ch-main input{flex:1;min-width:0;padding:.3em .8em;border:0;border-radius:8px;color:#2b1a10;font:800 max(22px,calc(var(--u)*2.8))/1.4 Pretendard,system-ui,sans-serif;background:#fff}
-.ch-main input::placeholder{color:#b08a5a}
-.ch-main input:focus{outline:3px solid #ffd02e;outline-offset:2px}
-.ch-main .row{gap:.7em}.ch-main .row button{min-height:0;padding:.42em 1em;font-size:max(16px,calc(var(--u)*1.65))}
-.ch-dial{display:grid;place-items:center;width:calc(var(--u)*12.4);height:calc(var(--u)*12.4);min-width:92px;min-height:92px;border-radius:50%;background:radial-gradient(circle,#fff7e4 0 58%,#22120b 59% 63%,#0000 64%),conic-gradient(#ffd02e calc(var(--p,1)*1turn),#5a3a22 0);}
-.clock{color:#2b1a10;font-size:max(24px,calc(var(--u)*3.2));font-weight:900;font-variant-numeric:tabular-nums}
-.clock.urgent{color:#d5301f}.ch-dial:has(.urgent){background:radial-gradient(circle,#fff7e4 0 58%,#22120b 59% 63%,#0000 64%),conic-gradient(#ff5a3c calc(var(--p,1)*1turn),#5a3a22 0);animation:ch-tick 1s ease-in-out infinite}@keyframes ch-tick{50%{transform:scale(1.05)}}
-.ch-teams{position:relative;z-index:3;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:calc(var(--u)*1)}
-.ch-team{font-size:max(17px,calc(var(--u)*1.8));display:flex;justify-content:space-between;align-items:center;padding:.35em 1em;border-radius:10px;color:#f0cf97;font-weight:800;background:#2b1810}
-.ch-team b{color:#ffe9bd;font-size:1.25em;font-variant-numeric:tabular-nums}
-.ch-team.is-now{color:#14171f;background:#ffd02e}.ch-team.is-now b{color:#1b1408}
-.ch .notice{z-index:3;padding-top:10px;padding-bottom:10px;font-size:max(16px,calc(var(--u)*1.7))}
-/* 매표소 */
-.ch-office{position:relative;z-index:3;display:grid;grid-template-columns:3fr 2fr;gap:calc(var(--u)*1.3) calc(var(--u)*3);justify-self:center;width:min(100%,calc(var(--u)*94));padding:calc(var(--u)*1.8) calc(var(--u)*3) calc(var(--u)*2);border-radius:18px;background:#2b1810}
-.ch-office>:not(.ch-pick){grid-column:1/-1}.ch-pick{display:grid;gap:.5em;align-content:start}
-.ch-office h2{text-align:center;color:#fff0d2;font-size:max(24px,calc(var(--u)*3.6))}.ch-office p{text-align:center;color:#f3dcbd}
-.ch-office strong{color:#ffd02e;font-size:max(16px,calc(var(--u)*1.8))}
-.setup{display:flex;flex-wrap:wrap;gap:.7em}.setup button{flex:1 1 4em;padding:.5em .3em;white-space:nowrap;font-size:max(16px,calc(var(--u)*1.8))}
-.ch-office .primary{justify-self:center;min-width:42%;font-size:max(18px,calc(var(--u)*2.3))}
-@media(max-width:700px){.ch-line{height:150px}.train{left:90px;padding-left:44px;bottom:14px}.ch-past{left:136px;right:0;max-height:66px}.ch-office{grid-template-columns:1fr}.ch-loco{width:140px;bottom:14px;left:-10px}.ch-desk{grid-template-columns:auto 1fr;justify-items:start}.ch-main{grid-column:1/-1;grid-row:2;width:100%}.ch-dial{justify-self:end}}
+:root{--bg:#07090d;--light:#1d2938;--lx:40%;--ly:18%;--key:#ffd23f;--field:#0b0f15;--go:#ffd23f;--go-ink:#1b1400;--pick:#ffd23f;--pick-ink:#1b1400}
+/* 막차가 끊긴 승강장. 어두운 타일 벽에 노선도의 불빛만 켜져 있습니다 */
+.ch::before{content:"";position:absolute;inset:-60vh -50vw;z-index:-2;background:linear-gradient(#0000 0 58%,#0008),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48' fill='none' stroke='%23000' stroke-opacity='.55' stroke-width='2'%3E%3Cpath d='M0 1h96M0 25h96M24 1v24M72 1v24M0 25v24M48 25v24M96 25v24'/%3E%3Cpath stroke='%23fff' stroke-opacity='.045' d='M0 3h96M0 27h96'/%3E%3C/svg%3E")}
+.train{display:flex;padding-left:calc(var(--u)*3.4)}
+.car{position:relative;flex:0 0 calc(var(--u)*24);min-width:0;padding:0 0 0 calc(var(--u)*5.2);text-align:left}
+.car::before{content:"";position:absolute;left:0;right:0;top:calc(var(--u)*7);height:calc(var(--u)*1.5);background:linear-gradient(#ffffff73,#fff0 45%),var(--c)}
+.car:first-child::before{left:-60vw}.car:last-child::after{content:attr(data-end);position:absolute;right:0;top:calc(var(--u)*7.75);width:calc(var(--u)*1.2);height:calc(var(--u)*4);background:var(--c);transform:translateY(-50%);font-size:0}
+.ch-word{display:block;overflow:hidden;height:calc(var(--u)*6.4);font:800 calc(var(--u)*min(4.4,27/var(--len)))/calc(var(--u)*7.4) var(--sign);white-space:nowrap}
+.car small{display:block;margin-top:calc(var(--u)*3.4);font-size:calc(var(--u)*1.9);color:var(--sub);white-space:nowrap}
+.ch-dot{position:absolute;left:0;top:calc(var(--u)*7.75);z-index:2;display:grid;place-items:center;width:calc(var(--u)*6.4);height:calc(var(--u)*6.4);border:calc(var(--u)*.7) solid #10151c;border-radius:50%;color:#10151c;background:#fff;font:800 calc(var(--u)*3.6)/1 var(--sign);padding-top:.12em;transform:translate(-50%,-50%)}
+.ch-line{position:absolute;left:0;right:0;top:calc(var(--u)*-.6)}
+.ch-line .car.is-new::before{animation:ch-grow .5s ease-out}@keyframes ch-grow{from{right:100%}}
+.ch-turn{position:absolute;left:0;right:0;top:calc(var(--u)*15.8);height:calc(var(--u)*13)}
+.ch-turn::before{content:"";position:absolute;left:-60vw;width:calc(60vw + var(--u)*9);top:calc(var(--u)*5.6);height:calc(var(--u)*1.8);background:linear-gradient(#ffffff73,#fff0 45%),var(--c)}
+.ch-big{position:absolute;left:calc(var(--u)*3);top:0;display:grid;place-items:center;width:calc(var(--u)*13);height:calc(var(--u)*13);border:calc(var(--u)*1.3) solid var(--c);border-radius:50%;color:#10151c;background:#fff;box-shadow:0 calc(var(--u)*.6) calc(var(--u)*1.6) #000a;font:800 calc(var(--u)*8.6)/1 var(--sign);padding-top:.1em}
+#form{position:absolute;left:calc(var(--u)*17.6);right:calc(var(--u)*20);top:calc(var(--u)*.6)}
+#word{width:100%;height:calc(var(--u)*8.6);padding:.12em .2em 0;border:0;border-bottom:calc(var(--u)*.7) solid var(--c);border-radius:0;outline:0;background:#0006;color:#fff;caret-color:var(--c);font:800 calc(var(--u)*6.4)/1 var(--sign)}#word::placeholder{color:#ffffff4d}
+.ch-tools{position:absolute;left:calc(var(--u)*17.6);top:calc(var(--u)*10.6);display:flex;gap:12px;font-size:calc(var(--u)*1.7)}.ch-tools button{border-width:0 0 1px;padding:0 .1em;min-height:44px;background:none}
+.clock{position:absolute;right:0;top:0;padding-top:.06em;font:800 calc(var(--u)*11)/1 var(--sign);font-variant-numeric:tabular-nums;color:var(--key)}.clock.urgent{color:var(--no)}.clock-name{position:absolute;right:0;top:calc(var(--u)*10.6);font-size:calc(var(--u)*1.8);color:var(--sub)}
+.ch-key{position:absolute;left:0;right:0;top:calc(var(--u)*31.6);display:flex;gap:calc(var(--u)*3)}
+.ch-team{display:flex;align-items:center;gap:calc(var(--u)*.9);font-size:calc(var(--u)*2);color:var(--sub)}.ch-team::before{content:"";width:calc(var(--u)*3.4);height:calc(var(--u)*1.1);background:var(--c)}.ch-team b{color:var(--ink);font-size:1.15em}
+.ch-team.is-now{color:var(--ink);font-weight:800}.ch-team.is-now::before{height:calc(var(--u)*2.2)}
+.tip.is-alert{color:var(--no);font-weight:700}
+.ch-set{position:absolute;left:0;right:0;top:calc(var(--u)*var(--y))}.ch-set strong{display:block;margin-bottom:calc(var(--u)*.8);font:700 calc(var(--u)*2.1)/1.4 var(--myung)}.ch-set div{display:flex}.ch-set button:not(.active){background:#0b0f15}.ch-set button{min-width:calc(var(--u)*11);min-height:calc(var(--u)*5.2);margin-right:-1px;font-size:calc(var(--u)*2.2);font-weight:700}
+.train.is-all{flex-wrap:wrap;max-height:34vh;overflow:auto;padding:10px 0 0 24px;--u:9px}.train.is-all .car{flex:0 0 190px}.train.is-all .car::after{display:none}.train.is-all .car:first-child::before{left:0}
+@media(max-width:700px){.ch-line .car:nth-last-child(n+4){display:none}.ch-word{font-size:min(23px,calc(108px/var(--len)*1.6))}.car small{font-size:15px}#stage .play .ch-turn{height:158px}#stage .play .ch-turn::before{display:none}.ch-big{left:0;width:64px;height:64px;font-size:36px;border-width:7px}#form{left:76px;right:74px}#word{height:58px;font-size:32px;border-bottom-width:5px}.ch-tools{left:0;top:84px;font-size:16px;flex-wrap:wrap}.clock{font-size:46px}.clock-name{display:none}#stage .play .ch-key{display:flex;flex-wrap:wrap;gap:6px 16px}.ch-team{font-size:16px}.ch-team::before{width:22px;height:8px}.ch-set strong{font-size:18px}.ch-set div{flex-wrap:wrap;gap:8px 0}.ch-set button{min-width:88px;min-height:50px;font-size:17px}}
 `);
-backdrop(art(1600,900,`
-<defs>
-  <linearGradient id="chSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c1f52"/><stop offset="0.175" stop-color="#2c1f52"/><stop offset="0.175" stop-color="#8a3f63"/><stop offset="0.475" stop-color="#8a3f63"/><stop offset="0.475" stop-color="#e87b4f"/><stop offset="0.69" stop-color="#e87b4f"/><stop offset="0.69" stop-color="#ffc46b"/><stop offset="1" stop-color="#ffc46b"/></linearGradient>
-  <radialGradient id="chSun"><stop stop-color="#ffe08a"/><stop offset="0.3" stop-color="#ffe08a"/><stop offset="0.3" stop-color="#ffe08a" stop-opacity=".2"/><stop offset=".52" stop-color="#ffe08a" stop-opacity=".2"/><stop offset=".52" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="1600" height="900" fill="url(#chSky)"/><circle cx="1240" cy="430" r="230" fill="url(#chSun)"/>
-<g fill="#ffe3c4" opacity=".5"><path class="ch-cloud" d="M160 180q30-34 70-14 26-30 62-6 40-4 40 26H150q-6-4 10-6Z"/><path class="ch-cloud is-far" d="M900 130q24-26 54-10 22-24 50-4 34-2 34 20H892q-6-4 8-6Z"/><path class="ch-cloud" d="M560 260q20-20 44-8 18-18 40-4 26 0 28 16H552q-4-2 8-4Z"/></g>
-<path d="M0 560 180 430 320 520 470 390 640 540 820 440 980 550 1160 420 1330 540 1480 450 1600 520V900H0Z" fill="#8c4a63"/><path d="M0 640 220 540 420 630 640 550 860 650 1080 560 1300 650 1600 560V900H0Z" fill="#5a3050"/>
-<path d="M0 730Q300 670 620 720T1200 710 1600 730V900H0Z" fill="#331d38"/><path d="M0 820Q400 780 800 810T1600 800V900H0Z" fill="#1f1126"/>`));
-css(`.ch-cloud{animation:ch-cloud 40s linear infinite alternate}.ch-cloud.is-far{animation-duration:62s}@keyframes ch-cloud{to{transform:translateX(130px)}}`);
-
-const CH_BRIDGE=`<div class="ch-bridge">${art(2200,154,`<path d="M0 4H2200" stroke="#ffd9a0" stroke-width="5"/><path d="M0 14H2200" stroke="#241711" stroke-width="13"/>${Array.from({length:74},(_,i)=>`<rect x="${i*30}" y="8" width="16" height="8" fill="#5c3b26"/>`).join('')}${Array.from({length:12},(_,i)=>`<path d="M${i*184} 20H${i*184+184}V154H${i*184+168}V96A76 62 0 0 0 ${i*184+16} 96V154H${i*184}Z" fill="#7a4a3f" stroke="#3a1f1c" stroke-width="3"/>`).join('')}`).replace('<svg','<svg preserveAspectRatio="none"')}</div>`;
-const chWheel=(x,y,r)=>`<g class="ch-wheel"><circle cx="${x}" cy="${y}" r="${r}" fill="#1a1d2e" stroke="#d5382a" stroke-width="5"/><path d="M${x-r+4} ${y}H${x+r-4}M${x} ${y-r+4}V${y+r-4}M${x-r*.6} ${y-r*.6}L${x+r*.6} ${y+r*.6}M${x+r*.6} ${y-r*.6}L${x-r*.6} ${y+r*.6}" stroke="#d5382a" stroke-width="3.500"/><circle cx="${x}" cy="${y}" r="5" fill="#e6b85c"/></g>`;
-// 앞이 왼쪽인 증기기관차
-const CH_LOCO=`<div class="ch-loco">${art(280,196,`<g fill="#fff4e6">${[0,-1.2,-2.4].map(d=>`<circle class="ch-puff" style="--late:${d}s" cx="78" cy="26" r="16"/>`).join('')}</g>
-  <path d="M64 70V38H92V70Z" fill="#3a3f52"/><path d="M56 26H100L93 40H63Z" fill="#e6b85c"/><path d="M128 66V50a14 14 0 0 1 28 0V66Z" fill="#e6b85c"/>
-  <path d="M182 150V48H262V150Z" fill="#d5382a" stroke="#3a0f0b" stroke-width="3"/><path d="M170 50Q222 26 274 50V38Q222 14 170 38Z" fill="#241a2c" stroke="#0f0a16" stroke-width="2"/><rect x="196" y="64" width="50" height="40" rx="5" fill="#ffe9a8" stroke="#3a0f0b" stroke-width="4"/>
-  <g transform="translate(222 106)">${kid(0,2,46,'#2f4f9c','#2a2320',{face:'smile'}).replace('scale(0.46)','scale(.46)')}</g><path d="M182 104H262V150H182Z" fill="#d5382a"/><path d="M190 114H254" stroke="#ffd98a" stroke-width="4"/>
-  <path d="M34 66H190V142H34Z" fill="#3a3f52" stroke="#0d1020" stroke-width="3"/><path d="M46 78H184" stroke="#fff" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/>${[74,112,150].map(x=>`<rect x="${x}" y="64" width="9" height="80" fill="#e6b85c"/>`).join('')}
-  <ellipse cx="34" cy="104" rx="17" ry="39" fill="#d5382a" stroke="#3a0f0b" stroke-width="3"/><ellipse cx="31" cy="104" rx="10" ry="25" fill="#ffe9bd" stroke="#e6b85c" stroke-width="4"/><text x="31" y="114" text-anchor="middle" style="font:900 27px Pretendard,system-ui,sans-serif" fill="#8f1f16">A</text><circle cx="30" cy="58" r="9" fill="#fff7cf" stroke="#e6b85c" stroke-width="4"/>
-  <path d="M22 142H266V160H22Z" fill="#8f1f16" stroke="#3a0f0b" stroke-width="3"/><path d="M22 146 0 184H40L48 160Z" fill="#d5382a" stroke="#3a0f0b" stroke-width="3"/>${chWheel(74,168,17)}${chWheel(122,162,25)}${chWheel(180,162,25)}${chWheel(238,168,18)}<path d="M74 168 122 162H180L200 162" stroke="#e6b85c" stroke-width="7" stroke-linecap="round"/>`)}</div>`;
+const CH_LINE=['#3f83ff','#1fb866','#ff7d1f','#22b8e6','#b374e6','#d39a4e'], CH_START='#7d8891';
+const chColor=name=>{const n=parseInt(name);return n?CH_LINE[n-1]:name?CH_LINE[0]:CH_START;};
+const chDot=letter=>`<b class="ch-dot">${letter}</b>`;
 const scene={
-  car({word,name},i){ return '<div class="car is-'+i%3+(name?'':' open')+'">'+word.slice(0,-1)+'<b>'+word.slice(-1)+'</b><small>'+(basic.get(word)||'')+'</small></div>'; },
+  // 처음 하는 사람에게 비춰 줄 곳과 할 말 (board.html 의 tour)
+  guide:[
+    ['.ch-line','낱말의 <mark>마지막 글자</mark>가 다음 낱말의 첫 글자가 됩니다'],
+    ['.ch-set','<mark>모둠 수</mark>와 한 차례의 <mark>시간</mark>을 정하고 시작하세요. 긴 낱말일수록 점수가 높습니다'],
+  ],
+  mat:'screen',
+  prop:()=>art(280,120,'<g stroke-width="14" fill="none"><path d="M-40 60H78" stroke="#3f83ff"/><path d="M78 60H190" stroke="#1fb866"/><path d="M190 60H320" stroke="#ff7d1f"/></g><g stroke="#fff" stroke-opacity=".45" stroke-width="2"><path d="M-40 55H320"/></g>'+[[20,'e'],[106,'g'],[190,'n'],[264,'e']].map(([x,l])=>`<circle cx="${x}" cy="60" r="26" fill="#fff" stroke="#10151c" stroke-width="6"/><text x="${x}" y="71" text-anchor="middle" style="font:800 32px var(--sign)" fill="#10151c">${l}</text>`).join('')),
+  car({word,name},i){ return `<div class="car" style="--len:${word.length};--c:${chColor(name)}">${chDot(word[0])}<span class="ch-word">${word}</span><small>${basic.get(word)||''}</small></div>`; },
   office(){
-    const choice=(name,list,value,unit)=>'<div class="ch-pick"><strong>'+(name==='teams'?'몇 모둠이 하나요?':'한 차례 시간')+'</strong><div class="setup">'+list.map(n=>'<button data-'+name+'="'+n+'" class="'+(n===value?'active':'')+'" aria-pressed="'+(n===value)+'">'+(name==='teams'&&n===1?'다 함께':n+unit)+'</button>').join('')+'</div></div>';
-    return world('ch',`<div class="ch-line">${CH_BRIDGE}<div class="train" id="train">${[['apple','사과'],['egg','달걀'],['green','초록'],['night','밤']].map(([w,m],i)=>`<div class="car is-${i%3}">${w.slice(0,-1)}<b>${w.slice(-1)}</b><small>${m}</small></div>`).join('')}</div>${CH_LOCO}</div>
-      <div class="ch-office"><h2>영어 끝말잇기</h2><p>앞 낱말의 마지막 글자로 시작하는 낱말을 이어 가세요. 한 글자에 1점, 한 번에 최대 10점입니다. 이미 나온 낱말은 쓸 수 없습니다.</p>${choice('teams',[1,2,3,4,5,6],teams,'모둠')}${choice('seconds',[15,20,30,60],seconds,'초')}<button class="primary" id="go">출발</button></div>`);
+    const choice=(name,list,value,unit,y)=>`<div class="ch-set" style="--y:${y}"><strong>${name==='teams'?'몇 모둠이 하나요?':'한 차례에 몇 초를 줄까요?'}</strong><div>${list.map(n=>`<button data-${name}="${n}" class="${n===value?'active':''}" aria-pressed="${n===value}">${name==='teams'&&n===1?'다 함께':n+unit}</button>`).join('')}</div></div>`;
+    return playfield('ch',{ask:'앞 낱말의 마지막 글자로 시작하는 낱말을 이으세요',tip:'한 글자에 1점, 한 번에 최대 10점. 이미 나온 낱말은 쓸 수 없습니다',go:goButton('시작하기','go')},
+      `<div class="ch-line train">${[['apple',''],['egg','1모둠'],['green','2모둠'],['nose','3모둠']].map(([word,name],i)=>this.car({word,name},i)).join('')}</div>${choice('teams',[1,2,3,4,5,6],teams,'모둠',15.4)}${choice('seconds',[15,20,30,60],seconds,'초',26)}`);
   },
   view(){
-    const L=letter();
-    return world('ch',`<div class="ch-line">${CH_BRIDGE}<div class="train" id="train">${links.map(this.car).join('')}</div>${CH_LOCO}<div class="ch-past" id="past"></div></div>
-      <div class="ch-desk"><div class="ch-sign"><div class="letter">${L}</div><span>다음 글자</span></div>
-      <div class="ch-main"><div><h2><span>${teamName(turn%teams)}</span> 차례</h2><p>‘${L}’로 시작하는 낱말을 적으세요</p></div><form id="form"><input id="word" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" lang="en" aria-label="영어 낱말" placeholder="${L}…"><button class="primary">잇기</button></form>
-      <div class="row">${asked?`<button id="accept">‘${asked}’ 선생님 인정</button>`:''}<button id="hint" ${hint?'disabled':''}>힌트 보기 (점수 절반)</button><button id="pass">통과</button></div></div>
-      <div class="ch-dial"><span class="clock" id="clock"></span></div></div>
-      ${message?`<div class="notice" role="alert">${escapeText(message)}</div>`:''}${hint?`<div class="notice">힌트　<strong>${hint.mask}</strong>　${hint.meaning}</div>`:''}
-      ${teams>1?`<div class="ch-teams">${totals.map((sum,n)=>`<div class="ch-team ${n===turn%teams?'is-now':''}">${teamName(n)}<b>${sum}점</b></div>`).join('')}</div>`:''}`);
+    const L=letter(), who=teamName(turn%teams);
+    return playfield('ch',{ask:`${who} 차례, <mark>‘${L}’</mark>로 시작하는 영어 낱말`,tip:message?escapeText(message):hint?'힌트 <b>'+hint.mask+'</b> '+escapeText(hint.meaning):'긴 낱말일수록 점수가 높습니다. 사전에 있는 낱말만 이어집니다',go:'<button class="primary" type="submit" form="form">잇기</button>'},
+      `<div class="ch-line train" id="train">${links.slice(-4).map(this.car).join('')}</div>
+      <div class="ch-turn" style="--c:${CH_LINE[turn%teams]}"><div class="ch-big" aria-hidden="true">${L}</div><form id="form"><input id="word" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" lang="en" aria-label="영어 낱말" placeholder="${L}…"></form>
+      <div class="ch-tools">${asked?`<button id="accept">‘${asked}’ 선생님이 인정</button>`:''}<button id="hint" ${hint?'disabled':''}>힌트 보기 (점수 절반)</button><button id="pass">통과</button></div><span class="clock" id="clock"></span><span class="clock-name" aria-hidden="true">초 남음</span></div>
+      ${teams>1?`<div class="ch-key">${totals.map((sum,n)=>`<div class="ch-team ${n===turn%teams?'is-now':''}" style="--c:${CH_LINE[n]}">${teamName(n)}<b>${sum}점</b></div>`).join('')}</div>`:''}`);
   },
-  // 시계 바깥 고리가 남은 시간만큼 줄어듭니다
   tick(){
     const clock=$('clock');
-    clock.textContent=left+'초';clock.classList.toggle('urgent',left<=5);clock.parentNode.style.setProperty('--p',left/seconds);
-    this.fit();
+    clock.textContent=left;clock.setAttribute('aria-label','남은 시간 '+left+'초');clock.classList.toggle('urgent',left<=5);
+    $('tip').classList.toggle('is-alert',!!message);if(message)$('tip').setAttribute('role','alert');
   },
-  // 기차 길이를 넘는 앞 칸은 떼어 내고 낱말만 남깁니다 (그릴 때마다 한 번)
-  fit(){
-    const train=$('train');
-    if(train.dataset.fit)return;
-    train.dataset.fit=1;
-    while(train.scrollWidth>train.clientWidth+1&&train.children.length>1)train.firstElementChild.remove();
-    const past=links.slice(0,links.length-train.children.length);
-    if(past.length)$('past').innerHTML='<b>지나온 낱말</b>'+past.map(l=>l.word).join(' · ');
-  },
+  // 방금 이은 낱말의 선이 역에서 뻗어 나옵니다
   hook(){
-    const cars=stage.querySelectorAll('.car');
-    cars[cars.length-1].classList.add('is-new');stage.querySelector('.ch').classList.add('is-running');
-    sound((noise,tone)=>{noise(.5,.08,'lowpass',1400,400,.5);tone(.5,.12,'sine',170,70,.5);[[.72,.22],[1,.5]].forEach(([d,len])=>{tone(d,len,'triangle',740,740,.1);tone(d,len,'triangle',932,932,.08);});});
+    $('train').lastElementChild.classList.add('is-new');
+    sound((noise,tone)=>{noise(0,.08,'lowpass',1400,400,.4);[[.1,.22],[.36,.5]].forEach(([d,len])=>{tone(d,len,'triangle',740,740,.1);tone(d,len,'triangle',932,932,.08);});});
   },
 };
