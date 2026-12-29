@@ -17,7 +17,7 @@ test('자막 한 줄마다 짝이 되는 녹화 토막이 있다', () => {
   }
 });
 
-test('기본 게임 22종 모두 소개 영상이 있다', () => {
-  assert.equal(Object.keys(clips).length, 22);
+test('기본 게임 53종 모두 소개 영상이 있다', () => {
+  assert.equal(Object.keys(clips).length, 53);
   assert.ok(Object.keys(clips).every(hasRulesVideo));
 });
