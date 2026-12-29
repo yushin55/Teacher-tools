@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AssessMarks, canAssess, CriteriaTable } from '../components/Assessment';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { useTool } from '../hooks/useTool';
 import { api } from '../lib/api';
 import {
   adviceBatches, byteLength, csvOf, draftOf, evidenceOf, LEVEL_KEYS, newRow, newSheet, openAdvice, readSheets, RECORD_LIMIT,
-  removeSheet, saveSheet, scoreOf, withAdvice,
+  removeSheet, saveSheet, scoreOf, traceOf, withAdvice, writingOf,
 } from '../lib/assess';
 import { copyText } from '../utils/clipboard';
 
@@ -15,7 +16,7 @@ const LEVEL_NAMES = Object.fromEntries(LEVEL_KEYS);
 export default function AssessPage() {
   const { id } = useParams();
   const { data: tool, loading, error } = useTool(id);
-  if (loading) return <div className="container page"><div className="empty">불러오는 중입니다…</div></div>;
+  if (loading) return <div className="container page"><div className="empty">불러오는 중입니다</div></div>;
   if (error || !tool) return <div className="container page"><div className="empty">{error?.message || '자료를 찾을 수 없습니다.'}</div></div>;
   if (!canAssess(tool)) {
     return (
@@ -39,7 +40,10 @@ function Sheets({ tool }) {
   const [team, setTeam] = useState('');
   const sheet = sheets.find((s) => s.id === params.get('sheet')) || sheets[0];
   const { assessment } = tool;
-  const batches = adviceBatches(tool, sheet);
+  // 글을 쓰는 게임은 학생의 글을 AI 로 보내지 않으므로 추천도 받지 않습니다. 선생님이 글을 직접 읽고 정합니다.
+  const written = sheet.rows.some((r) => writingOf(sheet, r).length) || sheet.results.some((r) => r.rounds?.some((x) => x?.writing));
+  const noted = sheet.results.some((r) => r.exit); // 게임 뒤에 쓴 정리 글. 이 글은 추천에 쓰지 않습니다
+  const batches = written ? [] : adviceBatches(tool, sheet);
   const canAdvise = batches.length > 0;
   const [aiReady, setAiReady] = useState(null); // null: 확인 중이거나 확인하지 못함
   const [advising, setAdvising] = useState(false);
@@ -56,12 +60,7 @@ function Sheets({ tool }) {
     if (canAdvise) api.aiReady().then(setAiReady, () => {});
   }, [canAdvise]);
 
-  useEffect(() => {
-    document.title = `${tool.title} 평가표 | 쌤메이드`;
-    return () => {
-      document.title = '쌤메이드 | 선생님이 만든 수업 도구 공유 커뮤니티';
-    };
-  }, [tool.title]);
+  usePageTitle(`${tool.title} 평가표`);
 
   const open = (sheetId) => {
     setAdviceNote('');
@@ -85,7 +84,7 @@ function Sheets({ tool }) {
     setAdvising(true);
     try {
       for (const { names: who, body } of batches) {
-        setAdviceNote(`AI가 기록을 읽고 있습니다… (${done}/${total}${unit})`);
+        setAdviceNote(`AI가 기록을 읽고 있습니다 (${done}/${total}${unit})`);
         const records = await api.adviseLevels(body);
         const now = latest.current.find((s) => s.id === sheet.id);
         if (!here.current || !now) {
@@ -132,7 +131,7 @@ function Sheets({ tool }) {
 
   return (
     <div className="container page assess">
-      <nav className="breadcrumb" aria-label="위치"><Link to={`/tools/${tool.id}`}>← {tool.title}</Link></nav>
+      <nav className="breadcrumb" aria-label="위치"><Link to={`/tools/${tool.id}`}>{tool.title}</Link></nav>
       <div className="page-head">
         <h1>학생 평가표</h1>
         <p>{assessment.method}</p>
@@ -140,14 +139,14 @@ function Sheets({ tool }) {
       </div>
 
       <details className="cover-options">
-        <summary>평가 기준 보기 <small>{assessment.criteria.map((c) => c.name).join(' · ')}</small></summary>
+        <summary>평가 기준 보기 <small>{assessment.criteria.map((c) => c.name).join(', ')}</small></summary>
         <div className="cover-options__body"><CriteriaTable criteria={assessment.criteria} /></div>
       </details>
 
       <div className="assess__bar">
         <label className="field">평가표
           <select value={sheet.id} onChange={(e) => open(e.target.value)}>
-            {sheets.map((s) => <option key={s.id} value={s.id}>{s.label} · {s.rows.length}명</option>)}
+            {sheets.map((s) => <option key={s.id} value={s.id}>{s.label}, {s.rows.length}명</option>)}
           </select>
         </label>
         <label className="field">이름 (학급·날짜)
@@ -202,6 +201,8 @@ function Sheets({ tool }) {
           </button>
           <span role="status" className="assess-ai__state">{adviceNote}</span>
         </section>
+      ) : noted ? null : written ? (
+        <p className="note">학생이 수업 시간에 직접 쓴 글이 단계별로 들어 있습니다. 이 글은 외부 AI로 보내지 않습니다. 글을 읽고 수준을 정한 뒤, 수업에서 본 모습을 적어 주세요.</p>
       ) : tool.id.startsWith('studio-') && (
         <p className="note">
           {sheet.results.length ? '모둠을 골라 학생을 추가하면 모둠의 게임 기록으로 AI 수준 추천을 받을 수 있습니다.'
@@ -209,10 +210,19 @@ function Sheets({ tool }) {
         </p>
       )}
 
+      {noted && (
+        <div className="assess-key">
+          <p>학생이 게임을 마치고 직접 쓴 글입니다. 외부 AI로 보내지 않습니다.</p>
+          {tool.lesson?.check && <p><b>정리 문제</b> {tool.lesson.check.q}<br /><b>모범 답안</b> {tool.lesson.check.a}</p>}
+        </div>
+      )}
+
       {!sheet.rows.length && <div className="empty">평가할 학생을 추가해 주세요.</div>}
       <ol className="assess__rows">
         {sheet.rows.map((row) => {
           const evidence = evidenceOf(sheet, row);
+          const writing = writingOf(sheet, row);
+          const trace = traceOf(sheet, row);
           const draft = draftOf(assessment, tool.title, row);
           const bytes = byteLength(draft);
           const score = scoreOf(assessment, sheet, row);
@@ -225,7 +235,19 @@ function Sheets({ tool }) {
                 {assessment.performance && <strong>{score === null ? '채점 전' : `${score} / ${top}점`}</strong>}
                 <button type="button" className="link-btn" onClick={() => update({ rows: sheet.rows.filter((r) => r.id !== row.id) })}>빼기</button>
               </div>
-              {evidence && <p className="assess-row__log">게임 기록 · {evidence}</p>}
+              {evidence && <p className="assess-row__log">게임 기록: {evidence}</p>}
+              {writing.length > 0 && (
+                <ol className="assess-writing">
+                  {writing.map((w) => (
+                    <li key={w.step}>
+                      <strong>{w.step}</strong> <span>{w.choice}</span>
+                      {w.cards.length > 0 && <small>근거로 고른 자료: {w.cards.join(', ')}</small>}
+                      {w.given && <small>받은 주장: {w.given}</small>}
+                      {w.texts.map((t, n) => <p key={n}>{t}</p>)}
+                    </li>
+                  ))}
+                </ol>
+              )}
               <div className="assess-row__levels">
                 {assessment.criteria.map((c) => { const tip = row.ai?.[c.name]; return (
                   <div key={c.name}>
@@ -263,12 +285,17 @@ function Sheets({ tool }) {
                 <textarea rows={2} maxLength={300} value={row.memo} onChange={(e) => setRow(row.id, { memo: e.target.value })}
                   placeholder="예: 3라운드에서 친구가 놓친 비용을 찾아 식을 고쳐 줌" />
               </label>
+              {trace && !row.memo.includes(trace) && (
+                <button type="button" className="link-btn assess-trace" onClick={() => setRow(row.id, { memo: `${row.memo.trim()} ${trace}`.trim().slice(0, 300) })}>
+                  기록에서 가져오기: {trace}
+                </button>
+              )}
               {assessment.record && (draft ? (
                 <div className="assess-row__draft">
                   <strong>생활기록부 초안</strong>
                   <p>{draft}</p>
                   <small className={bytes > RECORD_LIMIT ? 'status--error' : ''}>
-                    {draft.length}자 · {bytes.toLocaleString('ko-KR')}바이트{bytes > RECORD_LIMIT && ' · 과목별 세특 한도(1,500바이트)를 넘었습니다'}
+                    {draft.length}자, {bytes.toLocaleString('ko-KR')}바이트{bytes > RECORD_LIMIT && ', 과목별 세특 한도(1,500바이트)를 넘었습니다'}
                   </small>
                   <button type="button" className="link-btn" onClick={() => copy(draft, `${row.name} 초안을 복사했습니다.`)}>복사</button>
                 </div>
