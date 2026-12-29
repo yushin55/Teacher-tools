@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원소 기호 빙고</title>
+<!-- 게임 공방 3강의 게임. 그냥 열면 부르는 화면, ?print 는 인쇄용 빙고판 24장, ?plain 은 고치기 전(나온 원소를 모아 보여 주지 않음) -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; letter-spacing: -.045em; word-break: keep-all; }
+  .call { height: 100vh; display: grid; grid-template: 1fr 22vh / 1fr auto; overflow: hidden; color: #f3efe4; background: radial-gradient(ellipse 62% 74% at 50% 34%, #41444d, #15171c 82%); }
+  #name { place-self: center; text-align: center; font-size: min(34vh, 17vw); font-weight: 850; line-height: 1.1; } #name.in { animation: in .35s cubic-bezier(.2, 1.4, .4, 1); } @keyframes in { from { transform: scale(.5); opacity: 0; } }
+  #name small { display: block; margin-bottom: 1vh; font-size: 6vh; font-weight: 650; color: #b9b4a4; }
+  #log { width: 33vw; padding: 4vh 1.6vw; background: #0d0e11; border-left: .5vw solid #c99a3b; } #log h2 { margin-bottom: 2vh; font-size: 6vh; font-weight: 750; color: #e6b653; }
+  #log ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6vh 1vw; padding: 0; list-style: none; font-size: 6.2vh; font-weight: 700; } #log li:last-child { color: #e6b653; }
+  .foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 0 3vw 3vh; font-size: 6vh; font-weight: 700; color: #b9b4a4; }
+  .foot button { height: 15vh; padding: 0 5vw; border: 0; border-radius: 1.4vh; font: inherit; font-size: 8vh; font-weight: 850; color: #1d1608; background: #e6b653; }
+  .sheets { padding: 1.4vh 1vw; display: grid; grid-template-columns: repeat(8, 1fr); background: #fff; color: #17181b; }
+  .sheets div { padding: 1.1vh .55vw 1.3vh; border: 1px dashed #9aa0aa; } .sheets p { font-size: 11px; font-weight: 700; color: #5d636e; }
+  .sheets ol { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; list-style: none; border: 1.5px solid #17181b; } .sheets li { height: 6.5vh; display: grid; place-items: center; font-size: 15px; font-weight: 800; letter-spacing: -.02em; border: .5px solid #17181b; }
+</style>
+</head>
+<body>
+<script>
+  const ELEMENTS = [['수소', 'H'], ['헬륨', 'He'], ['리튬', 'Li'], ['탄소', 'C'], ['질소', 'N'], ['산소', 'O'], ['플루오린', 'F'], ['네온', 'Ne'], ['나트륨', 'Na'], ['마그네슘', 'Mg'], ['알루미늄', 'Al'], ['규소', 'Si'], ['인', 'P'], ['황', 'S'], ['염소', 'Cl'], ['아르곤', 'Ar'], ['칼륨', 'K'], ['칼슘', 'Ca'], ['철', 'Fe'], ['구리', 'Cu']];
+  const mix = (list) => list.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x), on = (k) => location.search.includes(k);
+  if (on('print')) {
+    const seen = new Set(), boards = []; while (boards.length < 24) { const b = mix(ELEMENTS).slice(0, 16).map(([, s]) => s), key = b.join(); if (!seen.has(key)) { seen.add(key); boards.push(b); } }
+    document.body.innerHTML = `<div class="sheets">${boards.map((b, i) => `<div><p>${i + 1}</p><ol>${b.map((s) => `<li>${s}</li>`).join('')}</ol></div>`).join('')}</div>`; window.game = { boards };
+  } else {
+    document.body.className = 'call'; document.body.innerHTML = `<div id="name"></div>${on('plain') ? '<i></i>' : '<div id="log"><h2>나온 원소</h2><ul></ul></div>'}<div class="foot"><span id="count"></span><button>다음</button></div>`;
+    const $ = (q) => document.querySelector(q), first = ['칼슘', '헬륨', '나트륨', '구리', '질소', '마그네슘', '산소', '칼륨'], deck = [...first.map((n) => ELEMENTS.find((e) => e[0] === n)), ...mix(ELEMENTS.filter((e) => !first.includes(e[0])))];
+    const game = window.game = { n: 0, next() { if (game.n === deck.length) return; const [name] = deck[game.n++]; $('#name').className = ''; void $('#name').offsetWidth; $('#name').className = 'in'; $('#name').innerHTML = `<small>기호를 찾으세요</small>${name}`; $('#count').textContent = `${game.n} / ${deck.length}`; $('#log ul')?.insertAdjacentHTML('beforeend', `<li>${name}</li>`); } };
+    $('button').onclick = game.next; $('#name').innerHTML = '<small>빙고판을 준비하세요</small>시작'; $('#count').textContent = `0 / ${deck.length}`;
+  }
+</script>
+</body>
+</html>
