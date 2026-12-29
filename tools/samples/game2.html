@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구구단 게임</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; margin: 0; height: 100vh; padding: 3vh 4vw 4vh; background: #fff; color: #17233a;
+    display: grid; grid-template-rows: auto 1fr auto; text-align: center; }
+  #progress { margin: 0; font-size: 4.5vh; font-weight: 700; color: #5b6b85; }
+  #question { margin: 0; align-self: center; font-size: 27vh; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  #question.miss { color: #c4321f; }
+  .choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2vw; }
+  .choices button { height: 27vh; font: inherit; font-size: 15vh; font-weight: 800; color: inherit; background: #e9eff8; border: 0; border-radius: 1.5vh; cursor: pointer; }
+  .choices button:hover { background: #d8e3f3; }
+  .choices button.answer { background: #17233a; color: #fff; opacity: 1; }
+  .choices button:disabled { cursor: default; }
+  .choices button.picked { opacity: .35; }
+</style>
+</head>
+<body>
+  <p id="progress"></p>
+  <p id="question"></p>
+  <div class="choices" id="choices"></div>
+
+<script>
+  const TOTAL = 10;
+  let count = 0, right = 0;
+  const $ = id => document.getElementById(id);
+
+  function shuffle(list) {
+    return list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+  }
+
+  function next() {
+    $('question').className = '';
+    $('choices').innerHTML = '';
+    if (count === TOTAL) {
+      $('progress').textContent = '끝!';
+      $('question').textContent = right + ' / ' + TOTAL;
+      return;
+    }
+    count++;
+    const dan = Math.random() < 0.5 ? 7 : 8;
+    const n = 2 + Math.floor(Math.random() * 8);
+    const answer = dan * n;
+    const others = shuffle([answer - dan, answer + dan, answer - 1, answer + 2, answer + 10]).slice(0, 3);
+    $('progress').textContent = count + ' / ' + TOTAL;
+    $('question').textContent = dan + ' × ' + n + ' = ?';
+    shuffle([answer, ...others]).forEach(value => {
+      const button = document.createElement('button');
+      button.textContent = value;
+      button.dataset.ok = value === answer ? '1' : '';
+      button.onclick = () => {
+        const buttons = [...$('choices').children];
+        buttons.forEach(b => { b.disabled = true; });
+        $('question').textContent = dan + ' × ' + n + ' = ' + answer;
+        buttons.find(b => b.dataset.ok).className = 'answer';
+        if (value === answer) { right++; setTimeout(next, 700); return; }
+        // 틀리면 정답을 2초 동안 보여 주고 넘어갑니다
+        button.className = 'picked';
+        $('question').className = 'miss';
+        setTimeout(next, 2000);
+      };
+      $('choices').append(button);
+    });
+  }
+  next();
+</script>
+</body>
+</html>
