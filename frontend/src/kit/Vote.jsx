@@ -89,7 +89,7 @@ export default function Vote() {
         {paper && !result && <button type="button" className="kt-btn kt-btn--soft count__off" aria-label={`${people[i].name} 한 표 빼기`} disabled={!counts[i]} onClick={() => { const at = v.votes.lastIndexOf(i); update({ votes: v.votes.filter((_, k) => k !== at) }); sfx.drop(); }}>−</button>}
       </li>
     ))}</ul>
-    <p>{paper ? `${total}표 중 ${seen.length}표` : `${v.votes.length}표 중 ${seen.length}표`} 개표 · 기권·무효 {seen.filter((x) => x < 0).length}표</p>
+    <p>{paper ? `${total}표 중 ${seen.length}표` : `${v.votes.length}표 중 ${seen.length}표`} 개표, 기권·무효 {seen.filter((x) => x < 0).length}표</p>
   </div>;
 
   return <>
@@ -126,7 +126,7 @@ export default function Vote() {
               <em>{p.no}</em><span><b>{p.name}</b>{p.word && <small>{p.word}</small>}</span><i>{choice === i && <Stamp />}</i>
             </button>
           ))}
-          <button type="button" className="ballot__none" role="radio" aria-checked={choice === -1} disabled={step === 'drop'} onClick={() => setChoice(-1)}>기권할게요{choice === -1 && ' ✓'}</button>
+          <button type="button" className="ballot__none" role="radio" aria-checked={choice === -1} disabled={step === 'drop'} onClick={() => setChoice(-1)}>기권할게요{choice === -1 && ' (고름)'}</button>
         </div>}
         {step === 'ballot' && <button type="button" className="kt-btn" disabled={choice === null} onClick={cast}>접어서 투표함에 넣기</button>}
       </div>}
