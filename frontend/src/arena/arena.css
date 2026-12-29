@@ -197,8 +197,7 @@
 .ar-pop p{margin:0;line-height:1.5}.ar-pop__answer{font-size:1.3em;font-weight:700;text-wrap:balance}.ar-pop__key{font-size:1.5em}.ar-pop__key b{font-size:1.15em}.ar-pop__key~.ar-pop__answer{font-size:1.1em;font-weight:500}
 .ar-pop__who{width:100%;padding-top:.8em;border-top:1.5px solid #ffffff40}.ar-pop__who ul{display:flex;flex-wrap:wrap;justify-content:center;gap:.4em 1.2em;max-height:26vh;margin:.5em 0 0;padding:0;overflow:auto;list-style:none;font-size:1.1em;font-weight:700}.ar-pop__who li b{color:var(--key)}
 .ar-pop__go{display:flex;flex-wrap:wrap;justify-content:center;gap:.7em;margin-top:.4em}
-.arena .ar-pop__back{position:fixed;z-index:40;left:50%;bottom:16px;transform:translateX(-50%);color:var(--go-ink);background:var(--go);border-color:var(--go);font-weight:800}
-.ar-host .ar-pop__back{left:auto;right:16px;bottom:auto;top:16px;transform:none}
+.arena.ar-player .ar-pop__back{position:fixed;z-index:40;left:50%;bottom:16px;transform:translateX(-50%);color:var(--go-ink);background:var(--go);border-color:var(--go);font-weight:800}
 @keyframes ar-dim{from{opacity:0}}@keyframes ar-open{from{clip-path:inset(0 50%)}to{clip-path:inset(-20vh -20vw)}}@keyframes ar-draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}@keyframes ar-slam{from{opacity:0;transform:scale(2.4)}40%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.ar-pop,.ar-pop *,.ar-pop__box::before{animation:none!important}}
 .ar-controls{justify-content:flex-end}
