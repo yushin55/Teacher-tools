@@ -4,6 +4,10 @@
    글꼴: 본문 Pretendard, 큰 제목 Noto Serif KR (index.html 에서 불러옴)
    ========================================================= */
 
+/* 게임 화면의 제목·숫자 */
+@font-face{font-family:"Noto Serif KR";src:url('/fonts/NotoSerifKR.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Overpass";src:url('/fonts/Overpass.woff2') format('woff2');font-weight:800;font-style:normal;font-display:swap}
+@font-face{font-family:"STIX Two Text";src:url('/fonts/STIXTwoText.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
 @font-face {
   font-family: 'Pretendard';
   src: url('/fonts/PretendardVariable.woff2') format('woff2-variations'),
@@ -101,12 +105,16 @@ input::placeholder { color: var(--muted); }
 .gnb a[aria-current="page"] { color: var(--accent); }
 .header__actions { display: flex; align-items: center; gap: 6px; }
 .header__login { font-size: 14px; color: var(--body); text-decoration: none; padding: 10px 12px; background: none; border: 0; cursor: pointer; }
-/* 메뉴가 여섯 개일 때: 좁아지면 간격을 줄이고, 더 좁으면 둘째 줄에 모두 펼칩니다 */
-@media (max-width: 1080px) { .gnb--all { gap: 22px; } }
-@media (max-width: 860px) {
+/* 안쪽 화면은 메뉴가 여덟 개: 좁아지면 간격을 줄이고, 더 좁으면 둘째 줄에, 휴대폰에서는 네 개씩 두 줄로 모두 펼칩니다 */
+@media (max-width: 1180px) { .gnb--all { gap: 22px; } }
+@media (max-width: 960px) {
   .header .header__inner--all { row-gap: 0; padding-top: 10px; }
   .gnb--all { order: 3; width: 100%; gap: 4px; justify-content: space-between; font-size: clamp(12.5px, 3.5vw, 16px); letter-spacing: -.03em; }
   .gnb--all a { padding: 8px 0 12px; }
+}
+@media (max-width: 520px) {
+  .gnb--all { display: grid; grid-template-columns: repeat(4, auto); gap: 0 10px; padding-bottom: 6px; font-size: 14px; }
+  .gnb--all a { padding: 7px 0; }
 }
 /* 로그인 · 계정 메뉴 (Account.jsx) */
 .account { position: relative; }
@@ -483,7 +491,7 @@ a.card__thumb { display: block; text-decoration: none; }
 .review--warn .review__badge { color: var(--amber); }
 .review__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .review__list li { display: flex; gap: 10px; font-size: 14px; line-height: 1.6; color: var(--body); }
-.review__mark { flex: none; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--on-accent); margin-top: 1px; }
+.review__mark { flex: none; height: 22px; padding: 0 6px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--on-accent); margin-top: 1px; }
 .is-pass .review__mark { background: var(--green); }
 .is-fail .review__mark { background: var(--amber); }
 .review__summary { font-size: 14px; color: var(--body); }
@@ -492,6 +500,17 @@ a.card__thumb { display: block; text-decoration: none; }
 .run { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg-soft); }
 .run__bar { flex: none; display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .run__back { font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.run__nav { display: flex; align-items: center; gap: 14px; }
+.run__nav .run__back { display: flex; align-items: center; gap: 3px; }
+/* 게임 도중에 나갈 때 묻는 창. 색은 게임마다 palette.css 에서 */
+.run__leave { width: min(600px, 92vw); margin: auto; padding: 34px 38px 30px; border: 0; border-top: 4px solid var(--key); color: var(--ink); background: radial-gradient(ellipse 90% 120% at 50% 0, color-mix(in srgb, var(--light) 55%, #0000), #0000), var(--field); box-shadow: 0 30px 80px #000c; word-break: keep-all; }
+.run__leave::backdrop { background: #000b; }
+.run__leave h2 { margin: 0 0 12px; font: 700 clamp(26px, 5vw, 34px)/1.3 var(--myung); letter-spacing: -.02em; color: var(--ink); }
+.run__leave p { margin: 0 0 28px; font-size: 18px; line-height: 1.6; color: var(--sub); }
+.run__leave div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+.run__leave button { min-height: 54px; padding: 0 4px; border: 0; font: 600 18px var(--sans); color: var(--ink); background: none; cursor: pointer; text-decoration: underline; text-underline-offset: .3em; }
+.run__leave button:first-child { flex: 1 1 200px; padding: 0 24px; font-weight: 800; color: var(--go-ink); background: var(--go); text-decoration: none; }
+.run__leave button:hover { filter: brightness(1.12); }
 .run__title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .run__title strong { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .run__title .muted { font-size: 13px; }
@@ -499,6 +518,24 @@ a.card__thumb { display: block; text-decoration: none; }
 .run__stage { flex: 1; min-height: 0; display: flex; background: var(--surface); }
 .run__frame { flex: 1; width: 100%; height: 100%; border: 0; background: var(--surface); }
 .run__message { margin: auto; max-width: 480px; }
+/* 게임을 실행할 때: 게임 화면에 눈이 가도록 위쪽 줄을 어둡고 얇게. 게임 이름은 게임판에 있습니다 */
+.run--game .run__bar { padding: 5px 14px; gap: 10px; color: #f3eee4; background: #0b0c0f; border-color: #ffffff1a; }
+.run--game .run__back { padding: 8px 4px; color: #cfc8ba; font-size: 15px; }
+.run--game .run__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.run--game .run__actions { margin-left: auto; gap: 4px; }
+.run--game .run__actions > .btn { min-height: 38px; padding: 0 14px; border: 0; font-size: 15px; font-weight: 600; color: #cfc8ba; background: none; }
+.run--game .run__actions > .btn:hover, .run--game .run__back:hover { color: #fff; background: none; text-decoration: underline; text-underline-offset: .25em; }
+.run--game .run__actions > .btn--dark, .run--game .run__actions > .btn--dark:hover { color: #14130f; background: #f3eee4; text-decoration: none; }
+.run--game :is(.run__stage, .run__frame) { background: #0b0c0f; }
+/* 휴대폰: 첫 줄에 돌아가기·전체 화면, 둘째 줄에 나머지 메뉴 */
+@media (max-width: 600px) {
+  .run--game .run__bar { gap: 2px 0; padding: 4px 8px; }
+  .run--game .run__nav { margin-right: auto; gap: 8px; }
+  .run--game .run__actions { display: contents; }
+  .run--game .run__bar::after { content: ''; order: 1; flex-basis: 100%; }
+  .run--game .run__actions > .btn { order: 2; padding: 0 7px; font-size: 14px; }
+  .run--game .run__actions > .btn--dark { order: 0; padding: 0 12px; }
+}
 
 /* 올리기 */
 .upload { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: start; }
@@ -577,7 +614,6 @@ a.card__thumb { display: block; text-decoration: none; }
 
 /* 운영자 */
 .admin-login { display: flex; flex-direction: column; gap: 14px; max-width: 420px; }
-.level-tabs--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .admin-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .admin-item { border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
 .admin-item__head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -585,6 +621,9 @@ a.card__thumb { display: block; text-decoration: none; }
 .admin-item__head .muted { font-size: 13px; }
 .admin-item__actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start; }
 .admin-item__desc { font-size: 14px; color: var(--body); }
+.admin-sub { margin: 32px 0 14px; font-size: 20px; }
+.admin-emails { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+.admin-emails li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .admin-item summary { font-size: 14px; cursor: pointer; margin-bottom: 8px; }
 
 @media (max-width: 900px) {
@@ -823,7 +862,6 @@ a.link-card:hover .link-card__go { background: var(--accent); color: var(--on-ac
 /* 한 화면 실행: 게임 시작 전 소개 영상 */
 .run__stage { position: relative; }
 .run__rules { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 24px; background: #0e1513f2; overflow: auto; }
-.run__rules:has(.rv--hud) { background: #0c0e14f2; }
 .run__rules-box { width: min(1100px, 100%, calc((100vh - 200px) * 16 / 9)); display: grid; gap: 12px; justify-items: center; }
 .run__rules-box .rv { width: 100%; }
 .run__rules-skip { border: 0; background: none; color: #c9d1cc; font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; padding: 6px; }
