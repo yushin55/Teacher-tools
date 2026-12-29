@@ -229,7 +229,7 @@ function UploadForm({ editId, initialMode }) {
   if (source.loading) {
     return (
       <div className="container page">
-        <div className="empty">불러오는 중입니다…</div>
+        <div className="empty">불러오는 중입니다</div>
       </div>
     );
   }
@@ -260,7 +260,7 @@ function UploadForm({ editId, initialMode }) {
       {source.original && (
         <div className="notice-box">
           <strong>원작</strong>{' '}
-          <Link to={`/tools/${source.original.id}`}>{source.original.title}</Link> ({source.original.author}) · 원작자 이름이
+          <Link to={`/tools/${source.original.id}`}>{source.original.title}</Link> ({source.original.author}). 원작자 이름이
           새 자료에 함께 표시됩니다.
         </div>
       )}
@@ -268,7 +268,7 @@ function UploadForm({ editId, initialMode }) {
       <div className="upload">
         <form className="upload__form" onSubmit={submit}>
           <fieldset className="form-section">
-            <legend>01  파일 또는 링크</legend>
+            <legend>파일 또는 링크</legend>
             <label className="check">
               <input type="checkbox" checked={form.isGame} onChange={e=>set({isGame:e.target.checked})}/>
               <span>공개 후 교실 게임 목록에 공유하기</span>
@@ -290,7 +290,7 @@ function UploadForm({ editId, initialMode }) {
                   <strong>{form.htmlName || 'HTML 파일 선택'}</strong>
                   <span>
                     {form.html
-                      ? `${(form.html.length / 1000).toFixed(1)}KB · 다른 파일을 고르면 바뀝니다`
+                      ? `${(form.html.length / 1000).toFixed(1)}KB, 다른 파일을 고르면 바뀝니다`
                       : '브라우저에서 실행할 .html 또는 .htm 파일 1개'}
                   </span>
                 </label>
@@ -321,7 +321,7 @@ function UploadForm({ editId, initialMode }) {
                     onClick={loadPreview}
                     disabled={preview.loading}
                   >
-                    {preview.loading ? '불러오는 중…' : '링크 정보 불러오기'}
+                    {preview.loading ? '불러오는 중' : '링크 정보 불러오기'}
                   </button>
                   <span className={`field__hint${preview.error ? ' status--error' : ''}`} role="status">
                     {preview.url === form.url.trim() && previewHint}
@@ -332,7 +332,7 @@ function UploadForm({ editId, initialMode }) {
           </fieldset>
 
           <fieldset className="form-section">
-            <legend>02  {form.isGame?'게임':'자료'} 소개</legend>
+            <legend>{form.isGame?'게임':'자료'} 소개</legend>
             <label className="field">
               <span className="field__label">제목</span>
               <input required minLength={2} maxLength={60} placeholder="예: 분수 카드 대결" {...field('title')} />
@@ -366,7 +366,7 @@ function UploadForm({ editId, initialMode }) {
             </div>
           </fieldset>
           <fieldset className="form-section">
-            <legend>03  교육과정 연동</legend>
+            <legend>교육과정 연동</legend>
             <small className="field__hint">학교급과 교과를 각각 하나 이상 선택해 주세요.</small>
             <div className="field">
               <span className="field__label">학교급 <small>복수 선택</small></span>
@@ -374,7 +374,7 @@ function UploadForm({ editId, initialMode }) {
                 onChange={levels => setCategories(levels, form.subjects)} required />
             </div>
             <details className="cover-options">
-              <summary>교과 <small>{form.subjects.join(' · ')}</small></summary>
+              <summary>교과 <small>{form.subjects.join(', ')}</small></summary>
               <div className="cover-options__body">
                 <CategoryChoices label="교과" options={[...new Set([...SUBJECT_OPTIONS, ...form.subjects])]}
                   selected={form.subjects} onChange={subjects => setCategories(form.levels, subjects)} required />
@@ -393,7 +393,7 @@ function UploadForm({ editId, initialMode }) {
           </fieldset>
 
           <fieldset className="form-section">
-            <legend>04  평가요소</legend>
+            <legend>평가요소</legend>
             <AssessmentFields value={form.assessment} onChange={(assessment) => set({ assessment })} />
           </fieldset>
 
@@ -440,7 +440,7 @@ function UploadForm({ editId, initialMode }) {
           </details>
 
           <fieldset className="form-section">
-            <legend>05  작성자 및 출처</legend>
+            <legend>작성자 및 출처</legend>
             <label className="field">
               <span className="field__label">이름 또는 별명</span>
               <input required maxLength={20} placeholder="예: 햇살반 쌤" {...field('author')} />
@@ -473,10 +473,10 @@ function UploadForm({ editId, initialMode }) {
 
           <div className="upload__actions">
             <button type="button" className="btn btn--line" onClick={runCheck} disabled={Boolean(busy)}>
-              {busy === 'check' ? '점검하는 중…' : '공개 전 점검하기'}
+              {busy === 'check' ? '점검하는 중' : '공개 전 점검하기'}
             </button>
             <button type="submit" className="btn btn--dark" disabled={Boolean(busy)}>
-              {busy === 'submit' ? '올리는 중…' : editId ? '수정 저장' : '올리기'}
+              {busy === 'submit' ? '올리는 중' : editId ? '수정 저장' : '올리기'}
             </button>
             <span className="status status--error" role="alert">
               {message}
@@ -489,13 +489,13 @@ function UploadForm({ editId, initialMode }) {
           <strong>자료실 미리보기</strong>
           <div className="card">
             <div className="card__thumb">
-              <span className="card__level">{form.levels.join(' · ')}</span>
+              <span className="card__level">{form.levels.join(', ')}</span>
               <Cover tool={{...form, level: form.levels[0], subject: form.subjects[0]}} />
               <AssessMarks tool={form} />
             </div>
             <div className="card__body">
               <span className="card__subject">
-                {form.subjects.join(' · ')} · {form.author || '작성자'}
+                {form.subjects.join(', ')}, {form.author || '작성자'}
               </span>
               <h3>{form.title || '제목을 입력해 주세요'}</h3>
               <p>{form.desc || '한 줄 설명이 여기에 보입니다.'}</p>
@@ -514,10 +514,9 @@ function UploadResult({ result, edited }) {
   return (
     <div className="container page">
       <div className="page-head">
-        <span className="eyebrow">{edited ? 'UPDATED' : 'UPLOADED'}</span>
         <h1>{tool.private ? '비공개로 저장했습니다' : passed ? (edited ? '수정했습니다' : '공개되었습니다') : '운영자 확인 후 공개됩니다'}</h1>
         <p>
-          <strong>{tool.title}</strong> · {STATUS_LABEL[tool.status]}
+          <strong>{tool.title}</strong> {STATUS_LABEL[tool.status]}
           <br />
           {tool.private && '나만 볼 수 있습니다. '}<Link to="/my">내 보관함</Link>에서 언제든 수정하거나 공개 여부를 바꿀 수 있습니다.
         </p>
