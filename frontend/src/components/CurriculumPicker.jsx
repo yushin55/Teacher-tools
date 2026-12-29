@@ -9,7 +9,7 @@ function keywords(text) {
 }
 
 export function Attribution() {
-  return <small className="field__hint">교육부 고시 제2022-33호 · <a href="https://ncic.go.kr/" target="_blank" rel="noreferrer">NCIC</a> ·
+  return <small className="field__hint">교육부 고시 제2022-33호, <a href="https://ncic.go.kr/" target="_blank" rel="noreferrer">NCIC</a> ·
     <a href="https://github.com/greatsong/k-curriculum-2022" target="_blank" rel="noreferrer"> 송석리 정리 자료</a> 가공 ·
     <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer"> CC BY 4.0</a></small>;
 }
@@ -21,7 +21,7 @@ export function LearningGoal({tool}) {
     <h2>{tool.unit || '수업 목표'}</h2>
     {tool.objective && <p>{tool.objective}</p>}
     {row && <>
-      <p><strong>2022 개정 · {row.grade} · {row.course} · {row.area}</strong></p>
+      <p><strong>2022 개정 {row.grade} {row.course}, {row.area}</strong></p>
       <p>{row.code} {row.text}</p>
       <Attribution/>
     </>}
@@ -63,7 +63,7 @@ function BookMatch({onRead}) {
       <label className="field">PDF 쪽수<input type="text" inputMode="numeric" value={page} disabled={busy}
         onChange={e=>{reset();setPage(e.target.value.replace(/\D/g,'').slice(0,5));}}/></label>
       <button type="button" className="btn btn--line" disabled={busy||!file||!Number(page)||file.size>150*1024*1024}
-        onClick={read}>{busy?'읽는 중…':'관련 기준 찾기'}</button>
+        onClick={read}>{busy?'읽는 중':'관련 기준 찾기'}</button>
       <small role="status">{file?.size>150*1024*1024?'150MB 이하 파일을 선택하세요.':message}</small>
     </div>
   </details>;
@@ -93,11 +93,11 @@ export default function CurriculumPicker({form,set}) {
       <LearningGoal tool={{standard:selected}}/>
       <button type="button" className="link-btn" onClick={()=>set({standardKey:'', standard:null})}>선택 해제</button>
     </div>}
-    {loading ? <small>성취기준을 불러오는 중…</small> : error ?
+    {loading ? <small>성취기준을 불러오는 중</small> : error ?
       <button type="button" className="btn btn--line" onClick={reload}>성취기준 다시 불러오기</button> :
       !rows.length ? <small>이 분류의 성취기준은 없습니다. 단원과 수업 목표를 직접 입력하세요.</small> :
       <details className="cover-options" open={!standardKey}>
-        <summary>{selected?'성취기준 변경':'2022 개정 성취기준 연결 · 선택'}</summary>
+        <summary>{selected?'성취기준 변경':'2022 개정 성취기준 연결 (선택)'}</summary>
         <div className="cover-options__body">
           <BookMatch onRead={text=>{setBook(text);setQuery('');setLimit(4);}}/>
           <label className="field">학년군
@@ -109,10 +109,10 @@ export default function CurriculumPicker({form,set}) {
           <label className="field">성취기준 검색
             <input type="search" placeholder="과목, 핵심어, 성취기준 코드" value={query} onChange={e=>{setQuery(e.target.value);setLimit(4);}}/>
           </label>
-          <small role="status">{results.length}건 · {results[0]?.score?'입력 내용과 겹치는 낱말이 많은 순서입니다.': '적합한 기준을 골라 주세요.'}</small>
+          <small role="status">{results.length}건. {results[0]?.score?'입력 내용과 겹치는 낱말이 많은 순서입니다.': '적합한 기준을 골라 주세요.'}</small>
           {results.slice(0,limit).map(({s})=><button key={s.key} type="button" className="standard-choice" aria-pressed={standardKey===s.key}
             onClick={()=>set({standardKey:s.key, standard:s})}>
-            <strong>{s.grade} · {s.course} · {s.area}</strong>{s.code} {s.text}
+            <strong>{s.grade} {s.course}, {s.area}</strong>{s.code} {s.text}
           </button>)}
           {limit<results.length && <button type="button" className="link-btn" onClick={()=>setLimit(limit+8)}>기준 더 보기</button>}
           <Attribution/>
