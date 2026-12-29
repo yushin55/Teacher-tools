@@ -7,6 +7,13 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { classroomFrame } from '../../../frontend/src/arena/classroomFrame.js';
 
+const FONT = new URL('../../../frontend/public/fonts/', import.meta.url);
+// 실제 사이트에서는 실행 페이지가 글꼴을 넘겨줍니다. 여기서는 같은 파일을 직접 넣습니다
+export const FONTS = '<style>' + [['Pretendard', 'PretendardVariable.woff2', '100 900'], ['Noto Serif KR', 'NotoSerifKR.woff2', '700'], ['Overpass', 'Overpass.woff2', '800'],
+  ['STIX Two Text', 'STIXTwoText.woff2', '600'], ['STIX Two Text', 'STIXTwoTextItalic.woff2', '600', 'italic']].map(([name, file, weight, style = 'normal']) =>
+  `@font-face{font-family:"${name}";font-weight:${weight};font-style:${style};src:url(${new URL(file, FONT).href})}`).join('') + '</style>';
+// 소개 영상은 교실에서 보는 화면 그대로 찍습니다. 자막은 영상 아래에 따로 있습니다.
+export const CLIP = 'header{visibility:visible!important}#next{visibility:hidden}.is-pop .oc-go{display:none!important}';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const BROWSERS = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
@@ -15,6 +22,7 @@ const BROWSERS = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Applicatio
 // 게임 안의 버튼을 누르는 짧은 이름들. 눌리는 곳에 손가락 모양 표시가 따라갑니다.
 // slow 는 느리게 찍기 배율입니다. 화면 받기가 느린 컴퓨터에서도 움직임이 끊기지 않게, 페이지의 시계를 늦추고 나중에 되돌립니다.
 const HELPERS = `<script>
+window.ssamSkipIntro=true;
 (()=>{const k=SLOW;if(k===1)return;const t=setTimeout,i=setInterval,n=performance.now.bind(performance),d=Date.now;const z=n(),y=d();
 window.setTimeout=(f,ms=0,...a)=>t(f,ms*k,...a);window.setInterval=(f,ms=0,...a)=>i(f,ms*k,...a);performance.now=()=>z+(n()-z)/k;Date.now=()=>y+(d()-y)/k;})();
 (()=>{let s=SEED>>>0;Math.random=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})();
@@ -62,7 +70,7 @@ export async function launch() {
   // 게임 한 판. dir 에는 backend 에서 뽑은 <게임>.html 이 들어 있습니다.
   async function game(dir, key, { seed = 1, pointer = true, hide = '', slow = 1, ...size } = {}) {
     const html = classroomFrame(fs.readFileSync(join(dir, key + '.html'), 'utf8'))
-      .replace('<head>', () => '<head>' + HELPERS.replace('SEED', seed).replace('SLOW', slow).replaceAll('POINTER', pointer).replace('HIDE', hide));
+      .replace('<head>', () => '<head>' + FONTS + HELPERS.replace('SEED', seed).replace('SLOW', slow).replaceAll('POINTER', pointer).replace('HIDE', hide));
     const file = join(prof, `${key}-${Math.random().toString(36).slice(2)}.html`); fs.writeFileSync(file, html);
     const page = await open(pathToFileURL(file).href, size);
     if (slow !== 1) { await page.send('Animation.enable'); await page.send('Animation.setPlaybackRate', { playbackRate: 1 / slow }); }
