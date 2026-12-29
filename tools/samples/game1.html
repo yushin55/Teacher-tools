@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구구단 게임</title>
+<style>
+  body { font-family: sans-serif; text-align: center; margin: 40px; background: #fff; color: #222; }
+  h1 { font-size: 22px; }
+  #question { font-size: 26px; margin: 28px 0 20px; }
+  .choices button { font-size: 16px; padding: 8px 18px; margin: 4px; cursor: pointer; }
+  #progress { color: #777; font-size: 14px; }
+</style>
+</head>
+<body>
+  <h1>구구단 게임</h1>
+  <p id="progress"></p>
+  <p id="question"></p>
+  <div class="choices" id="choices"></div>
+
+<script>
+  const TOTAL = 10;
+  let count = 0, right = 0, answer = 0;
+
+  function shuffle(list) {
+    return list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+  }
+
+  function next() {
+    if (count === TOTAL) {
+      document.getElementById('progress').textContent = '끝!';
+      document.getElementById('question').textContent = TOTAL + '문제 중 ' + right + '문제를 맞혔어요.';
+      document.getElementById('choices').innerHTML = '';
+      return;
+    }
+    count++;
+    const dan = Math.random() < 0.5 ? 7 : 8;
+    const n = 2 + Math.floor(Math.random() * 8);
+    answer = dan * n;
+    const others = shuffle([answer - dan, answer + dan, answer - 1, answer + 2, answer + 10]).slice(0, 3);
+    document.getElementById('progress').textContent = count + ' / ' + TOTAL;
+    document.getElementById('question').textContent = dan + ' × ' + n + ' = ?';
+    document.getElementById('choices').innerHTML = '';
+    shuffle([answer, ...others]).forEach(value => {
+      const button = document.createElement('button');
+      button.textContent = value;
+      button.onclick = () => { if (value === answer) right++; next(); };
+      document.getElementById('choices').append(button);
+    });
+  }
+  next();
+</script>
+</body>
+</html>
