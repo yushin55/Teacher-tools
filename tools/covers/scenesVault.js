@@ -1,11 +1,11 @@
 // 삼색 금고 게임 안에서 쓰는 3D 금고와 열쇠 (배경이 투명한 연속 장면).
-//   npm run render:vault  →  backend/app/sample_apps/strategy/vault/*.webp
-//   게임 HTML 하나에 모두 들어가므로 다 합쳐 330KB 안팎을 넘기지 않습니다 (사이트 제한 50만 자)
+//   npm run render:vault            →  backend/app/sample_apps/strategy/vault/*.webp (좋은 화질)
+//   python ../worlds/squeeze.py     →  같은 폴더의 그림을 줄입니다. 게임 HTML 하나에 배경(art/vault)까지 모두 들어가야 해서입니다 (사이트 제한 50만 자)
 //   key-off · key-on : 문제 화면의 열쇠 (꺼짐·켜짐)
 //   base             : 닫힌 금고
 //   k00~             : 열쇠가 돌아서며 꽂히고(k00~k16) 돌아가는(k17~k23) 장면. 금고에서 열쇠 둘레만 잘라 냅니다
 //   o00~             : 뚜껑이 열리는 장면. 스쳐 가는 장면이라 마지막 한 장만 큰 크기로 그립니다
-// 장면 수·크기·자른 자리를 바꾸면 challenge.js 의 VT3 값도 함께 고쳐야 합니다.
+// 장면 수·크기·자른 자리를 바꾸면 scenes/vault.js 의 VT_ 값도 함께 고쳐야 합니다.
 import { THREE, V, group, box, cyl, ring, gold, steel, many, PI } from './common.js';
 
 const W = 720, H = 680, FOV = 30, EYE = [3.7, 4.3, 9.2], AT = [0.05, 1.32, 0];
@@ -74,7 +74,7 @@ function posed(i) {
   return k;
 }
 const look3d = (open) => ({
-  W, H, alpha: true, eye: EYE, at: AT, fov: FOV, lens: 0, range: 4.5, env: 0.36, exposure: 0.9, bloom: 0.3, vig: 0, sat: 1.12, dome: ['#8fa8d4', '#2a1c12', 0.55], fill: 0.2, quality: 0.8,
+  W, H, alpha: true, eye: EYE, at: AT, fov: FOV, lens: 0, range: 4.5, env: 0.36, exposure: 0.9, bloom: 0.3, vig: 0, sat: 1.12, dome: ['#8fa8d4', '#2a1c12', 0.55], fill: 0.2, quality: 0.95,
   key: { at: [-6, 9, 9], color: '#ffdfb4', power: 2.7, size: 1.8 },
   lamps: [{ at: [6, 3, 4], color: '#5f86ff', power: 22, shadow: false }, ...(open > 0 ? [{ at: [0, 1.5, 0.1], color: '#ffb84a', power: 26 * open, size: 0.3, shadow: false }] : [])],
 });
@@ -85,6 +85,6 @@ const base = { ...look3d(0), build: () => [chest(0)] };
 export const scenes = {
   'key-on': keyView(gold({ rough: 0.28 })), 'key-off': keyView(steel('#5c5749', { rough: 0.5 })),
   base,
-  ...Object.fromEntries(many(24, (i) => [id('k', i), { ...look3d(0), crop: CROP, over: base, quality: i > 15 ? 0.72 : 0.5, build: () => [chest(0), posed(i)] }])),
-  ...Object.fromEntries(many(15, (i) => { const t = lift((i + 1) / 15); return [id('o', i), { ...look3d(t), ...(i < 14 && { W: 450, H: 425 }), quality: i === 14 ? 0.82 : 0.45, build: () => [chest(t), posed(23)] }]; })),
+  ...Object.fromEntries(many(24, (i) => [id('k', i), { ...look3d(0), crop: CROP, over: base, build: () => [chest(0), posed(i)] }])),
+  ...Object.fromEntries(many(15, (i) => { const t = lift((i + 1) / 15); return [id('o', i), { ...look3d(t), ...(i < 14 && { W: 450, H: 425 }), build: () => [chest(t), posed(23)] }]; })),
 };
