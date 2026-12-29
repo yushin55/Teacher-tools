@@ -3,35 +3,8 @@ import { Link } from 'react-router-dom';
 import { playersText } from '../utils/tools';
 import '../styles/gameShelf.css';
 
-export const series = ['vault','case','market','relay','signal','press','lab','council','orbit','coast','drawer','words','forge','robot','atoll','booth','marble','chain','riddle','choice','rhythm','teach'];
+export const series = ['vault','case','market','relay','signal','press','lab','council','orbit','coast','drawer','words','forge','robot','atoll','booth','marble','chain','riddle','choice','rhythm','teach','timeline','scale','rail','react','idiom','gap','cord','film','dive','court','portrait','sophist','forgery','liar','wheel','flask','strata','rink','auction','treaty','cipher','wilt','arrow','tipoff','alley','record','mosquito','forecast','rebut','purse','hire'];
 export const shelfIds = ['whose-side', ...series.map(key => 'studio-' + key)];
-
-// 소개 영상과 랜딩의 교과 패널에서 쓰는 게임별 색.
-//   bg 바탕, ink 선, paper 밝은 면, a·b 강조색
-export const palettes = {
-  vault:   { bg:'#e7b54e', ink:'#1f2a26', paper:'#f6efdf', a:'#c4473a', b:'#2f5f8f' },
-  case:    { bg:'#e6d8bd', ink:'#2a2622', paper:'#f8f2e4', a:'#c4573a', b:'#3c5d7a' },
-  market:  { bg:'#2f6b52', ink:'#173528', paper:'#f3ead6', a:'#e7b54e', b:'#d0573f' },
-  relay:   { bg:'#6d5a96', ink:'#2b2140', paper:'#f3ecdf', a:'#d9644e', b:'#79acd9' },
-  signal:  { bg:'#1f3a4a', ink:'#0f1f28', paper:'#f1e9d6', a:'#f0c35a', b:'#5fbfb2' },
-  press:   { bg:'#ece2cc', ink:'#23201b', paper:'#fbf7ec', a:'#c0442f', b:'#8a7d66' },
-  lab:     { bg:'#3f7f8c', ink:'#173a40', paper:'#f2ecdd', a:'#f0c35a', b:'#e58c6c' },
-  council: { bg:'#c9684a', ink:'#3a1f16', paper:'#f6eddc', a:'#3f6b4f', b:'#e7b54e' },
-  orbit:   { bg:'#23264a', ink:'#121430', paper:'#f1eadb', a:'#e8945a', b:'#a39ce6' },
-  coast:   { bg:'#8fc0c4', ink:'#1f3d52', paper:'#f5efe1', a:'#e0703f', b:'#2f6f86' },
-  drawer:  { bg:'#b98a55', ink:'#33231a', paper:'#f7efdd', a:'#c4573a', b:'#5d8a4f' },
-  words:   { bg:'#a9cbb0', ink:'#20372c', paper:'#fbf6e8', a:'#e0703f', b:'#2f6b52' },
-  forge:   { bg:'#3a3431', ink:'#1b1715', paper:'#f3e9d5', a:'#e8803f', b:'#8d8379' },
-  robot:   { bg:'#33557a', ink:'#14263a', paper:'#f3ecdc', a:'#f0c35a', b:'#7fb0d0' },
-  atoll:   { bg:'#7fc0bd', ink:'#1d4650', paper:'#f7eed6', a:'#d0573f', b:'#3f8f96' },
-  booth:   { bg:'#e9a98a', ink:'#3d2320', paper:'#fbf3e2', a:'#c4473a', b:'#2f6f86' },
-  marble:  { bg:'#c3bddc', ink:'#2c2745', paper:'#f7f3ea', a:'#c4473a', b:'#2f6fae' },
-  choice:  { bg:'#c08a5b', ink:'#3a2416', paper:'#f6ecd4', a:'#8a3b2a', b:'#2f5f6f' },
-  riddle:  { bg:'#7fb8a4', ink:'#173a33', paper:'#f4efe0', a:'#e7b54e', b:'#c4573a' },
-  chain:   { bg:'#f0c987', ink:'#2b2a3a', paper:'#fdf6e6', a:'#c9503c', b:'#3f7f8c' },
-  rhythm:  { bg:'#8a5aa8', ink:'#2a1838', paper:'#f7efe6', a:'#f0c35a', b:'#5fbfb2' },
-  teach:   { bg:'#4f93b8', ink:'#142c3a', paper:'#f4eedd', a:'#e8803f', b:'#5d8a4f' },
-};
 
 // 그림은 두 가지입니다.
 //   covers/games : tools/covers 의 3D 장면 (랜딩에서 씀, 고치는 방법은 tools/covers/render.mjs 위쪽 설명)
