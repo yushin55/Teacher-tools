@@ -86,7 +86,7 @@ function ToolDetail({ id }) {
   return (
     <div className="container page">
       <nav className="breadcrumb" aria-label="위치">
-        <Link to="/main">게임 수업</Link>
+        {tool.isHelper ? <Link to="/kit#shared-helpers">수업 도우미</Link> : <Link to="/main">게임 교실</Link>}
       </nav>
 
       {isMine && (
