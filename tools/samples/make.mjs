@@ -1,9 +1,10 @@
 // AI 교육 예시 글의 영상과 PDF 만들기. 결과는 frontend/public/samples/ 에 저장됩니다.
 //   지도안 PDF: node make.mjs pdf
-//   강의 영상:  node make.mjs video first|deep          목록 그림만: node make.mjs cover first|deep
+//   강의 영상:  node make.mjs video first|deep|workshop   목록 그림만: node make.mjs cover first|deep|workshop
 //     first 첫걸음: 말은 lines.mjs, 장면은 video.html, 영상 속 게임은 game1.html(고치기 전)·game2.html(고친 뒤)
 //     deep  심화:   모두 deep/ 폴더. 강의마다 영상과 그림이 하나씩(deep-class-1.mp4 …) 나옵니다. 알려 주는 길이는 backend/app/sample_posts.py 에 옮겨 적으세요
-//   둘이 함께 쓰는 것: 고양이 cat.mjs, 움직임 play.mjs, 모양 play.css. 지도안은 plan.html 입니다.
+//     workshop 게임 공방: 모두 workshop/ 폴더. deep 처럼 강의마다 하나씩(game-workshop-1.mp4 …) 나옵니다
+//   둘이 함께 쓰는 것: 고양이 cat.mjs, 움직임 play.mjs, 모양 play.css, 대화창과 종이 pages.mjs·pages.css(deep, workshop). 지도안은 plan.html 입니다.
 //   shots/ 는 실제 화면입니다. vs-*.jpg 는 VS Code(직접 찍음), site-*.jpg 는 쌤메이드(site.mjs 가 찍음).
 //   목소리는 voice.py, 묶기는 encode.py 가 합니다. PYTHON=<supertonic 과 av 를 설치한 파이썬> 으로 알려 주세요.
 //   KEEP=<폴더> 를 주면 목소리와 장면을 남겨 두고, 다음에는 node make.mjs video first connect,upload 처럼 고친 장면만 다시 찍습니다.
@@ -14,13 +15,15 @@ import { tmpdir } from 'node:os'; import { extname, join } from 'node:path'; imp
 import { launch, sleep } from '../covers/play/stage.mjs';
 
 const LESSONS = { first: { lines: './lines.mjs', page: '/video.html', cover: '#title p{display:none}#title h1{top:92px!important;font-size:100px!important}', out: 'first-class-game' },
-  deep: { lines: './deep/lines.mjs', page: '/deep/index.html', cover: '.blue h1{font-size:118px!important;margin-top:-60px}.blue .goal{font-size:42px!important}', out: 'deep-class' } };
+  deep: { lines: './deep/lines.mjs', page: '/deep/index.html', cover: '.blue h1{font-size:118px!important;margin-top:-60px}.blue .goal{font-size:42px!important}', out: 'deep-class' },
+  workshop: { lines: './workshop/lines.mjs', page: '/workshop/index.html', cover: '.blue h1{font-size:118px!important}', out: 'game-workshop' } };
 const [what, lesson = 'first', only] = process.argv.slice(2), { KEEP, LOOK } = process.env, L = LESSONS[lesson];
 const { default: SCENES, LECTURES } = await import(L.lines), TABLES = await import('./deep/tables.mjs'), python = (...a) => promisify(execFile)(process.env.PYTHON || 'python', a);
 const here = fileURLToPath(new URL('.', import.meta.url)), web = join(here, '../../frontend/public'), out = join(web, 'samples');
 const [W, H, RATE] = [1280, 720, 48000];
-// 화면 받기는 크롬 하나일 때 가장 빠릅니다(초당 40장). 여유가 있어 페이지의 시계를 빠르게 돌려 찍고 되돌립니다
-const FAST = LOOK ? 4 : 1.5;
+// 화면 받기는 크롬 하나일 때 가장 빠릅니다(여유 있는 컴퓨터에서 초당 40장). 페이지의 시계를 빠르게 돌려 찍고 되돌립니다
+// 장면마다 찍힌 장수가 나옵니다. 초당 20장이 안 되면 SPEED 를 1 이나 0.8 로 낮추세요
+const FAST = LOOK ? 4 : Number(process.env.SPEED || 1.5);
 fs.mkdirSync(out, { recursive: true });
 const tmp = fs.mkdtempSync(join(tmpdir(), 'ssam-sample-')), browser = await launch(), files = new Map();
 
@@ -34,7 +37,7 @@ const server = http.createServer((q, s) => {
   if (path === '/') { s.end('<!doctype html>'); return; }
   if (files.has(path)) { s.end(files.get(path)); return; }
   const file = path.startsWith('/fonts/') ? join(web, path) : path === '/plan.webp' ? join(out, 'first-class-plan.webp') : join(here, path);
-  try { const data = fs.readFileSync(file); s.end(/^\/(game|deep\/(quiz|check))/.test(path) ? seeded(String(data).replace('TABLE\n', TABLES[new URLSearchParams(find).get('table') ?? 'space'] + '\n'), 25) : data); } catch { s.statusCode = 404; s.end(); }
+  try { const data = fs.readFileSync(file); s.end(/^\/(game|deep\/(quiz|check)|workshop\/(memory|order|bingo|track|escape))/.test(path) ? seeded(String(data).replace('TABLE\n', TABLES[new URLSearchParams(find).get('table') ?? 'space'] + '\n'), 25) : data); } catch { s.statusCode = 404; s.end(); }
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -82,8 +85,8 @@ async function record({ name, times, length, end, frames: file }, levels) {
   }
   await sleep(length * 1000 / FAST + 150); await page.send('Page.stopScreencast'); await check();
   await page.close(); if (!frames.length) throw Error(`${name}: 화면을 받지 못했습니다`);
-  // 시작 전에 받은 화면은 첫 장면(0초)으로 모으고, 1초에 25장이 넘으면 덜어 냅니다
-  const kept = []; for (const [at, buf] of frames) { const t = Math.max(0, (at - began) * FAST); if (t >= length - .02) break; if (!kept.length || t === 0) { kept[0] = [0, buf]; continue; } if (t - kept.at(-1)[0] >= .036) kept.push([t, buf]); else kept.at(-1)[1] = buf; }
+  // 시작 전에 받은 화면은 첫 장면(0초)으로 모으고, 1/25초 칸마다 한 장씩만 남깁니다
+  const kept = []; for (const [at, buf] of frames) { const t = Math.max(0, (at - began) * FAST); if (t >= length - .02) break; if (!kept.length || t === 0) { kept[0] = [0, buf]; continue; } if (Math.floor(t * 25) > Math.floor(kept.at(-1)[0] * 25)) kept.push([t, buf]); else kept.at(-1)[1] = buf; }
   fs.writeFileSync(file, Buffer.concat(kept.flatMap(([t, b]) => { const h = Buffer.alloc(12); h.writeDoubleLE(t); h.writeUInt32LE(b.length, 8); return [h, b]; })));
   console.log(`${name} ${length}초 · 초당 ${(kept.length / length).toFixed(1)}장`);
 }
