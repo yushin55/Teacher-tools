@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>밤의 도서관 탈출</title>
+<!-- 게임 공방 5강의 게임. ?stuck 을 붙이면 고치기 전(힌트와 기다리는 시간이 없음)입니다 -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; height: 100vh; display: grid; grid-template-columns: 38vw 1fr; overflow: hidden; letter-spacing: -.045em; word-break: keep-all; color: #f4ead6; background: #1b1634; }
+  #room { height: 100vh; width: 38vw; display: block; }
+  #door { transition: transform 1s cubic-bezier(.5, 0, .3, 1); transform-origin: 74px 0; } .free #door { transform: scaleX(.16); } .beam { opacity: 0; transition: opacity .6s .3s; } .free .beam { opacity: .4; }
+  .lock { transition: opacity .3s .5s; } .lock .bow { transition: transform .3s; } .lock.off { opacity: 0; } .lock.off .bow { transform: translateY(-9px) rotate(-16deg); } .lock.now .face { fill: #ffd257; }
+  main { display: grid; grid-template-rows: auto 1fr 12vh 38vh; gap: 2vh; padding: 3.4vh 2.4vw 3.4vh 1vw; }
+  h1 { font-size: 6.4vh; font-weight: 800; color: #ffd257; }
+  #clue { display: flex; align-items: center; justify-content: center; gap: 2vw; padding: 0 1.4vw; text-align: center; font-size: 7vh; line-height: 1.3; font-weight: 750; color: #33240f; background: #f4e5c3; border-radius: 1vh; } #clue svg { height: 27vh; } #clue b { font-size: 9vh; font-weight: 850; letter-spacing: -.02em; }
+  #show { display: flex; align-items: center; justify-content: center; font-size: 8.4vh; font-weight: 850; letter-spacing: .16em; background: #0e0b1e; border-radius: 1vh; } #show.msg { font-size: 6vh; font-weight: 700; letter-spacing: -.03em; color: #ff9f8a; } #show.hint { font-size: 5.7vh; font-weight: 700; letter-spacing: -.04em; color: #1b1634; background: #ffd257; } #show.open { color: #7ce0a5; letter-spacing: -.03em; }
+  #keys { display: grid; grid-template: 1fr 1fr / repeat(6, 1fr); gap: 1.4vh .8vw; } #keys button { padding: 0; border: 0; border-radius: 1vh; font: inherit; font-size: 8vh; font-weight: 800; color: #f4ead6; background: #3b3366; } #keys .del { font-size: 5.4vh; } #keys .go { color: #1b1634; background: #ffd257; font-size: 6.4vh; } .wait #keys { opacity: .3; }
+</style>
+</head>
+<body>
+<svg id="room" viewBox="0 0 340 470" preserveAspectRatio="xMidYMid slice"><rect width="340" height="470" fill="#251e47"/>
+  <g fill="#3a2c5c"><path d="M-40 0h84v470h-84zM296 0h84v470h-84z"/></g><g id="books"></g>
+  <path d="M0 414h340v56H0z" fill="#120e26"/><path d="M62 78q108-74 216 0v336H62z" fill="#120e26"/><path d="M74 88q96-62 192 0v326H74z" fill="#ffe9a6"/><path d="M74 414 20 470h300l-54-56z" fill="#ffe9a6" class="beam"/>
+  <g id="door"><path d="M74 88q96-62 192 0v326H74z" fill="#7a4526" stroke="#2a160c" stroke-width="6"/><path d="M94 104q30-20 66-22v132H94zM180 82q36 2 66 22v110h-66zM94 236h66v154H94zM180 236h66v154h-66z" fill="#64371d" stroke="#2a160c" stroke-width="4"/><circle cx="250" cy="226" r="7" fill="#e6b653"/>
+    <g id="locks"></g></g></svg>
+<main><h1 id="title"></h1><div id="clue"></div><div id="show"></div><div id="keys"></div></main>
+<script>
+  const CLOCK = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fffaf0" stroke="#33240f" stroke-width="6"/><g stroke="#33240f" stroke-width="4" stroke-linecap="round">' + Array.from({ length: 12 }, (_, i) => `<path d="M50 11v${i % 3 ? 4 : 9}" transform="rotate(${i * 30} 50 50)"/>`).join('') + '</g><path d="M50 50 50 23" transform="rotate(135 50 50)" stroke="#33240f" stroke-width="7" stroke-linecap="round"/><path d="M50 50v33" stroke="#c4321f" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="50" r="5" fill="#33240f"/></svg>';
+  const LOCKS = [{ clue: '<div>책장의 책이 줄마다 늘어난다.<br><b>3 · 6 · 12 · 24 · ?</b></div>', answer: '48', hint: '앞 줄의 몇 배일까요?' }, { clue: CLOCK + '<div>멈춘 시계가<br>가리키는 시각은?</div>', answer: '430', hint: '짧은바늘부터 읽어 보세요' }, { clue: '<div><b>밤의 도서관 탈출</b><br>받침이 없는 글자는 몇 개?</div>', answer: '3', hint: '힌트: ‘밤’에는 받침 ㅁ이 있어요' }];
+  const $ = (q) => document.querySelector(q), stuck = location.search.includes('stuck'), WAIT = 5, game = window.game = { at: 0, typed: '', miss: 0, key: (k) => [...document.querySelectorAll('#keys button')].find((b) => b.textContent === String(k)), start(n) { game.at = n; game.miss = 0; game.typed = ''; draw(); } };
+  $('#books').innerHTML = [0, 1, 2, 3, 4].map((r) => [-6, 7, 18, 31, 301, 314, 326].map((x, k) => `<rect x="${x}" y="${28 + r * 84 + (k * 7 + r * 5) % 16}" width="10" height="${56 - (k * 7 + r * 5) % 16}" fill="${['#c25b4a', '#5f7fc0', '#d6a64b', '#5d9a7a'][(k + r * 3) % 4]}"/>`).join('')).join('');
+  $('#locks').innerHTML = LOCKS.map((_, i) => `<g class="lock" transform="translate(170 ${166 + i * 74})"><path class="bow" d="M-13-6v-12a13 13 0 0 1 26 0v12" fill="none" stroke="#d8dbe6" stroke-width="7"/><rect class="face" x="-23" y="-8" width="46" height="38" rx="6" fill="#b9a06a" stroke="#2a160c" stroke-width="4"/><path d="M0 6v10" stroke="#2a160c" stroke-width="7" stroke-linecap="round"/></g>`).join('');
+  $('#keys').innerHTML = [1, 2, 3, 4, 5, '지움', 6, 7, 8, 9, 0, '열기'].map((k) => `<button class="${k === '지움' ? 'del' : k === '열기' ? 'go' : ''}">${k}</button>`).join(''); $('#keys').onclick = (e) => e.target.tagName === 'BUTTON' && press(e.target.textContent);
+  function draw() {
+    document.querySelectorAll('.lock').forEach((l, i) => { l.classList.toggle('off', i < game.at); l.classList.toggle('now', i === game.at); });
+    if (game.at === LOCKS.length) { document.body.classList.add('free'); $('#title').textContent = '문이 열렸다'; $('#clue').innerHTML = '<b>탈출 성공!</b>'; say('', ''); return; }
+    $('#title').textContent = `${game.at + 1}번 자물쇠`; $('#clue').innerHTML = LOCKS[game.at].clue; say(game.typed || '_', '');
+  }
+  function say(text, cls) { $('#show').className = cls; $('#show').textContent = text; }
+  function press(k) {
+    if (game.busy || game.at === LOCKS.length) return; if (k === '지움') game.typed = ''; else if (k !== '열기') game.typed = (game.typed + k).slice(0, 4);
+    if (k !== '열기') { say(game.typed || '_', ''); return; } if (!game.typed) return;
+    const right = game.typed === LOCKS[game.at].answer; game.typed = '';
+    if (right) { game.busy = true; say('찰칵! 열렸어요', 'open'); document.querySelectorAll('.lock')[game.at].classList.add('off'); setTimeout(() => { game.busy = false; game.at++; game.miss = 0; draw(); }, 1100); return; }
+    game.miss++; if (stuck) { say('틀렸어요', 'msg'); return; }
+    game.busy = true; document.body.classList.add('wait'); let left = WAIT; (function count() { if (left) { say(`틀렸어요. ${left--}초 뒤에 다시`, 'msg'); setTimeout(count, 1000); return; } game.busy = false; document.body.classList.remove('wait'); if (game.miss >= 3) say(LOCKS[game.at].hint, 'hint'); else say('_', ''); })();
+  }
+  draw();
+</script>
+</body>
+</html>
