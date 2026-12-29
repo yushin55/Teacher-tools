@@ -1,0 +1,60 @@
+/* 게임마다 다른 색. 교실 화면(scenes/<게임>.js)의 :root 와 같은 값이고, 실시간 대전(.arena)과 교실 화면 위의 점수판(.ss), 소개 영상(.rv), 나가기 창(.run__leave)이 함께 씁니다.
+   bg 어둠, light 조명, field 어두운 색면, key 강조 빛, go 실행 단추, pick 고른 것, card 선택지, ok·no 는 바탕으로, ok-ink·no-ink 는 글자로 쓰는 정답·오답 색 */
+.arena,.ss,.rv,.run__leave{
+  --bg:#0b0c10;--light:#2c313d;--field:#14161d;--ink:#f4efe5;--sub:#b8b1a3;--line:#f4efe540;--key:#f0c061;--go:#f0c061;--go-ink:#1f1402;--pick:#ffd23f;--pick-ink:#1d1600;--card:#ffffff12;--card-ink:#f4efe5;
+  --ok:#1c7a4a;--no:#b5321f;--warn:#8a5a08;--ok-ink:#5fdc9b;--no-ink:#ff8272;
+  --sans:Pretendard,system-ui,"Malgun Gothic",sans-serif;--myung:"Noto Serif KR",Batang,serif;--sign:Overpass,Pretendard,sans-serif;--math:"STIX Two Text","Times New Roman",serif;
+}
+[data-game=vault]{--bg:#090b0e;--light:#3b4452;--field:#161b22;--key:#ffc45e;--go:#ffc45e}
+[data-game=case]{--bg:#0a0806;--light:#6a5229;--field:#1f170d;--key:#e2b45c;--go:#f1d79c;--card:#f3e6c4;--card-ink:#241806}
+[data-game=market]{--bg:#04070c;--light:#12304a;--field:#0a1826;--key:#ffb02e;--go:#ffb02e;--pick:#ffb02e}
+[data-game=relay]{--bg:#0b0806;--light:#633a17;--field:#21150b;--key:#ffb457;--go:#ffcf87}
+[data-game=signal]{--bg:#050a16;--light:#1d3a72;--field:#0c1a36;--key:#ffd27a;--go:#ffd27a}
+[data-game=press]{--bg:#0b0a09;--light:#5b4930;--field:#211a11;--key:#f3ecda;--go:#f3ecda;--card:#f3ecda;--card-ink:#16130d}
+[data-game=lab]{--bg:#03090c;--light:#17434d;--field:#0a1f25;--key:#5fe3d6;--go:#5fe3d6;--go-ink:#032321;--pick:#5fe3d6;--pick-ink:#032321}
+[data-game=council]{--bg:#080a09;--light:#3f4732;--field:#171c14;--key:#ffcf6e;--go:#ffcf6e;--pick:#ffcf6e}
+[data-game=orbit]{--bg:#04050d;--light:#2a2460;--field:#100e2c;--key:#8fe0ff;--go:#8fe0ff;--go-ink:#041a26;--pick:#8fe0ff;--pick-ink:#041a26}
+[data-game=coast]{--bg:#030a14;--light:#1b466b;--field:#0a2136;--key:#ffc46b;--go:#ffc46b}
+[data-game=drawer]{--bg:#0a0705;--light:#57381b;--field:#22150a;--key:#f0c472;--go:#f0c472;--card:#f8efd8;--card-ink:#1f170b}
+[data-game=words]{--bg:#0b0406;--light:#6a1d2c;--field:#2c0b13;--key:#ffd58a;--go:#ffe3b0;--pick:#ffd58a;--card:#f8efdf;--card-ink:#2c0b10}
+[data-game=forge]{--bg:#0a0504;--light:#7a2a0c;--field:#250f07;--key:#ffb347;--go:#ffb347;--pick:#ffb347;--card:#c3cad1;--card-ink:#17191c}
+[data-game=robot]{--bg:#060a15;--light:#1c2f5c;--field:#0d1730;--key:#54e0b4;--go:#54e0b4;--go-ink:#04241a;--pick:#54e0b4;--pick-ink:#04241a}
+[data-game=atoll]{--bg:#0c0704;--light:#6d4116;--field:#241407;--key:#f3b95a;--go:#f3b95a;--pick:#d8402b;--pick-ink:#fff;--card:#ead19a;--card-ink:#2b170a}
+[data-game=booth]{--bg:#070817;--light:#46265c;--field:#181133;--key:#ffc861;--go:#ffc861;--pick:#ffc861}
+[data-game=marble]{--bg:#050507;--light:#2b2f3c;--field:#12141b;--key:#dfe7f5;--go:#eef2fa;--go-ink:#0b0d12;--pick:#eef2fa;--pick-ink:#0b0d12;--card:none}
+[data-game=riddle]{--bg:#050d0a;--light:#2f7a5c;--field:#0d231b;--ink:#f7f7ee;--sub:#a9c6b8;--key:#ffd84a;--go:#ffd84a;--card:none}
+[data-game=chain]{--bg:#07090d;--light:#1d2938;--field:#101722;--key:#ffd23f;--go:#ffd23f}
+[data-game=choice]{--bg:#080605;--light:#5a2a1c;--field:#241009;--key:#f0b45a;--go:#f0b45a;--pick:#f0b45a}
+[data-game=rhythm]{--bg:#0a0605;--light:#7d3f18;--field:#26130a;--key:#ffd23f;--go:#ffd23f}
+[data-game=teach]{--bg:#05080e;--light:#24406b;--field:#0d1830;--key:#5fe0c0;--go:#ffd23f}
+[data-game=timeline]{--bg:#0c0407;--light:#6e1e30;--field:#2a0c15;--key:#e8b866;--go:#e8b866;--pick:#e8b866}
+[data-game=scale]{--bg:#08060f;--light:#4a3a82;--field:#17112b;--key:#ffc65c;--go:#ffc65c}
+[data-game=rail]{--bg:#0a0503;--light:#6b2a0c;--field:#231008;--key:#ff9a4a;--go:#ff9a4a;--pick:#ff9a4a}
+[data-game=react]{--bg:#03090b;--light:#14555a;--field:#0a2326;--key:#4be3d6;--go:#4be3d6;--go-ink:#032321;--pick:#4be3d6;--pick-ink:#032321}
+[data-game=idiom]{--bg:#080303;--light:#6a150c;--field:#240a07;--key:#e8bd6a;--go:#c92a1a;--go-ink:#fff;--pick:#e8bd6a}
+[data-game=gap]{--bg:#050609;--light:#22304e;--field:#10141f;--key:#ffd23f;--go:#ffd23f}
+[data-game=cord]{--bg:#090504;--light:#6a4a24;--field:#24150b;--key:#ffc562;--go:#c2362b;--go-ink:#fff;--pick:#ffc562}
+[data-game=film]{--bg:#060607;--light:#3a342a;--field:#1b1814;--key:#ffc46b;--go:#ffc46b;--pick:#ffc46b}
+[data-game=dive]{--bg:#04080a;--light:#1d4a50;--field:#0c1f23;--key:#e9c46a;--go:#e9c46a;--pick:#e9c46a}
+[data-game=court]{--bg:#050806;--light:#2e4a38;--field:#101c15;--key:#e6c274;--go:#e6c274;--pick:#e6c274}
+[data-game=portrait]{--bg:#090704;--light:#5b4a1e;--field:#1f1a0b;--key:#e8c877;--go:#8f1f2b;--go-ink:#fff4dc;--pick:#e8c877}
+[data-game=sophist]{--bg:#0b0405;--light:#6d2a1c;--field:#2a0f10;--key:#f2c879;--go:#f2c879;--pick:#f2c879}
+[data-game=forgery]{--bg:#070806;--light:#4a4326;--field:#17190f;--key:#f0cf86;--go:#b8321f;--go-ink:#fff6e6;--pick:#f0cf86}
+[data-game=liar]{--bg:#050506;--light:#2b2a33;--field:#141418;--key:#e8d9b0;--go:#e8d9b0;--pick:#e8d9b0}
+[data-game=wheel]{--bg:#07080d;--light:#28304a;--field:#131826;--key:#f3c969;--go:#d8472f;--go-ink:#fff5ea;--pick:#f3c969}
+[data-game=flask]{--bg:#090a09;--light:#4b4a3a;--field:#1a1b17;--key:#f1d9a0;--go:#f1d9a0;--pick:#f1d9a0}
+[data-game=strata]{--bg:#0d0807;--light:#7a4526;--field:#23130d;--key:#f3c98b;--go:#f3c98b;--pick:#f3c98b}
+[data-game=rink]{--bg:#070a0c;--light:#5d7884;--field:#14191c;--key:#ffc35a;--go:#ffc35a;--pick:#ffc35a}
+[data-game=auction]{--bg:#060a0d;--light:#4a4630;--field:#111a1e;--key:#ffd68a;--go:#ffd68a;--pick:#ffd68a}
+[data-game=treaty]{--bg:#080503;--light:#5c3714;--field:#1d1209;--key:#f0c27a;--go:#9b2a1a;--go-ink:#fff3e0;--pick:#f0c27a}
+[data-game=cipher]{--bg:#050706;--light:#3b4430;--field:#131913;--key:#e2c67c;--go:#e2c67c;--pick:#e2c67c}
+[data-game=wilt]{--bg:#060a07;--light:#28452c;--field:color-mix(in srgb,#28452c 42%,#050505);--key:#b9dc8a;--go:#b9dc8a;--go-ink:#12210d;--pick:#b9dc8a;--pick-ink:#12210d}
+[data-game=arrow]{--bg:#07080d;--light:#33405e;--field:color-mix(in srgb,#33405e 42%,#050505);--key:#f3c74f;--go:#c0342b;--go-ink:#fff;--pick:#f3c74f;--pick-ink:#201703}
+[data-game=tipoff]{--bg:#0a0808;--light:#4a3a28;--field:color-mix(in srgb,#4a3a28 42%,#050505);--key:#f1c27b;--go:#b8281c;--go-ink:#fff;--pick:#f1c27b;--pick-ink:#231505}
+[data-game=alley]{--bg:#05080c;--light:#24435a;--field:color-mix(in srgb,#24435a 42%,#050505);--key:#ffd27a;--go:#ffd27a;--go-ink:#1f1503;--pick:#ffd27a;--pick-ink:#1f1503}
+[data-game=record]{--bg:#0a0604;--light:#5a3a18;--field:color-mix(in srgb,#5a3a18 42%,#050505);--key:#e9b767;--go:#8b2c16;--go-ink:#ffeeda;--pick:#e9b767;--pick-ink:#241303}
+[data-game=mosquito]{--bg:#07090a;--light:#4a4a22;--field:color-mix(in srgb,#4a4a22 42%,#050505);--key:#e6cf7a;--go:#e6cf7a;--go-ink:#201a04;--pick:#e6cf7a;--pick-ink:#201a04}
+[data-game=forecast]{--bg:#07080f;--light:#2f3666;--field:color-mix(in srgb,#2f3666 42%,#050505);--key:#a9b8ff;--go:#a9b8ff;--go-ink:#0d1233;--pick:#a9b8ff;--pick-ink:#0d1233}
+[data-game=rebut]{--bg:#0a0607;--light:#4e2028;--field:color-mix(in srgb,#4e2028 42%,#050505);--key:#f0b9a0;--go:#8e2433;--go-ink:#fff;--pick:#f0b9a0;--pick-ink:#2a0d0c}
+[data-game=purse]{--bg:#080705;--light:#4b3a1c;--field:color-mix(in srgb,#4b3a1c 42%,#050505);--key:#e8c07d;--go:#2f6a4c;--go-ink:#fff;--pick:#e8c07d;--pick-ink:#231604}
+[data-game=hire]{--bg:#06090a;--light:#24464a;--field:color-mix(in srgb,#24464a 42%,#050505);--key:#8fd6d2;--go:#8fd6d2;--go-ink:#06201f;--pick:#8fd6d2;--pick-ink:#06201f}
