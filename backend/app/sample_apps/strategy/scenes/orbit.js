@@ -1,103 +1,67 @@
-// 궤도 설계국: 세 행성 가운데 하나로 로켓을 쏩니다. 행성을 두른 고리의 불 켜진 칸이 성공 확률입니다.
+// 궤도 설계국: 관측창 너머의 우주. 왼쪽 지구에서 오른쪽 행성까지 세 항로가 있고, 항로를 분모만큼 나눈 칸 가운데 불 켜진 칸이 성공 확률입니다. 로켓은 실패하면 꺼진 칸에서 멈춥니다.
 css(`
-.ob{gap:calc(var(--u)*.8)}
-.ob-top{display:flex;align-items:baseline;justify-content:space-between;gap:.4em 1.2em;flex-wrap:wrap}
-.ob-top p{color:#c3b9f2;font-size:max(16px,calc(var(--u)*1.65))}
-.ob-top p b{color:#ffd02e}
-.ob-sky{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.6)}
-button.ob-route{position:relative;display:grid;justify-items:center;align-content:start;gap:calc(var(--u)*.55);min-height:calc(var(--u)*30);padding:calc(var(--u)*.8) calc(var(--u)*1) calc(var(--u)*1.2);border:0;border-radius:18px;color:#f2eeff;background:#1f1557;box-shadow:inset 0 0 0 2px #8d7bf055}
-button.ob-route:hover:not(:disabled){border:0;box-shadow:inset 0 0 0 3px #ffd02e;transform:translateY(-4px)}
-button.ob-route:active:not(:disabled){box-shadow:inset 0 0 0 3px #ffd02e}
-button.ob-route:disabled{opacity:.75}button.ob-route.is-mine:disabled,.is-solved button.ob-route:disabled{opacity:1}
-button.ob-route.is-mine:disabled{box-shadow:inset 0 0 0 3px #ffd02e}
-.ob-name{position:absolute;left:.9em;top:.6em;font:900 max(16px,calc(var(--u)*2))/1 var(--serif);color:#ffd02e}
-.ob-planet{width:calc(var(--u)*18);height:calc(var(--u)*18)}
-.ob-planet svg{width:100%;height:100%}
-.ob-ring path{transition:stroke .3s}
-.ob-globe{transform-box:fill-box;transform-origin:center;animation:ob-float 5s ease-in-out infinite alternate}
-.ob-route:nth-child(2) .ob-globe{animation-delay:-2s}.ob-route:nth-child(3) .ob-globe{animation-delay:-3.4s}
-@keyframes ob-float{from{transform:translateY(-3px) rotate(-2deg)}to{transform:translateY(3px) rotate(2deg)}}
-.ob-odds{display:flex;align-items:center;gap:.45em;font-weight:800;font-size:max(16px,calc(var(--u)*1.65));color:#c3b9f2}
-.ob-frac{display:inline-grid;font:900 max(19px,calc(var(--u)*2.7))/1.02 Pretendard,system-ui,sans-serif;color:#fff;text-align:center}
-.ob-frac i{font-style:normal;padding:0 .18em .04em}.ob-frac i:first-child{border-bottom:.1em solid #ffd02e}
-.ob-goods{display:flex;gap:.5em;font-weight:800;font-size:max(16px,calc(var(--u)*1.75))}
-.ob-goods span{display:flex;align-items:center;gap:.35em;padding:.2em .7em;border-radius:99px;background:#120b38;white-space:nowrap}
-.ob-goods svg{width:1.35em;height:1.35em}
-.ob-plan{min-height:1.9em;padding:.15em .7em;border-radius:10px;font-weight:900;font-size:max(16px,calc(var(--u)*1.75));color:#e8e2ff;font-variant-numeric:tabular-nums;visibility:hidden}
-.is-solved .ob-plan{visibility:visible;background:#120b38}
-.ob-route.is-best .ob-plan{color:#14171f;background:#ffd02e}
-.ob-route.is-best::after{content:'최적 항로';position:absolute;right:.8em;top:.7em;padding:.15em .8em;border-radius:99px;color:#1b1408;background:#ffd02e;font-size:max(16px,calc(var(--u)*1.65));font-weight:900}
-.is-solved .ob-route.is-best{box-shadow:inset 0 0 0 4px #ffd02e}
-/* 발사대 */
-.ob-base{display:grid;grid-template-columns:1fr calc(var(--u)*24) 1fr;align-items:center;height:calc(var(--u)*9.6)}
-.ob-log{justify-self:start;padding:.45em 1em;border-radius:12px;background:#120b38;box-shadow:inset 0 0 0 2px #8d7bf077;font-weight:800;color:#c3b9f2}
-.ob-log b{display:block;font:900 max(20px,calc(var(--u)*2.6))/1.1 Pretendard,system-ui,sans-serif;color:#ffd02e;font-variant-numeric:tabular-nums}
-.ob-log.is-last{justify-self:end;text-align:right}
-.ob-pad{position:relative;height:100%}
-.ob-pad>svg{position:absolute;left:0;bottom:0;width:100%}
-.ob-rocket{position:absolute;left:50%;bottom:16%;width:calc(var(--u)*6.4);margin-left:calc(var(--u)*-3.2);z-index:6;pointer-events:none}
-.ob-flame{opacity:0;transform-box:fill-box;transform-origin:50% 0}
-.is-flying .ob-flame{opacity:1;animation:ob-flame .1s linear infinite alternate}@keyframes ob-flame{to{transform:scaleY(1.4)}}
-.is-flying .ob-rocket{animation:ob-ready .09s linear 5 alternate}@keyframes ob-ready{to{translate:2px 0}}
-.ob-mark{position:absolute;left:50%;top:calc(var(--u)*9.6);translate:-50% -50%;z-index:7;white-space:nowrap;pointer-events:none;padding:.15em .7em;border-radius:12px;font:900 max(20px,calc(var(--u)*3))/1.25 Pretendard,system-ui,sans-serif;animation:ob-mark .4s cubic-bezier(.3,1.6,.5,1)}
-@keyframes ob-mark{from{opacity:0;transform:scale(.4)}}
-.ob-mark.is-win{color:#0a3a22;background:#8dffbf;box-shadow:none}.ob-mark.is-lose{color:#fff;background:#b3364d;box-shadow:none}
-.ob-bit{position:absolute;left:50%;top:calc(var(--u)*9.6);width:calc(var(--u)*1.4);aspect-ratio:1;margin:calc(var(--u)*-.7);background:var(--c);clip-path:polygon(50% 0,100% 40%,75% 100%,25% 100%,0 40%);opacity:0;z-index:6;pointer-events:none;animation:ob-bit 1.1s ease-out}
-@keyframes ob-bit{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(220deg)}}
-@media(max-width:700px){.ob-sky{grid-template-columns:1fr}button.ob-route{min-height:0}button.ob-route:nth-child(2){margin:0}.ob-planet{width:130px;height:130px}.ob-base{grid-template-columns:1fr auto 1fr;height:90px;gap:8px}.ob-pad{width:80px}.ob-rocket{width:44px;margin-left:-22px}.ob-mark,.ob-bit{top:70px}}
+:root{--bg:#04050d;--light:#2a2460;--lx:62%;--ly:36%;--key:#8fe0ff;--strip:#0b0d1e;--light-ok:#1f5a5c}
+/* 관측창 너머의 우주. 밤에 잠긴 지구에서 세 항로가 뻗어 나갑니다 */
+.ob::before{content:"";position:absolute;inset:-60vh -50vw;z-index:-3;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='380' fill='%23fff'%3E%3Ccircle cx='30' cy='44' r='1.3'/%3E%3Ccircle cx='110' cy='150' r='.8' opacity='.6'/%3E%3Ccircle cx='172' cy='28' r='1' opacity='.8'/%3E%3Ccircle cx='238' cy='98' r='1.6' fill='%23ffd9b0'/%3E%3Ccircle cx='286' cy='236' r='.9' opacity='.6'/%3E%3Ccircle cx='348' cy='62' r='1.1' opacity='.7'/%3E%3Ccircle cx='418' cy='172' r='1.4' fill='%23bfe2ff'/%3E%3Ccircle cx='64' cy='262' r='1.1' opacity='.7'/%3E%3Ccircle cx='150' cy='330' r='1.5'/%3E%3Ccircle cx='392' cy='330' r='.9' opacity='.6'/%3E%3C/svg%3E")}
+.ob-earth{position:absolute;left:calc(var(--u)*-31);top:calc(var(--u)*-3.6);width:calc(var(--u)*44);z-index:-1}
+.ob-route{position:absolute;left:calc(var(--u)*17);right:0;top:calc(var(--u)*var(--k)*12.7);height:calc(var(--u)*11.6);display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*11) calc(var(--u)*12);align-items:center;gap:0 calc(var(--u)*1);padding:0 calc(var(--u)*1.6) 0 calc(var(--u)*2.6);border:0;border-radius:0;background:linear-gradient(#242a4a,#171c36 12%,#10142a);box-shadow:inset calc(var(--u)*.7) 0 #39426f,0 calc(var(--u)*.5) calc(var(--u)*1.4) #000a;text-align:left}
+.ob-route:hover:not(:disabled){background:linear-gradient(#3a4377,#262d55 12%,#1a2042)}
+.ob-top{display:flex;align-items:center;gap:calc(var(--u)*1.4);font-size:calc(var(--u)*2)}.ob-top strong{padding-top:.1em;font:800 calc(var(--u)*3.6)/1 var(--sign);color:var(--key)}
+.ob-frac{display:inline-grid;text-align:center;font:800 calc(var(--u)*2.7)/1.16 var(--sign)}.ob-frac i{font-style:normal}.ob-frac i:first-child{border-bottom:3px solid}
+.ob-track{display:flex;gap:calc(var(--u)*.4);height:calc(var(--u)*2.2);margin-top:calc(var(--u)*.8)}.ob-track i{flex:1;background:#04060f;box-shadow:inset 0 calc(var(--u)*.25) calc(var(--u)*.4) #000,0 1px 0 #ffffff24}.ob-track i.is-on{background:linear-gradient(#eefaff,#9ed8ee);box-shadow:0 1px 0 #ffffff24}
+.ob-planet{width:calc(var(--u)*10)}
+.ob-pay{font-size:calc(var(--u)*1.8);line-height:1.35;color:var(--sub)}.ob-pay b{font:800 calc(var(--u)*3)/1.2 var(--sign);color:#fff}
+.ob-plan{display:none;font-size:calc(var(--u)*2.4);font-weight:700}
+.ob-rocket{position:absolute;left:0;bottom:calc(var(--u)*-.9);width:calc(var(--u)*6.4);transform:translateX(0);z-index:3;pointer-events:none}
+.ob-line{position:relative}
+.is-solved .ob-word{display:none}.is-solved .ob-plan{display:block}
+.ob-route.is-mine{box-shadow:inset calc(var(--u)*.7) 0 #fff,0 calc(var(--u)*.5) calc(var(--u)*1.4) #000a;background:linear-gradient(#3a4377,#262d55 12%,#1a2042)}.ob-route.is-best{color:#08203a;background:linear-gradient(#f4fbff,#c6dfea)}.ob-route.is-best :is(.ob-top strong,.ob-pay,.ob-pay b){color:inherit}.ob-route.is-best .ob-track i{background:#08203a33;box-shadow:none}.ob-route.is-best .ob-track i.is-on{background:#1f6fc4}
+@media(max-width:700px){#stage .play .ob-earth{display:none}.ob-route{padding:12px 10px 12px 16px;grid-template-columns:1fr 64px 86px}.ob-top{font-size:16px;gap:10px}.ob-top strong{font-size:24px}.ob-frac{font-size:19px}.ob-track{height:16px;margin-top:8px}.ob-planet{width:58px}.ob-pay{font-size:16px}.ob-pay b{font-size:21px}.ob-plan{font-size:16px}}
 `);
-backdrop(art(1600,900,`
-<rect width="1600" height="900" fill="#1b0f55"/>
-${Array.from({length:190},(_,i)=>`<circle cx="${(scatter(i)*1600).toFixed(0)}" cy="${(scatter(i+300)*860).toFixed(0)}" r="${(.6+scatter(i+600)*1.9).toFixed(1)}" fill="${i%9?'#fff':'#ffe08a'}" opacity="${(.35+scatter(i+90)*.65).toFixed(2)}"${i%7?'':` class="ob-star" style="animation-delay:-${i%5}s"`}/>`).join('')}
-<path class="ob-comet" d="M0 0 170 -34" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-<ellipse cx="800" cy="1330" rx="1500" ry="600" fill="#7fd0ff" opacity=".18"/><ellipse cx="800" cy="1330" rx="1450" ry="574" fill="#2a6fc0"/><path d="M230 800Q380 770 520 786T700 772 640 830 420 846ZM940 768q160-6 260 22t60 48-190-4-150-34Z" fill="#4fbf7c" opacity=".7"/>`));
-css(`.ob-star{animation:ob-star 2.4s ease-in-out infinite alternate}@keyframes ob-star{to{opacity:.1}}
-.ob-comet{opacity:0;animation:ob-comet 11s 3s linear infinite}@keyframes ob-comet{0%{opacity:0;transform:translate(1500px,60px)}2%{opacity:.9}9%{opacity:0;transform:translate(300px,300px)}100%{opacity:0;transform:translate(300px,300px)}}`);
-
-const OB_GLOBE=[
-  '<circle r="44" fill="#f29a4b"/><path d="M-41-12Q0 4 41-14M-44 6Q0 22 44 4M-36 24Q0 38 36 24" stroke="#fff3cf" stroke-opacity=".45" stroke-width="6" fill="none"/><path d="M-43 10C-86 34-70 42-20 26S92-22 66-30Q58-32 41-16" fill="none" stroke="#ffd98a" stroke-width="7" stroke-linecap="round"/>',
-  '<circle r="46" fill="#3fa9d8"/><path d="M-36-22q16-14 30-6t2 18-22 8-10-20ZM4 6q18-8 28 2t-4 26-22-6-2-22ZM10-34q14-2 20 6t-10 8-10-14Z" fill="#7be08c"/><path d="M-42 14Q-20 22-4 34" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round" fill="none"/>',
-  '<circle r="44" fill="#c25bc9"/><g fill="#7a2f96" opacity=".6"><circle cx="-16" cy="-14" r="10"/><circle cx="18" cy="8" r="13"/><circle cx="-12" cy="22" r="7"/><circle cx="14" cy="-24" r="6"/></g><circle cx="60" cy="-38" r="9" fill="#e9dcff"/>',
-];
-// 분모만큼 나눈 고리에서 분자만큼 불을 켭니다
-const obRing=(a,b)=>Array.from({length:b},(_,i)=>{
-  const gap=b>1?.05:0, p=t=>{const w=-Math.PI/2+t*Math.PI*2;return (86*Math.cos(w)).toFixed(1)+' '+(86*Math.sin(w)).toFixed(1);}, s=(i+gap)/b, e=(i+1-gap)/b;
-  return `<path d="M${p(s)}A86 86 0 ${e-s>.5?1:0} 1 ${p(e)}" stroke="${i<a?'#8dffbf':'#ffffff24'}" stroke-width="13" fill="none"/>`;
-}).join('');
-const OB_GEM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3H18L23 10 12 22 1 10Z" fill="#6fe8ff"/><path d="M6 3 9 10 12 22 1 10ZM18 3 15 10H9Z" fill="#fff" opacity=".45"/></svg>';
-const OB_FUEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q22 12 20 17A8 7 0 0 1 4 17Q2 12 12 1Z" fill="#ff8a4c"/><path d="M12 10Q17 16 15.500 19A4 3.500 0 0 1 8.500 19Q7 16 12 10Z" fill="#ffe08a"/></svg>';
-const OB_ROCKET=art(70,120,`<g class="ob-flame"><path d="M22 92Q35 150 48 92Z" fill="#ff8a3c"/><path d="M28 92Q35 128 42 92Z" fill="#fff0a8"/></g><path d="M16 60 2 92 20 86ZM54 60 68 92 50 86Z" fill="#e8543f" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"/><path d="M35 2Q58 30 52 90H18Q12 30 35 2Z" fill="#f7f4ff" stroke="#3a1030" stroke-width="2.5"/><path d="M35 2Q49 17 52 36H18Q21 17 35 2Z" fill="#e8543f" stroke="#3a1030" stroke-width="2.5"/><circle cx="35" cy="53" r="11" fill="#6fd8ff" stroke="#e6b85c" stroke-width="4"/><path d="M29 50a7 7 0 0 1 6-5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M18 78H52" stroke="#e6b85c" stroke-width="5"/>`);
+const OB_ROCKET='<path d="M14 25-40 14-26 25-40 36Z" fill="#ffb44a"/><path d="M14 25-14 19-6 25-14 31Z" fill="#fff3c8"/><path d="M2 25 16 8H52Q78 10 88 25 78 40 52 42H16Z" fill="#eef3f8"/><path d="M2 25H88Q78 40 52 42H16Z" fill="#9fb0c4"/><path d="M16 8 6 2H30L40 8ZM16 42 6 48H30L40 42Z" fill="#e2483a"/><circle cx="58" cy="24" r="7" fill="#17457f" stroke="#fff" stroke-width="2"/>';
+const obSign=n=>(n>0?'+':'')+String(n).replace('-','−');
+// 왼쪽 위에서 햇빛을 받고 반대쪽은 그늘에 잠긴 행성들
+const OB_SHADE='<defs><radialGradient id="obs" cx=".3" cy=".28" r=".8"><stop stop-color="#fff" stop-opacity=".6"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#04050d" stop-opacity=".1"/><stop offset="1" stop-color="#04050d" stop-opacity=".9"/></radialGradient></defs>';
+const OB_PLANET=[OB_SHADE+'<clipPath id="ob0"><circle cx="50" cy="50" r="35"/></clipPath><g clip-path="url(#ob0)"><path d="M10 10h80v80H10z" fill="#eeb060"/><path d="M10 30q40 6 80-2v8q-40 8-80 2zM10 48q40 7 80-1v12q-40 8-80 1zM10 70q40 6 80-2v7q-40 7-80 2z" fill="#b8651f"/><ellipse cx="62" cy="54" rx="9" ry="4.500" fill="#8f3f14"/></g><circle cx="50" cy="50" r="35" fill="url(#obs)"/>',
+  OB_SHADE+'<circle cx="50" cy="50" r="30" fill="#e0604a"/><g fill="#8c2c22"><circle cx="40" cy="42" r="6"/><circle cx="62" cy="58" r="8"/><circle cx="60" cy="35" r="4"/><circle cx="38" cy="64" r="4"/><circle cx="51" cy="51" r="2.500"/></g><circle cx="50" cy="50" r="30" fill="url(#obs)"/>',
+  OB_SHADE+'<g transform="rotate(-16 50 50)"><path d="M3 50a47 11 0 0 1 94 0" fill="none" stroke="#9fd8c2" stroke-opacity=".6" stroke-width="7"/><circle cx="50" cy="50" r="27" fill="#4cae8b"/><path d="M25 41q25 6 50 0v6q-25 6-51 0zM24 58q26 6 52 0l-3 6q-23 5-46 0z" fill="#2a7a60"/><circle cx="50" cy="50" r="27" fill="url(#obs)"/><path d="M3 50a47 11 0 0 0 94 0" fill="none" stroke="#d9fff0" stroke-width="7"/><path d="M3 50a47 11 0 0 0 94 0" fill="none" stroke="#3c8f74" stroke-width="1.500"/></g>'];
+// 밤 쪽을 이쪽으로 돌린 지구: 오른쪽 가장자리의 얇은 대기와, 대륙을 따라 모인 도시 불빛
+const OB_EARTH=()=>'<defs><radialGradient id="obe" cx=".2" cy=".2" r=".95"><stop stop-color="#27477a"/><stop offset=".55" stop-color="#0c1730"/><stop offset="1" stop-color="#060a18"/></radialGradient><linearGradient id="oba" x1=".2" x2="1" y2=".25"><stop offset=".35" stop-color="#7cc4ef" stop-opacity="0"/><stop offset="1" stop-color="#a9ddf7"/></linearGradient></defs><circle cx="240" cy="240" r="236" fill="url(#obe)"/><path d="M322 62Q396 96 378 152T424 232Q462 252 446 300 414 262 386 282T348 232Q300 212 328 162T298 92ZM336 332Q394 322 404 372T346 438Q308 400 336 332Z" fill="#16264a"/>'+
+  [[350,104],[372,190],[404,246],[352,214],[424,282],[368,352],[352,404]].map(([x,y],k)=>Array.from({length:13},(_,i)=>{const a=scatter(k*31+i)*6.28,d=30*scatter(k*17+i+90)**1.6;return `<circle cx="${(x+d*Math.cos(a)).toFixed(1)}" cy="${(y+d*Math.sin(a)*.8).toFixed(1)}" r="${(.9+1.5*scatter(k+i*7)).toFixed(1)}" fill="#ffd9a0" opacity="${(.45+.5*scatter(k*5+i)).toFixed(2)}"/>`;}).join('')).join('')+'<circle cx="240" cy="240" r="237" fill="none" stroke="url(#oba)" stroke-width="3.5"/><circle cx="240" cy="240" r="242" fill="none" stroke="url(#oba)" stroke-width="9" opacity=".22"/>';
 const scene={
+  // 처음 하는 사람에게 비춰 줄 곳과 할 말 (board.html 의 tour)
+  guide:[
+    ['.ob-line','밝은 칸이 많을수록 <mark>성공하기 쉬운</mark> 항로입니다'],
+    ['.ob-pay','성공하면 <mark>보상</mark>을 받습니다. <mark>연료비</mark>는 실패해도 냅니다'],
+    ['.ob-route','성공 확률 × 보상 − 연료비가 <mark>가장 큰 항로</mark>를 누르세요. 누르면 바로 발사됩니다'],
+  ],
+  mat:'screen',
+  prop:()=>art(300,180,`<path d="M20 176Q130 20 236 66" fill="none" stroke="#8fe0ff" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/><svg x="170" y="0" width="130" height="130" viewBox="0 0 100 100">${OB_PLANET[2]}</svg><svg x="6" y="106" width="60" height="60" viewBox="0 0 100 100">${OB_PLANET[1]}</svg><svg x="88" y="40" width="64" height="36" viewBox="0 0 90 50"><g transform="rotate(-32 45 25)">${OB_ROCKET}</g></svg>`),
   view(){
-    return world('ob',`<div class="ob-top"><h2>기대 순이익이 가장 큰 항로를 고르세요</h2><p><b>기대 순이익</b> = 성공 확률 × 보상 − 연료비 · 실패하면 보상 0, 연료비는 항상 냅니다</p></div>
-      <div class="ob-sky">${options.map(([a,b,reward,cost],i)=>`<button class="ob-route" data-route="${i}" aria-label="항로 ${'ABC'[i]}, 성공 확률 ${b}분의 ${a}, 보상 ${reward}, 연료비 ${cost}"><span class="ob-name">항로 ${'ABC'[i]}</span>
-        <span class="ob-planet"><svg viewBox="-100 -100 200 200" aria-hidden="true"><g class="ob-ring">${obRing(a,b)}</g><g class="ob-globe"><g transform="scale(1.18)">${OB_GLOBE[i]}</g></g></svg></span>
-        <span class="ob-odds">성공 확률 <span class="ob-frac"><i>${a}</i><i>${b}</i></span></span><span class="ob-goods"><span>${OB_GEM}보상 ${reward}</span><span>${OB_FUEL}연료비 ${cost}</span></span>
-        <span class="ob-plan">${a}/${b} × ${reward} − ${cost} = ${fmt(expected(options[i]))}</span></button>`).join('')}</div>
-      <div class="ob-base"><div class="ob-log">누적 실제 수익<b id="ob-net">${net}</b></div><div class="ob-pad">${art(240,50,'<path d="M20 50 46 18H194L220 50Z" fill="#3b2f7a" stroke="#8d7bf0" stroke-width="3"/><path d="M60 18V4M180 18V4" stroke="#8d7bf0" stroke-width="5"/><circle cx="60" cy="4" r="4" fill="#ff6a6a"/><circle cx="180" cy="4" r="4" fill="#ff6a6a"/><path d="M66 34H174" stroke="#ffe08a" stroke-width="4" stroke-dasharray="12 8"/>')}<div class="ob-rocket">${OB_ROCKET}</div></div><div class="ob-log is-last">이번 탐사<b id="ob-now">대기</b></div></div>`);
+    return playfield('ob',{ask:'기대 순이익이 <mark>가장 큰 항로</mark>를 눌러 발사하세요',tip:'기대 순이익 = 성공 확률 × 보상 − 연료비. 실패해도 연료비는 냅니다',go:`<div class="worth"><span>지금까지 수익</span><b id="ob-net">${obSign(net)}</b></div>`},
+      `${art(480,480,OB_EARTH(),'ob-earth')}
+      ${options.map(([a,b,reward,cost],i)=>`<button class="ob-route" data-route="${i}" style="--k:${i}" aria-label="항로 ${'ABC'[i]}, 성공 확률 ${b}분의 ${a}, 보상 ${reward}, 연료비 ${cost}">
+        <span class="ob-line"><span class="ob-top"><strong>${'ABC'[i]}</strong><span class="ob-word">성공 확률</span><span class="ob-frac ob-word"><i>${a}</i><i>${b}</i></span><span class="ob-plan">${a}/${b} × ${reward} − ${cost} = ${String(fmt(expected(options[i]))).replace('-','−')}</span></span>
+        <span class="ob-track">${Array.from({length:b},(_,k)=>`<i class="${k<a?'is-on':''}"></i>`).join('')}</span></span>
+        ${art(100,100,OB_PLANET[i],'ob-planet')}<span class="ob-pay">보상 <b>${reward}</b><br>연료비 <b>${cost}</b></span></button>`).join('')}`);
   },
   play(i,success,gain,done){
-    const route=stage.querySelector(`[data-route="${i}"]`), rocket=stage.querySelector('.ob-rocket');
+    const route=stage.querySelector(`[data-route="${i}"]`), track=route.querySelector('.ob-line'), [a,b]=options[i];
     route.classList.add('is-mine');
-    stage.querySelector('.ob-base').classList.add('is-flying');
-    $('ob-now').textContent='비행 중';
-    sound((noise,tone)=>{noise(0,1.7,'lowpass',180,900,.55);tone(.1,1.5,'sawtooth',50,190,.05);
-      if(success){noise(1.75,.25,'lowpass',500,120,.4);chime(tone,1.9);}else{noise(1.7,.7,'lowpass',1600,90,.7);tone(1.7,.6,'sine',160,40,.5);}});
-    flyTo(rocket,route.querySelector('.ob-planet'),{ms:1250,delay:420,scale:.8,turn:[-38,4,38][i],lift:30});
-    after(1700,()=>{
-      rocket.style.visibility='hidden';
-      const colors=success?['#6fe8ff','#8dffbf','#ffe08a']:['#ff8a3c','#8b80b8','#ffd0a0'];
-      route.insertAdjacentHTML('beforeend',Array.from({length:16},(_,k)=>{const a=k/16*Math.PI*2, d=9+scatter(k+i)*6;return `<i class="ob-bit" style="--c:${colors[k%3]};--dx:calc(var(--u)*${(Math.cos(a)*d).toFixed(1)});--dy:calc(var(--u)*${(Math.sin(a)*d).toFixed(1)})"></i>`;}).join('')+`<span class="ob-mark ${success?'is-win':'is-lose'}">탐사 ${success?'성공':'실패'}</span>`);
-      $('ob-now').textContent=(gain>0?'+':'')+gain;
-    });
-    after(2700,done);
+    track.insertAdjacentHTML('beforeend',art(90,50,OB_ROCKET,'ob-rocket'));
+    const rocket=track.lastElementChild, wide=track.offsetWidth, far=success?wide:wide*(a+.5)/b;
+    tell('항로 '+'ABC'[i]+'로 비행 중');
+    sound((noise,tone)=>{noise(0,1.7,'lowpass',180,900,.5);tone(.1,1.5,'sawtooth',50,190,.05);
+      if(success)chime(tone,1.75);else{noise(1.6,.7,'lowpass',1600,90,.6);tone(1.6,.6,'sine',160,40,.5);}});
+    if(!calm)rocket.animate([{transform:'translateX(0)'},{transform:`translateX(${far-rocket.getBoundingClientRect().width*(success?.2:.8)}px)`}],{duration:1600,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'});
+    after(1650,()=>{if(!success){rocket.style.opacity=.35;}tell((success?'탐사에 성공해 ':'탐사에 실패해 ')+obSign(gain)+'. 실제 결과는 운입니다. 여러 번 쏜다면 어느 항로가 나을까요?');});
+    after(2500,done);
   },
   // 항로마다 기대 순이익을 계산해 보여 줍니다
   reveal(i,success,gain,best){
     stage.querySelector('.ob').classList.add('is-solved');
     stage.querySelectorAll('[data-route]').forEach((b,k)=>b.classList.toggle('is-best',Math.abs(expected(options[k])-best)<1e-9));
-    stage.querySelector('.ob-top h2').textContent='항로 '+'ABC'[i]+' · 탐사 '+(success?'성공':'실패');
-    stage.querySelector('.ob-top p').textContent='이번 실제 수익 '+gain+' · 누적 실제 수익 '+net;
-    $('ob-net').textContent=net;
+    stage.querySelector('.ask').textContent='불이 켜진 줄이 기대 순이익이 가장 큰 항로입니다';
+    $('ob-net').textContent=obSign(net);
   },
 };
