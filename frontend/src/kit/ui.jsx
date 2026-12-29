@@ -73,7 +73,7 @@ export function ApartField({ all, apart, setApart }) {
         <button type="button" onClick={add}>추가</button>
       </div>
       {shown.map((p) => (
-        <p key={p.join()}>{p.map(name).join(' · ')} <button type="button" aria-label={`${p.map(name).join(', ')} 조건 지우기`}
+        <p key={p.join()}>{p.map(name).join(', ')} <button type="button" aria-label={`${p.map(name).join(', ')} 조건 지우기`}
           onClick={() => setApart(apart.filter((x) => x !== p))}>지우기</button></p>
       ))}
     </details>
