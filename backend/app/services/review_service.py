@@ -11,7 +11,7 @@ import logging
 import re
 
 from app.config import get_settings
-from app.schemas import ReviewItem, ReviewResult, ToolInput
+from app.schemas import PostInput, ReviewItem, ReviewResult, ToolInput
 
 logger = logging.getLogger(__name__)
 
@@ -91,27 +91,44 @@ def _external_check(data: ToolInput) -> ReviewItem:
     return ReviewItem(check=CHECK_EXTERNAL, passed=True, reason="입력 내용을 외부로 보내는 코드가 없습니다.")
 
 
-def _source_check(data: ToolInput) -> ReviewItem:
+def _source_check(data: ToolInput | PostInput) -> ReviewItem:
     if not data.sourceConfirmed:
         return ReviewItem(check=CHECK_SOURCE, passed=False, reason="출처 표기 확인란에 체크해 주세요.")
     reason = "다른 자료를 썼다면 출처를 밝혔다고 확인했습니다."
-    if data.remixOf:
+    if getattr(data, "remixOf", None):
         reason += " 리믹스라 원작자 이름이 자동으로 함께 표시됩니다."
     return ReviewItem(check=CHECK_SOURCE, passed=True, reason=reason)
 
 
-def _ai_items(data: ToolInput) -> list[ReviewItem]:
+def _ai_items(data: ToolInput | PostInput) -> list[ReviewItem]:
     from app.services import ai_service
 
-    result = ai_service.review_tool(data.title, data.desc, data.prompt, data.html[:20_000])
+    if isinstance(data, PostInput):
+        result = ai_service.review_post(data.title, data.desc, data.body, data.url)
+    else:
+        result = ai_service.review_tool(data.title, data.desc, data.prompt, data.html[:20_000])
     return [
         ReviewItem(check=f"AI · {item.check}", passed=item.passed, reason=item.reason) for item in result.items
     ]
 
 
 def review(data: ToolInput) -> ReviewResult:
-    items = [_privacy_check(data), _external_check(data), _source_check(data)]
+    return _finish(data, [_privacy_check(data), _external_check(data), _source_check(data)])
 
+
+def review_post(data: PostInput) -> ReviewResult:
+    """AI 교육 글 점검. 실행되는 코드가 없으므로 글에 적힌 개인정보와 출처를 봅니다."""
+    content = " ".join([data.title, data.desc, data.body])
+    found = PHONE_RE.search(content) or RRN_RE.search(content)
+    privacy = ReviewItem(
+        check=CHECK_PRIVACY,
+        passed=not found,
+        reason="전화번호나 주민등록번호로 보이는 값이 들어 있습니다" if found else "글에 연락처나 주민등록번호가 없습니다.",
+    )
+    return _finish(data, [privacy, _source_check(data)])
+
+
+def _finish(data: ToolInput | PostInput, items: list[ReviewItem]) -> ReviewResult:
     used_ai = False
     if get_settings().vertex_enabled:
         try:
