@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import BetaSignup from '../components/BetaSignup';
 import { shelfIds } from '../components/GameArt';
 import { useApiData } from '../hooks/useApiData';
 import { Beta, Questions, Share } from '../landing/Closing';
@@ -16,19 +17,22 @@ import '../landing/landing.css';
 export default function LandingPage() {
   const tools = useApiData(api.getTools);
   const faqs = useApiData(api.getFaqs);
+  const [reserving, setReserving] = useState(false);
+  const reserve = () => setReserving(true);
   const games = useMemo(() => tools.data.filter((t) => t.isGame || shelfIds.includes(t.id)), [tools.data]);
 
   return (
     <div className="lp">
       <SceneNav />
-      <Opening tools={games} />
+      <Opening tools={games} onReserve={reserve} />
       <Problem />
       <Solution />
       <Subjects tools={games} />
       <Values />
       <Share />
       <Questions faqs={faqs.data} error={faqs.error} />
-      <Beta />
+      <Beta onReserve={reserve} />
+      {reserving && <BetaSignup onClose={() => setReserving(false)} />}
     </div>
   );
 }
