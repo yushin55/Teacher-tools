@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { GameArt, palettes } from '../components/GameArt';
+import { GameArt } from '../components/GameArt';
 import { catalog } from './Games';
 import { buildScenes, clipOf } from './rulesScripts';
 import './rulesVideo.css';
 
 // 게임 소개 영상.
-//   실제로 게임을 하는 녹화 화면에 진행자와 자막을 얹어, 게임 방법을 1분 안팎으로 보여 줍니다.
+//   실제로 게임을 하는 녹화 화면 아래에 자막을 놓아, 게임 방법을 1분 안팎으로 보여 줍니다. 자막은 녹화를 가리지 않습니다.
 //   자막 한 줄마다 녹화의 한 토막만 재생하고, 말이 더 길면 마지막 화면에서 기다립니다.
 //   소리를 켜면 브라우저 음성(한국어)이 자막을 읽고, 음성이 없으면 자막만 시간에 맞춰 넘어갑니다.
-//   자막과 진행자는 화면 요소라서 일시정지·장면 이동·전체 화면을 그대로 지원합니다.
+//   색은 게임판과 같습니다(palette.css).
 
 const lineSeconds = (text) => Math.min(9, Math.max(3, text.length * 0.13 + 1));
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -87,7 +87,6 @@ function usePlayer(scenes, sound) {
   return {
     status, scene: current.s, line: current.l, text: current.text, t, sceneTime,
     elapsed: status === 'ended' ? total : before + Math.min(t, current.dur), total, sceneStarts, sceneDur,
-    talking: status === 'playing' && (speech.current.speaking || (!(sound && koreanVoice()) && t < current.dur - 0.6)),
     play: () => { setStatus('playing'); },
     pause: () => { stopVoice(); setStatus('paused'); },
     restart: () => { stopVoice(); setK(0); setT(0); setStatus('playing'); },
@@ -116,28 +115,6 @@ function Icon({ name }) {
   const stroke = ['sound', 'mute', 'full'].includes(name);
   return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={ICONS[name]} fill={stroke ? 'none' : 'currentColor'}
     stroke={stroke ? 'currentColor' : 'none'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-}
-
-function Host({ talking, tone }) {
-  return (
-    <svg className={`rv-host ${talking ? 'is-talking' : ''}`} viewBox="0 0 220 300" aria-hidden="true">
-      <path d="M30 300 C34 228 64 196 110 196 C156 196 186 228 190 300 Z" fill={tone} />
-      <path d="M86 198 L110 236 L134 198 Z" fill="#f6efdf" />
-      <path d="M110 236 V300" stroke="#00000022" strokeWidth="3" />
-      <rect x="96" y="168" width="28" height="34" rx="10" fill="#e2b48b" />
-      <g className="rv-host__head">
-        <ellipse cx="110" cy="112" rx="58" ry="64" fill="#efc59c" />
-        <path d="M50 108 C46 52 82 34 112 36 C150 36 176 62 170 112 C162 84 140 70 112 72 C86 72 64 82 50 108 Z" fill="#2d2620" />
-        <path d="M52 104 C50 130 56 150 62 160 C56 130 58 116 66 98 Z" fill="#2d2620" />
-        <circle cx="52" cy="120" r="9" fill="#e6b68e" /><circle cx="168" cy="120" r="9" fill="#e6b68e" />
-        <g className="rv-host__eyes" fill="#2b2a28"><ellipse cx="88" cy="116" rx="6" ry="7.5" /><ellipse cx="132" cy="116" rx="6" ry="7.5" /></g>
-        <g fill="none" stroke="#3b3026" strokeWidth="3"><circle cx="88" cy="116" r="15" /><circle cx="132" cy="116" r="15" /><path d="M103 116 h14" /></g>
-        <path d="M78 96 q10 -6 20 0 M122 96 q10 -6 20 0" stroke="#2d2620" strokeWidth="4" fill="none" strokeLinecap="round" />
-        <circle cx="76" cy="140" r="8" fill="#e8a084" opacity=".45" /><circle cx="144" cy="140" r="8" fill="#e8a084" opacity=".45" />
-        <ellipse className="rv-host__mouth" cx="110" cy="148" rx="12" ry="6" fill="#7a3a2c" />
-      </g>
-    </svg>
-  );
 }
 
 // 실제 플레이 녹화. cut 이 없는 장면(표지·참가 방법 등)에서는 숨겨 두고 미리 받아 둡니다.
@@ -171,93 +148,69 @@ function Clip({ game, cut, playing }) {
     return () => clearInterval(id);
   }, [playing, from, to, still]);
 
-  const [x, y, zoom] = cut?.focus || [50, 50, 1];
-  // 크게 보여 줄 곳을 자막 위쪽 한가운데로 옮기되, 화면 밖 빈 곳이 드러나지 않게 합니다.
-  const shift = (at, to2) => Math.min(0, Math.max(100 - 100 * zoom, to2 - at * zoom));
   return (
     <div className={`rv-clip ${cut ? '' : 'is-off'}`} aria-hidden="true">
       {failed
         ? <GameArt game={game} plain play />
-        : <video ref={video} src={clipOf(game)} muted playsInline preload="auto" onError={() => setFailed(true)}
-          style={{ transform: `translate(${shift(x, 50)}%, ${shift(y, 42)}%) scale(${zoom})` }} />}
+        : <video ref={video} src={clipOf(game)} muted playsInline preload="auto" onError={() => setFailed(true)} />}
     </div>
   );
 }
 
 function Art({ block, line, t, sceneTime }) {
   switch (block.kind) {
-    case 'join': {
-      const teams = ['1모둠', '2모둠', '3모둠', '4모둠'];
+    case 'join':
       return (
         <div className="rv-join">
-          <div className="rv-join__screen rv-pop">
-            <svg viewBox="0 0 21 21" className="rv-join__qr" aria-hidden="true">
-              {Array.from({ length: 21 * 21 }, (_, i) => {
-                const x = i % 21, y = Math.floor(i / 21);
-                const finder = (a, b) => x >= a && x < a + 7 && y >= b && y < b + 7;
-                const inF = finder(0, 0) || finder(14, 0) || finder(0, 14);
-                const ring = inF && (() => { const ax = x < 7 ? 0 : 14, ay = y < 7 ? 0 : 14; const dx = x - ax, dy = y - ay; return dx === 0 || dy === 0 || dx === 6 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4); })();
-                const on = inF ? ring : ((x * 7 + y * 13 + x * y) % 5 < 2);
-                return on ? <rect key={i} x={x} y={y} width="1" height="1" /> : null;
-              })}
-            </svg>
-            <div><small>참가 코드</small><b>482 913</b></div>
-          </div>
-          <div className="rv-join__teams">
-            {teams.map((name, i) => reached(line, t, i < 2 ? 0 : 1, i < 2 ? 1.6 + i * 1.1 : (i - 2) * 1.1 + 0.4) && (
-              <span key={name} className="rv-pop">{name}</span>
-            ))}
-          </div>
+          <svg viewBox="0 0 21 21" className="rv-join__qr" aria-hidden="true">
+            {Array.from({ length: 21 * 21 }, (_, i) => {
+              const x = i % 21, y = Math.floor(i / 21);
+              const finder = (a, b) => x >= a && x < a + 7 && y >= b && y < b + 7;
+              const inF = finder(0, 0) || finder(14, 0) || finder(0, 14);
+              const ring = inF && (() => { const ax = x < 7 ? 0 : 14, ay = y < 7 ? 0 : 14; const dx = x - ax, dy = y - ay; return dx === 0 || dy === 0 || dx === 6 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4); })();
+              const on = inF ? ring : ((x * 7 + y * 13 + x * y) % 5 < 2);
+              return on ? <rect key={i} x={x} y={y} width="1.02" height="1.02" /> : null;
+            })}
+          </svg>
+          <div className="rv-join__code">참가 코드<b>482 913</b></div>
+          <ul>{['1모둠', '2모둠', '3모둠', '4모둠'].map((name, i) =>
+            <li key={name} className={reached(line, t, i < 2 ? 0 : 1, i < 2 ? 1.6 + i * 1.1 : (i - 2) * 1.1 + 0.4) ? '' : 'is-off'}>{name}</li>)}</ul>
         </div>
       );
-    }
-    case 'prompt':
-      return reached(line, t, block.on, block.after) && <div className="rv-prompt rv-pop">{block.text}</div>;
     case 'chips':
       return (
-        <div className={`rv-chips ${block.row ? 'is-row' : ''}`}>
-          {block.items.map((item, i) => reached(line, t, item.on, item.after) && (
-            <div key={i} className="rv-chip rv-pop"><span>{item.t}</span>{item.a && <b>{item.a}</b>}</div>
+        <ul className="rv-list">
+          {block.items.map((item, i) => (
+            <li key={i} className={reached(line, t, item.on, item.after) ? '' : 'is-off'}>{item.t}{item.a && <b>{item.a}</b>}</li>
           ))}
-        </div>
+        </ul>
       );
     case 'round': {
       const left = Math.max(0, 90 - Math.floor(sceneTime * 5));
       const revealed = line >= 2;
       return (
         <div className="rv-round">
-          <div className="rv-phone rv-pop">
-            <div className="rv-phone__clock">{clock(left)}</div>
-            <div className="rv-phone__opts"><i /><i className={line >= 0 && t > 1.2 || line > 0 ? 'is-pick' : ''} /><i /><i /></div>
-            <div className={`rv-phone__send ${reached(line, t, 0, 2.6) ? 'is-done' : ''}`}>{reached(line, t, 0, 2.6) ? '제출 완료 ✓' : '최종 제출'}</div>
+          <div className="rv-phone">
+            <b>{clock(left)}</b>
+            <div>{[0, 1, 2, 3].map((i) => <i key={i} className={i === 1 && (t > 1.2 || line > 0) ? 'is-pick' : ''} />)}</div>
+            <span>{reached(line, t, 0, 2.6) ? '제출했습니다' : '제출하기'}</span>
           </div>
-          <div className="rv-board-score rv-pop" style={{ animationDelay: '.2s' }}>
-            <small>{revealed ? '스코어보드' : '제출 현황'}</small>
+          <ul className="rv-list">
             {[['2모둠', 10, 20], ['4모둠', 8, 18], ['1모둠', 10, 16], ['3모둠', 0, 8]].map(([name, gain, sum], i) => (
-              <div key={name} className={revealed && gain ? 'is-up' : ''}>
-                <span>{String(i + 1).padStart(2, '0')}</span><strong>{name}</strong>
-                <em>{revealed ? (gain ? `+${gain}` : '—') : reached(line, t, 0, 1 + i * 0.5) ? '제출 ✓' : '생각 중'}</em>
-                <b>{revealed ? sum : sum - gain}</b>
-              </div>
+              <li key={name}>{name}<span>{revealed ? `+${gain}점` : reached(line, t, 0, 1 + i * 0.5) ? '제출함' : '생각 중'}</span><b>{revealed ? sum : sum - gain}</b></li>
             ))}
-          </div>
+          </ul>
         </div>
       );
     }
     case 'talk':
-      return (
-        <div className="rv-talk">
-          <div className="rv-talk__q rv-pop"><small>정리 질문</small>{block.text}</div>
-          {reached(line, t, 1, 2) && <div className="rv-talk__a rv-pop">우리 모둠은 이렇게 생각해요…</div>}
-          {reached(line, t, 1, 3.2) && <div className="rv-talk__a is-right rv-pop">저희는 조금 달라요!</div>}
-        </div>
-      );
+      return <p className="rv-talk">{block.text}</p>;
     default:
       return null;
   }
 }
 
-export default function RulesVideo({ game, onNext, nextLabel = '게임 시작', compact = false }) {
+export default function RulesVideo({ game, onNext, nextLabel = '게임 시작' }) {
   const info = catalog[game];
   const title = info?.[0] || '';
   const scenes = useMemo(() => buildScenes(game, title), [game, title]);
@@ -265,7 +218,6 @@ export default function RulesVideo({ game, onNext, nextLabel = '게임 시작', 
   const [voiceReady, setVoiceReady] = useState(() => Boolean(koreanVoice()));
   const player = usePlayer(scenes, sound && voiceReady);
   const frame = useRef(null);
-  const p = palettes[game];
 
   useEffect(() => {
     const synth = typeof window !== 'undefined' && window.speechSynthesis;
@@ -276,62 +228,43 @@ export default function RulesVideo({ game, onNext, nextLabel = '게임 시작', 
     return () => synth.removeEventListener?.('voiceschanged', update);
   }, []);
 
-  if (!scenes.length || !p) return null;
+  if (!scenes.length) return null;
   const scene = scenes[player.scene];
   const cut = scene.cuts?.[player.line];
   const opening = scene.art?.[0].kind === 'title';
-  const wide = Boolean(cut) || opening;   // 게임 화면이 꽉 차는 장면. 진행자는 자막 옆에 작게 섭니다.
   const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : frame.current?.requestFullscreen?.());
   const toggle = () => (player.status === 'playing' ? player.pause() : player.play());
 
   return (
-    <div className={`rv ${game === 'vault' ? '' : 'rv--hud '}${compact ? 'rv--compact' : ''} ${reduced() ? 'rv--still' : ''}`} ref={frame} style={{ '--tone': p.bg, '--tone-ink': p.ink }}
-      data-testid="rules-video">
+    <div className={'rv' + (reduced() ? ' rv--still' : '')} data-game={game} ref={frame} data-testid="rules-video">
       {player.status === 'poster' && (
         <button type="button" className="rv-frame rv-poster" onClick={player.play}>
           <GameArt game={game} plain play />
-          <span className="rv-poster__shade" />
-          <span className="rv-poster__badge">게임 소개 영상</span>
-          <span className="rv-poster__body">
-            <span className="rv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>
-            <strong>{title} 소개 영상 보기</strong>
-            <span>실제 플레이 화면으로 {clock(player.total)} 동안 보여 드려요</span>
-          </span>
+          <span className="rv-caption"><Icon name="play" /><strong>소개 영상 보기</strong><span>{clock(player.total)}</span></span>
         </button>
       )}
 
       {player.status === 'ended' && (
         <div className="rv-frame rv-end">
-          <small>게임 소개 영상</small>
           <strong>소개 영상이 끝났어요</strong>
-          <p>{title} · {scenes.length}개 장면</p>
           <div className="rv-end__buttons">
-            <button type="button" className="rv-btn" onClick={player.restart}>↺ 다시 보기</button>
-            {onNext && <button type="button" className="rv-btn rv-btn--gold" onClick={onNext}>{nextLabel} →</button>}
+            <button type="button" className="rv-btn" onClick={player.restart}>다시 보기</button>
+            {onNext && <button type="button" className="rv-btn is-main" onClick={onNext}>{nextLabel}</button>}
           </div>
         </div>
       )}
 
       {(player.status === 'playing' || player.status === 'paused') && (
-        <div className={`rv-frame rv-stage ${wide ? 'is-wide' : ''} ${cut?.focus ? 'is-zoomed' : ''}`} onClick={toggle}>
-          <div className="rv-studio" />
+        <div className="rv-frame rv-stage" onClick={toggle}>
           <Clip game={game} cut={cut} playing={player.status === 'playing'} />
-          {opening && <div className="rv-opening" key="opening"><GameArt game={game} plain play />
-            <div className="rv-opening__copy"><small>{info[1]}</small><strong>{title}</strong></div></div>}
-          <div className="rv-bug"><span className="rv-live"><i /> 게임 소개</span>{!opening && title}</div>
-          <div className="rv-count">{String(player.scene + 1).padStart(2, '0')} / {String(scenes.length).padStart(2, '0')}</div>
-          {scene.art && !opening && <div className="rv-paper" key={player.scene}>
+          {opening && <div className="rv-opening"><div><span>{info[1]}</span><strong>{title}</strong></div><GameArt game={game} plain play /></div>}
+          {scene.art && !opening && <div className="rv-page" key={player.scene}>
             {scene.art.map((block, i) => (
               <Art key={i} block={block} line={player.line} t={player.t} sceneTime={player.sceneTime} />
             ))}
           </div>}
-          <Host talking={player.talking} tone={p.bg} />
-          {!wide && <span className="rv-host-tag">진행자</span>}
-          <div className="rv-lower" aria-live="polite" key={`${player.scene}-${player.line}`}>
-            <span className="rv-lower__title">{scene.title}</span>
-            <p>{player.text}</p>
-          </div>
-          {player.status === 'paused' && <div className="rv-paused"><span className="rv-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span></div>}
+          <p className="rv-caption" aria-live="polite">{player.text}</p>
+          {player.status === 'paused' && <div className="rv-paused"><Icon name="play" /></div>}
         </div>
       )}
 
