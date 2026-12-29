@@ -26,6 +26,7 @@ const SUBJECT_OPTIONS = [
 
 const EMPTY_FORM = {
   isGame: true,
+  isHelper: false,
   private: false,
   unit: '',
   objective: '',
@@ -52,20 +53,22 @@ const EMPTY_FORM = {
 
 // 서버로 보낼 값
 function toPayload(form) {
+  const subjects = form.isHelper ? ['학교생활'] : form.subjects;
   return {
     isGame: form.isGame,
+    isHelper: form.isHelper,
     private: form.private,
-    unit: form.unit,
-    objective: form.objective,
-    standardKey: form.standardKey,
+    unit: form.isHelper ? '' : form.unit,
+    objective: form.isHelper ? '' : form.objective,
+    standardKey: form.isHelper ? '' : form.standardKey,
     title: form.title,
     level: form.levels[0],
-    subject: form.subjects[0],
+    subject: subjects[0],
     levels: form.levels,
-    subjects: form.subjects,
-    players: form.playersMin && form.playersMax ? { min: Number(form.playersMin), max: Number(form.playersMax) } : null,
-    minutes: Number(form.minutes) || null,
-    assessment: assessmentPayload(form.assessment),
+    subjects,
+    players: !form.isHelper && form.playersMin && form.playersMax ? { min: Number(form.playersMin), max: Number(form.playersMax) } : null,
+    minutes: form.isHelper ? null : Number(form.minutes) || null,
+    assessment: form.isHelper ? null : assessmentPayload(form.assessment),
     desc: form.desc,
     memo: form.memo,
     url: form.mode === 'url' ? form.url.trim() : '',
@@ -81,12 +84,13 @@ function toPayload(form) {
 export default function UploadPage() {
   const [params] = useSearchParams();
   const editId = params.get('edit');
-  return <UploadForm key={editId || 'new'} editId={editId} initialMode={params.get('mode') === 'url' ? 'url' : 'html'} />;
+  const helper = params.get('type') === 'helper';
+  return <UploadForm key={editId || (helper ? 'helper' : 'new')} editId={editId} helper={helper} initialMode={params.get('mode') === 'url' ? 'url' : 'html'} />;
 }
 
-function UploadForm({ editId, initialMode }) {
+function UploadForm({ editId, helper, initialMode }) {
   const { user } = useAuth();
-  const [form, setForm] = useState(() => ({ ...EMPTY_FORM, mode: initialMode, author: getAuthorName() }));
+  const [form, setForm] = useState(() => ({ ...EMPTY_FORM, isGame: !helper, isHelper: helper, mode: initialMode, author: getAuthorName() }));
   const [source, setSource] = useState({ loading: Boolean(editId), error: '', original: null });
   const [review, setReview] = useState(null);
   const [reviewedPayload, setReviewedPayload] = useState('');
@@ -108,7 +112,7 @@ function UploadForm({ editId, initialMode }) {
           if (cancelled) return;
           setForm({
             ...EMPTY_FORM,
-            ...pick(tool, ['title', 'desc', 'memo', 'author', 'thumb', 'image', 'isGame', 'private', 'unit', 'objective', 'standardKey', 'standard']),
+            ...pick(tool, ['title', 'desc', 'memo', 'author', 'thumb', 'image', 'isGame', 'isHelper', 'private', 'unit', 'objective', 'standardKey', 'standard']),
             playersMin: tool.players?.min ?? '',
             playersMax: tool.players?.max ?? '',
             minutes: tool.minutes ?? '',
@@ -222,7 +226,8 @@ function UploadForm({ editId, initialMode }) {
     }
   };
 
-  const heading = (form.isGame ? '게임' : '자료') + (editId ? ' 수정하기' : ' 올리기');
+  const kind = form.isHelper ? '수업 도우미' : form.isGame ? '게임' : '자료';
+  const heading = kind + (editId ? ' 수정하기' : ' 올리기');
 
   if (result) return <UploadResult result={result} edited={Boolean(editId)} />;
 
@@ -269,11 +274,16 @@ function UploadForm({ editId, initialMode }) {
         <form className="upload__form" onSubmit={submit}>
           <fieldset className="form-section">
             <legend>파일 또는 링크</legend>
-            <label className="check">
-              <input type="checkbox" checked={form.isGame} onChange={e=>set({isGame:e.target.checked})}/>
-              <span>공개 후 교실 게임 목록에 공유하기</span>
+            <label className="field">
+              <span className="field__label">공개 위치</span>
+              <select value={form.isHelper ? 'helper' : form.isGame ? 'game' : 'general'}
+                onChange={(e) => set({ isGame: e.target.value === 'game', isHelper: e.target.value === 'helper' })}>
+                <option value="game">게임 교실</option>
+                <option value="helper">수업 도우미</option>
+                <option value="general">일반 자료</option>
+              </select>
             </label>
-            <small className="field__hint">선택을 해제하면 일반 자료로 등록됩니다. 공개된 자료는 링크로 누구나 볼 수 있습니다.</small>
+            <small className="field__hint">{form.isHelper ? '교실이나 학교생활에 쓰는 프로그램을 공유하세요. 학생 기록을 파일이나 소개 글에 넣지 마세요.' : '공개된 자료는 링크로 누구나 볼 수 있습니다.'}</small>
             <div className="seg" role="radiogroup" aria-label="실행 방법">
               <button type="button" role="radio" aria-checked={form.mode === 'html'} onClick={() => set({ mode: 'html' })}>
                 HTML 파일
@@ -332,10 +342,10 @@ function UploadForm({ editId, initialMode }) {
           </fieldset>
 
           <fieldset className="form-section">
-            <legend>{form.isGame?'게임':'자료'} 소개</legend>
+            <legend>{kind} 소개</legend>
             <label className="field">
               <span className="field__label">제목</span>
-              <input required minLength={2} maxLength={60} placeholder="예: 분수 카드 대결" {...field('title')} />
+              <input required minLength={2} maxLength={60} placeholder={form.isHelper ? '예: 학급 준비물 체크리스트' : '예: 분수 카드 대결'} {...field('title')} />
             </label>
             <label className="field">
               <span className="field__label">
@@ -346,11 +356,11 @@ function UploadForm({ editId, initialMode }) {
                 minLength={5}
                 maxLength={200}
                 rows={2}
-                placeholder="어떤 수업에서, 어떻게 쓰는 도구인지 적어 주세요."
+                placeholder={form.isHelper ? '학교에서 어떤 업무에 쓰고, 어떻게 실행하는지 적어 주세요.' : '어떤 수업에서, 어떻게 쓰는 도구인지 적어 주세요.'}
                 {...field('desc')}
               />
             </label>
-            <div className="field-row">
+            {!form.isHelper && <div className="field-row">
               <label className="field">
                 <span className="field__label">최소 인원 {!form.isGame && <small>선택</small>}</span>
                 <input type="number" min={1} max={200} required={form.isGame || Boolean(form.playersMax)} placeholder="예: 2" {...field('playersMin')} />
@@ -363,39 +373,41 @@ function UploadForm({ editId, initialMode }) {
                 <span className="field__label">걸리는 시간(분) <small>선택</small></span>
                 <input type="number" min={1} max={300} placeholder="예: 15" {...field('minutes')} />
               </label>
-            </div>
+            </div>}
           </fieldset>
           <fieldset className="form-section">
-            <legend>교육과정 연동</legend>
-            <small className="field__hint">학교급과 교과를 각각 하나 이상 선택해 주세요.</small>
+            <legend>{form.isHelper ? '사용 대상' : '교육과정 연동'}</legend>
+            <small className="field__hint">{form.isHelper ? '사용할 수 있는 학교급을 하나 이상 선택해 주세요.' : '학교급과 교과를 각각 하나 이상 선택해 주세요.'}</small>
             <div className="field">
               <span className="field__label">학교급 <small>복수 선택</small></span>
               <CategoryChoices label="학교급" options={LEVELS.slice(1)} selected={form.levels}
                 onChange={levels => setCategories(levels, form.subjects)} required />
             </div>
-            <details className="cover-options">
-              <summary>교과 <small>{form.subjects.join(', ')}</small></summary>
-              <div className="cover-options__body">
-                <CategoryChoices label="교과" options={[...new Set([...SUBJECT_OPTIONS, ...form.subjects])]}
-                  selected={form.subjects} onChange={subjects => setCategories(form.levels, subjects)} required />
-              </div>
-            </details>
-            <label className="field">교과서 단원
-              <input maxLength={70} placeholder="예: 3단원 분수의 덧셈과 뺄셈" {...field('unit')}/>
-            </label>
-            <label className="field">수업 목표
-              <textarea rows={2} maxLength={180} placeholder="예: 분모가 같은 두 분수의 합을 카드로 설명할 수 있다." {...field('objective')}/>
-            </label>
+            {!form.isHelper && <>
+              <details className="cover-options">
+                <summary>교과 <small>{form.subjects.join(', ')}</small></summary>
+                <div className="cover-options__body">
+                  <CategoryChoices label="교과" options={[...new Set([...SUBJECT_OPTIONS, ...form.subjects])]}
+                    selected={form.subjects} onChange={subjects => setCategories(form.levels, subjects)} required />
+                </div>
+              </details>
+              <label className="field">교과서 단원
+                <input maxLength={70} placeholder="예: 3단원 분수의 덧셈과 뺄셈" {...field('unit')}/>
+              </label>
+              <label className="field">수업 목표
+                <textarea rows={2} maxLength={180} placeholder="예: 분모가 같은 두 분수의 합을 카드로 설명할 수 있다." {...field('objective')}/>
+              </label>
+            </>}
             <label className="field">
-              <span className="field__label">수업 활용 팁 <small>선택</small></span>
-              <input maxLength={300} placeholder="예: 모둠별로 3분씩 시간을 정해 발표해 보세요." {...field('memo')} />
+              <span className="field__label">활용 팁 <small>선택</small></span>
+              <input maxLength={300} placeholder={form.isHelper ? '예: 교직원 PC에서 열어 주세요.' : '예: 모둠별로 3분씩 시간을 정해 발표해 보세요.'} {...field('memo')} />
             </label>
           </fieldset>
 
-          <fieldset className="form-section">
+          {!form.isHelper && <fieldset className="form-section">
             <legend>평가요소</legend>
             <AssessmentFields value={form.assessment} onChange={(assessment) => set({ assessment })} />
-          </fieldset>
+          </fieldset>}
 
           <details className="cover-options">
             <summary>표지 설정 <small>선택</small></summary>
@@ -491,11 +503,11 @@ function UploadForm({ editId, initialMode }) {
             <div className="card__thumb">
               <span className="card__level">{form.levels.join(', ')}</span>
               <Cover tool={{...form, level: form.levels[0], subject: form.subjects[0]}} />
-              <AssessMarks tool={form} />
+              {!form.isHelper && <AssessMarks tool={form} />}
             </div>
             <div className="card__body">
               <span className="card__subject">
-                {form.subjects.join(', ')}, {form.author || '작성자'}
+                {form.isHelper ? '학교생활' : form.subjects.join(', ')}, {form.author || '작성자'}
               </span>
               <h3>{form.title || '제목을 입력해 주세요'}</h3>
               <p>{form.desc || '한 줄 설명이 여기에 보입니다.'}</p>
@@ -536,8 +548,10 @@ function UploadResult({ result, edited }) {
             고쳐서 다시 올리기
           </Link>
         )}
-        <Link to={published && tool.isGame ? '/main?group=shared#archive' : '/main'} className="btn btn--line">{published && tool.isGame ? '공유 게임 보기' : '공유 자료실로'}</Link>
-        <Link to="/upload" className="link-btn" reloadDocument>
+        <Link to={tool.isHelper ? '/kit#shared-helpers' : published && tool.isGame ? '/main?group=shared#archive' : '/main'} className="btn btn--line">
+          {tool.isHelper ? '수업 도우미 자료실로' : published && tool.isGame ? '공유 게임 보기' : '공유 자료실로'}
+        </Link>
+        <Link to={tool.isHelper ? '/upload?type=helper' : '/upload'} className="link-btn" reloadDocument>
           하나 더 올리기
         </Link>
       </div>
