@@ -1,0 +1,152 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>게임 공방 영상</title>
+<!-- 말은 lines.mjs, 영상 속 게임은 memory·order·bingo·track·escape.html 입니다. ../make.mjs 가 장면마다 녹화합니다. -->
+<link rel="stylesheet" href="/play.css"><link rel="stylesheet" href="/pages.css">
+<style>
+.goggles{display:block}
+/* 강의마다 그 게임의 판 색을 씁니다 */
+.blue{background:#24506b}.w1{background:#17573f}.w2{background:#6b2a2c}.w3{background:#2a2d35}.w4{background:#22397a}.w5{background:#3a2a6b}
+.blue .no,.blue .goal,.blue small{color:#f3e6cb}.blue .goal{font-size:38px}.blue .prop{width:210px;margin:0 0 10px -8px}
+.props{display:flex;gap:12px;margin-top:40px}.blue .props svg{width:118px;margin:0}
+.list{grid-template-rows:repeat(5,1fr)}.list svg{width:74px}.list div{gap:22px}.list small{font-size:26px;font-weight:600;color:#5b6b85}
+.choose{display:grid;grid-template-rows:repeat(5,1fr);height:100%;padding:6px 34px}.choose div{display:flex;align-items:center;gap:22px;font-size:33px;font-weight:650;letter-spacing:-.04em;border-top:2px solid #dbe4ef;opacity:.22;transition:opacity .3s}.choose div:first-child{border:0}.choose div.on{opacity:1}.choose svg{width:74px}.choose b{margin-left:auto;font-weight:850;color:#1262c4}
+/* 정할 것 세 가지: 물음은 처음부터, 답은 말할 때 */
+.paper ul{font-size:38px;letter-spacing:-.045em}.paper li{opacity:1;gap:20px;padding:12px 14px}.paper li>b{width:272px}.paper li span{opacity:0;transition:opacity .3s}.paper li.on span{opacity:1}
+/* 4강: 주사위로 가는 보통 말판 */
+.roll{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;background:#f3ead2}.roll>svg{width:190px}.roll p{position:relative;display:grid;grid-template-columns:repeat(12,62px);gap:6px}.roll i{height:62px;border:3px solid #a98a55;border-radius:8px;background:#fffaf0}.roll i:last-of-type{background:#ffd257}.roll b{position:absolute;left:-12px;bottom:4px;width:110px;transition:left .28s}.roll b svg{display:block;width:110px}
+/* 3강: 전자칠판과 학생 종이를 나란히 */
+.call{width:540px}.hand{position:absolute;left:606px;top:34px;width:322px;padding:16px 18px 20px;background:#fff;border:2px solid #93a6bf;rotate:1.6deg}.hand p{margin-bottom:10px;font-size:22px;font-weight:700;color:#44546d}
+.hand ol{display:grid;grid-template-columns:repeat(4,1fr);padding:0;list-style:none;border:3px solid #17233a}.hand li{position:relative;height:88px;display:grid;place-items:center;font-size:34px;font-weight:800;letter-spacing:-.02em;border:1.5px solid #17233a}
+.hand li svg{position:absolute;inset:0;width:100%;height:100%}.hand li path{fill:none;stroke:#d23b2c;stroke-width:7;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;transition:stroke-dashoffset .4s}.hand li.on path{stroke-dashoffset:0}
+</style>
+<body>
+<div id="steps"></div>
+<div id="view"></div>
+<script type="module">
+import SCENES, { LECTURES } from './lines.mjs';
+import { $, $$, at, away, hit, point, sleep, span, stage } from '/play.mjs'; import { chat, lit, on, paper, pg, show, talk, win } from '/pages.mjs';
+
+const game = (title, src, cls) => win(title, `<iframe data-src="/workshop/${src}"></iframe>`, cls);
+// 게임마다 하나씩 있는 소품 그림: 카드, 두루마리, 빙고판, 말, 자물쇠
+const P = 'stroke="#4a2a25" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"', prop = (inner) => `<svg class="prop" viewBox="0 0 200 200" fill="none">${inner}</svg>`;
+const PROPS = [
+  `<g transform="rotate(-13 70 110)"><rect x="24" y="40" width="88" height="126" rx="12" fill="#d8474c" ${P}/><path d="M68 72l26 31-26 31-26-31z" fill="#ffcf40" ${P} stroke-width="5"/></g><g transform="rotate(9 130 110)"><rect x="92" y="38" width="88" height="126" rx="12" fill="#fff8ea" ${P}/><text x="136" y="120" text-anchor="middle" font-size="54" font-weight="850" fill="#2f7fc1">짝</text></g>`,
+  `<rect x="26" y="46" width="148" height="108" fill="#f6e3ba" ${P}/><rect x="10" y="32" width="26" height="136" rx="12" fill="#c07a3f" ${P}/><rect x="164" y="32" width="26" height="136" rx="12" fill="#c07a3f" ${P}/>${[1, 2, 3].map((n, i) => `<rect x="${46 + i * 38}" y="72" width="32" height="56" rx="6" fill="${['#2f7fc1', '#2b9a5f', '#d8474c'][i]}" ${P} stroke-width="5"/><text x="${62 + i * 38}" y="111" text-anchor="middle" font-size="30" font-weight="850" fill="#fff">${n}</text>`).join('')}`,
+  `<g transform="rotate(-5 100 100)"><rect x="24" y="24" width="152" height="152" rx="10" fill="#fff" ${P}/><path d="M62 28v144M100 28v144M138 28v144M28 62h144M28 100h144M28 138h144" stroke="#4a2a25" stroke-width="5"/>${[0, 1, 2, 3].map((i) => `<circle cx="${43 + i * 38}" cy="${43 + i * 38}" r="12" fill="#ffcf40" stroke="#d23b2c" stroke-width="6"/>`).join('')}</g>`,
+  `<rect x="98" y="26" width="80" height="102" rx="12" fill="#fff8ea" ${P} transform="rotate(10 138 76)"/><text x="140" y="96" text-anchor="middle" font-size="50" font-weight="850" fill="#1f62c4" transform="rotate(10 138 76)">+5</text><path d="M34 176c0-26 18-32 21-60h26c3 28 21 34 21 60z" fill="#ef5a4c" ${P}/><circle cx="68" cy="92" r="30" fill="#ef5a4c" ${P}/><path d="M52 84q5-10 14-12" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`,
+  `<path d="M62 92V66a38 38 0 0 1 76 0v26" stroke="#4a2a25" stroke-width="30"/><path d="M62 92V66a38 38 0 0 1 76 0v26" stroke="#d3dbe8" stroke-width="16"/><rect x="36" y="86" width="128" height="94" rx="16" fill="#ffcf40" ${P}/><circle cx="100" cy="124" r="13" fill="#4a2a25"/><path d="M100 126v24" stroke="#4a2a25" stroke-width="13" stroke-linecap="round"/>`,
+].map(prop);
+
+const DECIDE = [['짝 맞추기에서 정할 것', [['무엇이 짝?', '뜻이 이어지는 두 장'], ['몇 장?', '여섯 쌍, 열두 장'], ['틀리면?', '얼마나 보여 주고 덮을지']]],
+  ['순서 놓기에서 정할 것', [['몇 장?', '다섯 장 안팎'], ['언제 확인?', '다 놓은 다음 한꺼번에'], ['틀리면?', '틀린 카드만 돌려주기']]],
+  ['빙고에서 정할 것', [['무엇을 찾아?', '이름을 부르면 기호 찾기'], ['몇 개?', '판은 16칸, 원소는 20개'], ['언제 끝?', '두 줄을 먼저 만들면 빙고']]],
+  ['말판 놀이에서 정할 것', [['움직이려면?', '두 수를 더해 도착할 칸 누르기'], ['말판 모양은?', '-10에서 +10까지 수직선'], ['언제 끝?', '정하지 않으면 끝나지 않는다']]],
+  ['방 탈출에서 정할 것', [['자물쇠는?', '세 개, 뒤로 갈수록 어렵게'], ['답은?', '숫자로, 딱 하나'], ['막히면?', '힌트를 언제 줄지']]]];
+const WRAPS = [['무엇이 짝인지, 몇 장인지,<br>얼마나 보여 줄지', '짝이 되는 여섯 쌍 적기'], ['적게 놓고, 다 놓은 뒤 확인하고,<br>틀린 것만 돌려주기', '차례가 있는 다섯 가지 찾기'], ['부르는 말과 찾는 말은 다르게,<br>판도 모두 다르게', '부를 말과 찾을 말 스무 개 적기'], ['배울 내용을 해야 움직이고,<br>정해진 횟수가 되면 끝', '주사위 대신 무엇을 하면 움직일지 정하기'], ['쉬운 것부터, 답은 하나로,<br>막히면 힌트', '답이 숫자로 나오는 문제 세 개 고르기']];
+const PAPER = ['H', 'Ca', 'O', 'Al', 'Na', 'Cl', 'Fe', 'He', 'K', 'N', 'Si', 'C', 'Mg', 'S', 'Cu', 'Ne'];
+const CHOOSE = ['둘씩 짝을 이룬다', '일어난 차례가 있다', '모두 함께 확인하고 싶다', '계산이나 규칙을 익힌다', '단원을 마무리한다'];
+
+// 장면마다 화면 몇 장. 한 장씩 넘겨 보여 줍니다
+const SETS = {
+  open: [`<div class="blue"><h1>쌤냥이의<br>게임 공방</h1><p class="goal">퀴즈 말고 다섯 가지 게임</p><div class="props">${PROPS.join('')}</div></div>`],
+  list: [win('강의 목록', `<div class="list">${LECTURES.map((c, i) => `<div>${PROPS[i]}${i + 1}강 ${c.title}<small>${c.goal}</small><em>${c.level}</em></div>`).join('')}</div>`)],
+  c1a: [game('속담짝맞추기.html', 'memory.html')], c1c: [chat(), game('속담짝맞추기.html', 'memory.html?fast')], c1d: [game('속담짝맞추기.html', 'memory.html?fast'), chat(), game('속담짝맞추기.html', 'memory.html')],
+  c2a: [game('역사순서.html', 'order.html')], c2c: [chat(), game('역사순서.html', 'order.html?drag')], c2d: [game('역사순서.html', 'order.html?drag'), chat(), game('역사순서.html', 'order.html')],
+  c3a: [game('전자칠판', 'bingo.html?plain', 'call') + `<div class="hand"><p>학생이 받은 종이</p><ol>${PAPER.map((s) => `<li data-s="${s}">${s}<svg viewBox="0 0 76 76"><path d="M53 12C32 1 9 14 9 39c1 24 29 34 47 21 17-13 15-42-5-50-8-3-15-3-22 0"/></svg></li>`).join('')}</ol></div>`],
+  c3c: [chat(), game('원소빙고.html 인쇄 화면', 'bingo.html?print')], c3d: [game('원소빙고.html', 'bingo.html?plain'), chat(), game('원소빙고.html', 'bingo.html')],
+  c4a: [win('보통 말판', `<div class="roll"><svg viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="18" fill="#fff" stroke="#4a2a25" stroke-width="5"/><g fill="#d23b2c"></g></svg><p>${'<i></i>'.repeat(12)}<b>${PROPS[3].replace(/<rect.*?<\/text>/, '')}</b></p></div>`), game('정수말판.html', 'track.html')], c4c: [chat(), game('정수말판.html', 'track.html?endless')], c4d: [game('정수말판.html', 'track.html?endless'), chat(), game('정수말판.html', 'track.html')],
+  c5a: [game('도서관탈출.html', 'escape.html')], c5c: [chat(), game('도서관탈출.html', 'escape.html?stuck')], c5d: [game('도서관탈출.html', 'escape.html?stuck'), chat(), game('도서관탈출.html', 'escape.html')],
+  choose: [win('배울 내용이 이렇다면', `<div class="choose">${CHOOSE.map((t, i) => `<div>${PROPS[i]}${t}<b>${LECTURES[i].title}</b></div>`).join('')}</div>`)],
+  end: [`<div class="blue"><h1>다섯 게임<br>완성!</h1><div class="props">${PROPS.join('')}</div><small style="margin-top:56px">목소리는 AI 음성입니다 (Supertonic 3)</small></div>`],
+};
+LECTURES.forEach(({ title, level, goal }, i) => {
+  SETS['c' + (i + 1)] = [`<div class="blue w${i + 1}">${PROPS[i]}<p class="no">${i + 1}강<em>${level}</em></p><h1>${title}</h1><p class="goal">${goal}</p></div>`];
+  SETS[`c${i + 1}b`] = [paper(...DECIDE[i], {})]; const next = LECTURES[i + 1];
+  SETS[`c${i + 1}z`] = [win(`${i + 1}강 정리`, `<h2>${WRAPS[i][0]}</h2><p><b>멈추고 직접 해 보기</b>${WRAPS[i][1]}</p>`, 'wrap'), next ? win('다음 강의', `<h2>${i + 2}강<br>${next.title}</h2><p class="on"><b>${next.level}</b>${next.goal}</p>`, 'wrap') : ''];
+});
+
+const inside = (i) => { const w = $('iframe', pg(i)).contentWindow; return { w, g: w.game, el: (q) => $(q, w.document) }; };
+const tap = async (e) => { await point(e); hit(); await sleep(110); e.click(); };
+// 카드를 끌어 옮깁니다. part 가 1보다 작으면 가다가 놓칩니다
+async function drag(card, slot, part = 1) {
+  await point(card); hit(); const a = card.getBoundingClientRect(), b = slot.getBoundingClientRect(), x = (b.x + b.width / 2 - a.x - a.width / 2) * part, y = (b.y + b.height / 2 - a.y - a.height / 2) * part, k = $('#hand'), from = k.style.transform.match(/-?[\d.]+/g).map(Number);
+  card.style.zIndex = 5; card.style.position = 'relative'; card.style.transition = 'transform .6s cubic-bezier(.3,.7,.2,1)'; card.style.transform = `translate(${x}px,${y}px)`; k.style.transform = `translate(${from[0] + x}px,${from[1] + y}px)`; await sleep(650);
+  if (part < 1) { k.style.opacity = .4; card.style.transition = 'transform .35s'; card.style.transform = ''; await sleep(450); k.style.opacity = 1; }
+  card.style.transition = ''; card.style.transform = ''; card.style.position = ''; card.style.zIndex = '';
+}
+// 대화창에 부탁을 쓰고 보냅니다. {괄호} 안에는 밑줄을 긋습니다
+async function ask(i, text, ms, from = 0) { const c = talk(i); if (from) await at(...[from].flat()); await c.type(text, ms); on(...$$('mark', c.box)); await sleep(350); await c.send(); return c; }
+const say = (i, ...parts) => parts.forEach((t) => talk(i).say('me', t));
+
+const acts = {
+  async list() { const r = $$('.list div'); for (const [i, e] of r.entries()) { await at(0, span(0) * [.2, .4, .56, .68, .84][i]); on(e); } },
+
+  async c1a() { const { g } = inside(0); await at(0, 500); await tap(g.card('소 잃고')); await tap(g.card('외양간 고친다')); await at(0, span(0) * .78); away(); await at(1, 200); await tap(g.card('티끌 모아')); await tap(g.card('맞들면 낫다')); away(); },
+  async c1c() {
+    await at(0, 100); await ask(0, '속담 짝 맞추기 게임을 만들어 줘. 두 모둠이 번갈아 카드를 두 장씩 뒤집어.\n짝은 이거야.\n{가는 말이 고와야 / 오는 말이 곱다\n소 잃고 / 외양간 고친다\n티끌 모아 / 태산}\n모두 여섯 쌍, 카드 열두 장. HTML 파일 하나로 만들어 줘.', span(0) * .7);
+    await at(1, -150); show(1); const { g } = inside(1); await at(1, 300); await tap(g.card('낮말은 새가 듣고')); await tap(g.card('밤말은 쥐가 듣는다')); away();
+  },
+  async c1d() {
+    show(0); let { g } = inside(0); await at(0, 0); await tap(g.card('원숭이도')); await tap(g.card('태산')); away(); await at(1, -100); show(1); say(1, '속담 짝 맞추기 게임을 만들어 줘. …'); talk(1).say('ai', '속담짝맞추기.html을 만들었습니다.');
+    await ask(1, '{틀리면 두 장을 3초 동안 보여 주고} 덮어 줘.', span(1) * .5, [1, 300]); await at(2, -150); show(2); ({ g } = inside(2)); await tap(g.card('원숭이도')); await tap(g.card('태산')); away();
+  },
+
+  async c2a() { const { g, w } = inside(0); await at(0, span(0) * .3); await tap(g.card(0)); await tap(g.slots[0]); await tap(g.card(2)); await tap(g.slots[2]); away(); await at(1, 300); await tap(g.card(1)); await tap(g.slots[1]); g.put(3, 3); g.put(4, 4); await sleep(300); await tap(w.document.querySelector('#check')); away(); },
+  async c2c() {
+    await at(0, 100); await ask(0, '우리 역사 순서 놓기 게임을 만들어 줘. {바른 순서는 이거야.}\n고려 건국, 훈민정음 반포, 임진왜란, 3·1 운동, 대한민국 정부 수립\n시작할 때 카드를 섞어 줘. 다 놓고 ‘확인’을 누르면 맞은 카드는 남기고, 틀린 카드만 돌려줘. HTML 파일 하나로 만들어 줘.', span(0) * .72);
+    const { g, w } = inside(1); g.put(0, 0); g.put(4, 4); g.put(3, 3); await at(1, -150); show(1); await drag(g.card(2), g.slots[1]); g.put(2, 1); g.put(1, 2); await sleep(150); await tap(w.document.querySelector('#check')); away();
+  },
+  async c2d() {
+    show(0); let { g } = inside(0); await at(0, 200); await drag(g.card(3), g.slots[3], .55); await drag(g.card(3), g.slots[3], .7); await drag(g.card(0), g.slots[0], .5); away(); await at(1, -100); show(1); say(1, '우리 역사 순서 놓기 게임을 만들어 줘. …'); talk(1).say('ai', '역사순서.html을 만들었습니다.');
+    await ask(1, '끌지 말고, {카드를 누른 다음 놓을 칸을 누르게} 해 줘.', span(1) * .5, [1, 300]); await at(2, -150); show(2); ({ g } = inside(2)); await tap(g.card(3)); await tap(g.slots[3]); await tap(g.card(0)); await tap(g.slots[0]); away();
+  },
+
+  async c3a() {
+    const { g, el } = inside(0), mark = (s) => on($(`.hand li[data-s="${s}"]`)); await at(0, span(0) * .2); lit($('.call')); g.next(); await at(0, span(0) * .62); lit($('.hand')); mark('Ca'); await at(1, -300); lit(); g.next(); mark('He'); await at(1, 0); await tap(el('button')); await at(1, span(1) * .62); await point($('.hand li[data-s="Na"]')); mark('Na');
+    await at(2, 0); away(); g.next(); await sleep(900); mark('Cu'); await at(2, span(2) * .5); g.next(); await sleep(900); mark('N');
+  },
+  async c3c() {
+    const c = talk(0); await at(0, 100); await c.type('원소 기호 빙고를 만들어 줘. 원소 이름을 크게 부르면, 학생은 종이에서 기호를 찾아.\n{화면이 두 개} 필요해. 하나는 전자칠판에 띄울 부르는 화면, 하나는 인쇄할 빙고판이야.', span(0) * .8); on($('mark', c.box));
+    await at(1, 0); await c.type('\n빙고판은 4×4칸, 스물네 장을 {모두 다르게} 섞어 줘. HTML 파일 하나로 만들어 줘.', span(1) * .42); on(...$$('mark', c.box)); await at(1, span(1) - 700); await c.send(); await at(2, -100); show(1); const b = $$('.sheets div', inside(1).w.document); await at(2, span(2) * .5); lit(b[0]); await at(2, span(2) * .68); lit(b[10]);
+  },
+  async c3d() {
+    show(0); let { g, el } = inside(0); for (let i = 0; i < 6; i++) g.next(); await at(0, 300); await tap(el('button')); await sleep(1100); await tap(el('button')); away(); await at(1, -100); show(1); say(1, '원소 기호 빙고를 만들어 줘. …'); talk(1).say('ai', '부르는 화면과 인쇄 화면을 만들었습니다.');
+    await ask(1, '{나온 원소를 옆에 모아} 보여 줘. 한 번 나온 것은 다시 나오지 않게 해 줘.', span(1) * .55, [1, 200]); await at(2, -150); show(2); ({ g, el } = inside(2)); for (let i = 0; i < 6; i++) g.next(); await at(2, 300); lit(el('#log')); await at(2, span(2) * .5); lit(); await tap(el('button')); away();
+  },
+
+  async c4a() {
+    const DOTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }, face = (n) => { $('.roll svg g').innerHTML = DOTS[n].map((k) => `<circle cx="${26 + k % 3 * 24}" cy="${26 + Math.floor(k / 3) * 24}" r="9"/>`).join(''); }; let x = 0; face(1);
+    for (const [i, n] of [4, 2, 5].entries()) { await at(0, span(0) * [.06, .38, .68][i]); for (const k of [3, 6, 1, 5]) { face(k); await sleep(90); } face(n); await sleep(200); for (let k = 0; k < n; k++) { x++; $('.roll b').style.left = `${x * 68 - 12}px`; await sleep(110); } }
+    await at(1, -150); show(1); const { g, el } = inside(1); g.set({ at: [2, -1, 4, 0], turn: 0, times: 8 }); await at(1, span(1) * .16); await tap(el('#cards button')); g.deal(4, -1); away(); await at(1, span(1) * .5); lit(...$$('.num', el('#cards'))); await at(2, 0); lit(); await tap(g.cell(5)); away(); },
+  async c4c() {
+    await at(0, 100); await ask(0, '정수의 덧셈 말판 놀이를 만들어 줘. 말판은 -10부터 +10까지 수직선이고, 네 모둠이 0에서 출발해.\n{한 차례는 이렇게 해.} 양수나 음수 카드를 두 장 뽑는다. 두 수를 더한다. 도착할 칸을 누른다. 맞으면 말이 움직인다.\n+10에 먼저 닿으면 이겨. HTML 파일 하나로 만들어 줘.', span(0) * .72);
+    await at(1, -150); show(1); const { g, el } = inside(1); await tap(el('#cards button')); g.deal(5, -2); away(); await at(1, span(1) * .5); await tap(g.cell(3)); away();
+  },
+  async c4d() {
+    show(0); let { g, el } = inside(0); g.set({ at: [1, -2, 3, 0], turn: 2, times: 22 }); await at(0, 100); lit(el('#round')); g.deal(-5, 2); await sleep(500); await tap(g.cell(0)); await sleep(1500); lit(); g.deal(4, -3); await sleep(300); await tap(g.cell(1)); away(); await at(1, -100); show(1); say(1, '정수의 덧셈 말판 놀이를 만들어 줘. …'); talk(1).say('ai', '정수말판.html을 만들었습니다.');
+    await ask(1, '{모둠마다 다섯 번씩 뽑으면 끝.} 그때 가장 오른쪽에 있는 모둠이 이겨.', span(1) * .55, [1, 300]); await at(2, -150); show(2); ({ g, el } = inside(2)); g.set({ at: [5, 2, 6, 4], turn: 3, times: 19 }); lit(el('#round')); g.deal(5, -2); await at(2, span(2) * .24); lit(); await tap(g.cell(7)); away();
+  },
+
+  async c5a() { const { el, w } = inside(0); await at(0, span(0) * .2); lit(el('#clue')); await at(0, span(0) * .36); lit(); w.document.querySelectorAll('.lock .face').forEach((f, i) => { f.style.transition = 'fill .2s'; setTimeout(() => { f.style.fill = '#ffd257'; }, i * 260); }); await at(1, 0); w.document.querySelectorAll('.lock .face').forEach((f) => { f.style.fill = ''; }); },
+  async c5c() {
+    await at(0, 100); await ask(0, '‘밤의 도서관’ 방 탈출을 만들어 줘. 자물쇠는 세 개고, 하나를 열면 다음 단서가 나와.\n{1. 책이 3, 6, 12, 24권. 다음은? 답 48\n2. 4시 30분에 멈춘 시계 그림. 답 430\n3. ‘밤의 도서관 탈출’에서 받침이 없는 글자 수. 답 3}\n다 열면 문이 열려. HTML 파일 하나로 만들어 줘.', span(0) * .72);
+    await at(1, -150); show(1); const { g } = inside(1); await at(1, span(1) * .38); for (const k of [4, 8, '열기']) await tap(g.key(k)); away(); await at(2, span(2) * .36); for (const k of [4, 3, 0]) await tap(g.key(k)); await tap(g.key('열기')); away();
+  },
+  async c5d() {
+    show(0); let { g, el } = inside(0); g.start(2); await at(0, span(0) * .3); for (const k of [7, '열기', 5, '열기', 9, '열기']) { await point(g.key(k)); hit(); g.key(k).click(); if (k === '열기') await sleep(160); } away(); await at(1, -100); show(1); say(1, '‘밤의 도서관’ 방 탈출을 만들어 줘. …'); talk(1).say('ai', '도서관탈출.html을 만들었습니다.');
+    ({ g, el } = inside(2)); g.start(2); g.miss = 2; g.key(4).click(); at(2, -4600).then(() => g.key('열기').click()); await ask(1, '{틀리면 5초 동안 기다리게} 해 줘. {세 번 틀리면 힌트를} 보여 줘.', span(1) * .55, [1, 200]); await at(2, -150); show(2); await at(2, 700); lit(el('#show')); await at(2, span(2) * .62); lit(); await tap(g.key(3)); await at(3, -300); await tap(g.key('열기')); away();
+  },
+
+  async choose() { const r = $$('.choose div'); await at(1, 0); for (const [i, p] of [0, .36, .72].entries()) { await at(1, span(1) * p); on(r[i]); } await at(2, 0); on(r[3]); await at(2, span(2) * .52); on(r[4]); },
+};
+LECTURES.forEach((_, i) => {
+  acts[`c${i + 1}b`] = async () => { const r = $$('.paper li'); for (let k = 0; k < 3; k++) { await at(k + 1, 150); on(r[k]); } await at(3, span(3) * .4); lit(r[2]); };
+  acts[`c${i + 1}z`] = async () => { await at(1, 0); on($('.wrap p')); if (LECTURES[i + 1]) { await at(2, 0); show(1); } };
+});
+
+stage(SCENES, acts, (name, { step }) => {
+  document.body.className = /^(open|c\d|end)$/.test(name) ? 'plain' : '';
+  $('#steps').innerHTML = LECTURES.map((c, i) => `<span>${i + 1} ${c.tab}</span>`).join('') + `<em>${LECTURES[step - 1]?.level ?? ''}</em>`;
+  $('#view').insertAdjacentHTML('afterbegin', SETS[name].map((h, i) => `<section class="pg${i ? '' : ' on'}">${h}</section>`).join('')); return $('#view');
+});
+</script>
+</body></html>
