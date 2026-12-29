@@ -48,7 +48,7 @@ export function lessonHtml(html, id, rounds) {
         ${id === 'fraction-pizza' ? pizza : dice}
         function show() {
           const [page, ...values] = rounds[index];
-          get('progress').textContent = (page ? 'PDF ' + page + '쪽' : '교실 활동') + ' · ' + (index + 1) + ' / ' + rounds.length;
+          get('progress').textContent = (page ? 'PDF ' + page + '쪽' : '교실 활동') + ', ' + (index + 1) + ' / ' + rounds.length;
           get('prev').disabled = index === 0;
           get('next').disabled = index === rounds.length - 1;
           feedback.textContent = '';
