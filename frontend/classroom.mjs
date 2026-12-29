@@ -17,7 +17,7 @@ const server = createServer((req,res) => {
   const path = req.url.split('?')[0];
   const reject = () => { res.writeHead(404); res.end(); };
   if (req.headers.host !== ip+':4180') return reject();
-  if (req.method === 'POST' && /^\/api\/arena\/\d{6}\/(join|state|answer)$/.test(path)) {
+  if (req.method === 'POST' && /^\/api\/arena\/\d{6}\/(join|state|answer|word)$/.test(path)) {
     if (req.headers.origin !== origin || !(Number(req.headers['content-length']) <= 2048)) return reject();
     const proxy = request({hostname:'127.0.0.1',port:8000,path,method:'POST',
       headers:{'content-type':'application/json'}}, response => {
