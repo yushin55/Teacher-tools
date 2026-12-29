@@ -46,7 +46,7 @@ def vault(index):
             break
     (total, colors, shapes), answer = random.choice(unique)
     prompt = f"세 수의 합 {total}　·　색 {colors}종류　·　도형 {shapes}종류"
-    explain = " + ".join(str(i+1) for i in answer) + f" = {total} · 서로 다른 색 {colors}개, 도형 {shapes}개"
+    explain = " + ".join(str(i+1) for i in answer) + f" = {total}, 색 {colors}종류, 도형 {shapes}종류"
     return dict(options=tiles, prompt=prompt), list(answer), explain
 
 
@@ -75,7 +75,7 @@ def challenge(game, index):
         title, scene, choices, evidence, proof = CASES[index]
         options = random.sample(choices, len(choices))
         answer = options.index(choices[[1,0,2,3][index]])
-        return dict(options=options, prompt=title+" — "+scene,
+        return dict(options=options, prompt=title+". "+scene,
                     questions=[q for q,_ in evidence], opened={}), [answer], proof
     news, changes, proof = NEWS[index]
     prices = [20 + sum(row[1][i] for row in NEWS[:index]) for i in range(3)]
