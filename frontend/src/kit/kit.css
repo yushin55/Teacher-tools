@@ -1,8 +1,11 @@
 /* 수업 도구 목록 (/kit) */
 .kit{background:var(--bg-soft);min-height:80vh;padding:44px 0 80px}
-.kit__head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}
+.kit__head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 18px}
 .kit__head h1{font-size:34px;letter-spacing:-.05em}
 .kit__head p{color:var(--body);font-size:16px}
+.kit__actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.kit__actions .field{width:min(100%,210px)}
+.kit__notice{margin-top:18px;color:var(--body)}
 .kit-class{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:28px;margin:20px 0 28px;padding:18px 22px;border-radius:16px;background:#ffd668;color:#33240a}
 .kit-class h2{font-size:21px;letter-spacing:-.04em}
 .kit-class p{margin-top:4px;max-width:19em;font-size:14px;line-height:1.5;color:#5b4312}
@@ -12,11 +15,14 @@
 .kit-class__line .face:nth-child(4n){transform:translateY(12px)}
 .kit-class__line .is-out{opacity:.35}
 .kit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.kit-card{border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.kit-card{position:relative;border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s;scroll-margin-top:12px}
 .kit-card .game-art{display:block}
+.kit-card .game-art > :is(.cover,.poster){position:absolute;inset:0;height:100%}
+.kit-card .cover img{object-position:50% 38%}
 .kit-card .show-strip{font-size:26px;color:#fff}
+.kit-card__save{position:absolute;top:10px;right:10px;border:1px solid var(--line);border-radius:50%;background:#fffffff0}
 .kit-card:hover{transform:translateY(-4px);box-shadow:0 18px 34px -18px rgba(15,37,64,.5)}
-.kit-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.kit-card:has(.show-cover:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
 @media(max-width:900px){.kit-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.kit-class{grid-template-columns:minmax(0,1fr) auto}.kit-class__line{grid-column:1/-1;grid-row:2}}
 @media(max-width:560px){.kit{padding-top:26px}.kit-grid{grid-template-columns:minmax(0,1fr)}.kit-class{gap:14px;padding:16px}.kit-class .btn{padding:0 14px}.kit-class__line{margin-bottom:-16px}}
 
@@ -350,7 +356,7 @@
 }
 @media(prefers-reduced-motion:reduce){.kt *,.kit *{animation:none!important;transition:none!important}}
 @media print{
-  @page{size:A4 landscape;margin:12mm}
-  .kt{height:auto;overflow:visible}.kt-bar,.kt-side,.kt-action,.kt-confetti{display:none!important}
+  @page classroom-seats{size:A4 landscape;margin:12mm}
+  .kt{page:classroom-seats;height:auto;overflow:visible}.kt-bar,.kt-side,.kt-action,.kt-confetti{display:none!important}
   .kt-main{display:block}.kt-stage.seats{height:178mm;background:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
