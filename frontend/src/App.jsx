@@ -14,8 +14,13 @@ import ToolDetailPage from './pages/ToolDetailPage';
 import UploadPage from './pages/UploadPage';
 import GuidePage from './pages/GuidePage';
 import RegisterPage from './pages/RegisterPage';
+import PlansPage from './pages/PlansPage';
+import SheetPage from './pages/SheetPage';
 import Arena from './arena/Arena';
 import KitPage from './kit/KitPage';
+import AiPage from './aiclass/AiPage';
+import AiPostPage from './aiclass/AiPostPage';
+import AiUploadPage from './aiclass/AiUploadPage';
 
 const KitTool = lazy(() => import('./kit/KitTool'));
 
@@ -26,9 +31,14 @@ const KitTool = lazy(() => import('./kit/KitTool'));
 //   /kit/:id           수업 도구 실행 (전체 화면)
 //   /tools/:id         게임 상세 (실행, 공유, 내 자료 관리)
 //   /tools/:id/run     게임 실행 (전체 화면)
+//   /tools/:id/sheet   게임 활동지 (A4 인쇄)
+//   /plans             도입 안내 (비용, 준비물, 학생 정보, 학교 도입 문의)
 //   /assess/:id        학생 평가표 (이 브라우저에만 저장)
 //   /guide             이용 방법 (설명서)
 //   /register          게임 등록 안내 (신청 방법, 공개 후 쓰임)
+//   /ai                AI 교육 (바이브코딩 강의 영상, 교육 자료)
+//   /ai/:id            AI 교육 글 하나 (강의가 여럿이면 /ai/:id/2 처럼 번호)
+//   /ai/new            AI 교육에 올리기 (?edit=<id> 수정)
 //   /upload            자료 올리기 (?edit=<id> 수정)
 //   /my                내 보관함 (저장한 도구, 내가 올린 자료)
 //   /users/:id         올린 사람 프로필 (공개한 자료 전체, /users/me 는 나)
@@ -45,6 +55,10 @@ export default function App() {
         <Route path="assess/:id" element={<AssessPage />} />
         <Route path="guide" element={<GuidePage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="ai" element={<AiPage />} />
+        <Route path="ai/new" element={<AiUploadPage />} />
+        <Route path="ai/:id/:no?" element={<AiPostPage />} />
+        <Route path="plans" element={<PlansPage />} />
         <Route path="upload" element={<UploadPage />} />
         <Route path="my" element={<MyPage />} />
         <Route path="users/:id" element={<ProfilePage />} />
@@ -52,6 +66,7 @@ export default function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="tools/:id/run" element={<RunPage />} />
+      <Route path="tools/:id/sheet" element={<SheetPage />} />
       <Route path="kit/:id" element={<Suspense fallback={null}><KitTool /></Suspense>} />
       <Route path="arena/:game" element={<Arena host />} />
       <Route path="join/:code?" element={<Arena />} />
