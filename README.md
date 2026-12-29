@@ -226,6 +226,11 @@ npm run build     # 빌드 오류 확인
 | POST | `/api/tools/{id}/remix` | 프롬프트 가져가기 → 리믹스 수 +1 |
 | GET | `/api/faqs` | 자주 묻는 질문 |
 | POST | `/api/beta` | 베타 신청 `{ "email": "..." }` |
+| GET · POST | `/api/board` | 게시판 글 목록 · 글쓰기 (`category`: game/site/ai/other/free, 이름 대신 `school`·`subject`) |
+| GET · PUT · DELETE | `/api/board/{id}` | 글 하나와 댓글·수락 목록 · 수정 · 삭제 |
+| POST | `/api/board/{id}/view` | 조회수 +1 |
+| POST · DELETE | `/api/board/{id}/comments`, `/comments/{댓글 id}` | 댓글 쓰기 · 삭제. `X-Admin-Key`를 함께 보내면 운영진 댓글 |
+| POST · DELETE | `/api/board/{id}/take` | 게임 요청 수락(여러 명 가능) · 취소 |
 | POST | `/api/ai/remix` | 프롬프트를 학교급·교과·요청에 맞게 고침 (Gemini) |
 | POST | `/api/ai/review` | 공개 전 점검 초안: 개인정보·외부 전송·출처 (Gemini) |
 
@@ -238,6 +243,8 @@ npm run build     # 빌드 오류 확인
 | `tools` | 도구 id (`dictation-quiz` 등) | title, level, subject, desc, tool, prompt, memo, url, author, uses, remixes, badge, createdAt, thumb{kind,color}, status |
 | `faqs` | `faq-1` … | q, a, order |
 | `beta_signups` | 이메일(소문자) | email, createdAt |
+| `board` | 게시판 글 id | category, title, body, school, subject, views, comments, takers, createdAt, ownerId(응답에 넣지 않음), editTokenHash |
+| `board_replies` | 댓글·수락 id | postId, kind(comments/takers), school, subject, body, byAuthor, byAdmin, createdAt, ownerId, editTokenHash |
 
 필드를 추가·변경할 때는 **`backend/app/schemas.py`와 `seed_data.py`를 함께** 고쳐 주세요.
 

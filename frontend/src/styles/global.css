@@ -158,7 +158,7 @@ input::placeholder { color: var(--muted); }
 
 /* 흘러가는 수업 도구 */
 .marquee { overflow: hidden; padding: 8px 0 64px; }
-.marquee__track { display: flex; gap: 20px; width: max-content; padding-left: 24px; animation: marquee 70s linear infinite; }
+.marquee__track { display: flex; gap: 20px; width: max-content; padding-left: 24px; animation: marquee 95s linear infinite; }
 .marquee:hover .marquee__track { animation-play-state: paused; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .mq-card { width: 280px; flex: none; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }

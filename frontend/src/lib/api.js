@@ -1,6 +1,7 @@
 import { ASSESSMENTS } from '../constants/assessments';
 import cards from '../constants/gameCards.json';
 import { getIdToken } from '../hooks/useAuth';
+import { getAdminKey, getBoardKey } from './storage';
 
 // 백엔드(FastAPI) 호출 모음. 주소는 VITE_API_BASE_URL, 비어 있으면 같은 주소의 /api.
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
@@ -57,6 +58,14 @@ function authHeaders({ token, adminKey } = {}) {
 
 const id = (toolId) => encodeURIComponent(toolId);
 
+// 게시판은 글·댓글·수락을 브라우저 키 하나(또는 계정)로 확인합니다.
+// 비공개 글은 비밀번호를 X-Board-Password 로 함께 보냅니다. 한글도 되도록 encodeURIComponent 로 감쌉니다.
+const board = (path, { password, ...options } = {}) => {
+  const headers = authHeaders({ token: getBoardKey(), adminKey: getAdminKey() });
+  if (password) headers['X-Board-Password'] = encodeURIComponent(password);
+  return request(`/api/board${path}`, { ...options, headers, login: true });
+};
+
 // 기본 게임의 평가요소는 화면 쪽에만 있고, 한 줄 소개·인원·시간은 서버가 주지 않아도(예전 버전, 예전 DB) 항상 보이게 채웁니다.
 const withCard = (tool) => ({
   ...tool,
@@ -101,6 +110,18 @@ export const api = {
       method: 'PATCH', body: { private: isPrivate }, headers: authHeaders({ token }), login: true,
     }),
   getMyPosts: () => request('/api/users/me/posts', { login: true }),
+
+  // 게시판
+  getBoard: () => board(''),
+  getBoardPost: (postId, password) => board(`/${id(postId)}`, { password }),
+  createBoardPost: (body) => board('', { method: 'POST', body }),
+  updateBoardPost: (postId, body) => board(`/${id(postId)}`, { method: 'PUT', body }),
+  deleteBoardPost: (postId) => board(`/${id(postId)}`, { method: 'DELETE' }),
+  countBoardView: (postId) => request(`/api/board/${id(postId)}/view`, { method: 'POST' }),
+  addBoardComment: (postId, body, password) => board(`/${id(postId)}/comments`, { method: 'POST', body, password }),
+  deleteBoardComment: (postId, commentId, password) => board(`/${id(postId)}/comments/${id(commentId)}`, { method: 'DELETE', password }),
+  takeBoardPost: (postId, writer) => board(`/${id(postId)}/take`, { method: 'POST', body: writer }),
+  untakeBoardPost: (postId) => board(`/${id(postId)}/take`, { method: 'DELETE' }),
 
   // 올린 사람 프로필
   getProfile: (userId) =>

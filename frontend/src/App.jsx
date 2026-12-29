@@ -22,6 +22,9 @@ import KitPage from './kit/KitPage';
 import AiPage from './aiclass/AiPage';
 import AiPostPage from './aiclass/AiPostPage';
 import AiUploadPage from './aiclass/AiUploadPage';
+import BoardPage from './board/BoardPage';
+import BoardPostPage from './board/BoardPostPage';
+import BoardWritePage from './board/BoardWritePage';
 
 const KitTool = lazy(() => import('./kit/KitTool'));
 const CounselingJournal = lazy(() => import('./kit/CounselingJournal'));
@@ -43,6 +46,9 @@ const RecordReview = lazy(() => import('./kit/RecordReview.jsx'));
 //   /ai                AI 교육 (바이브코딩 강의 영상, 교육 자료)
 //   /ai/:id            AI 교육 글 하나 (강의가 여럿이면 /ai/:id/2 처럼 번호)
 //   /ai/new            AI 교육에 올리기 (?edit=<id> 수정)
+//   /board             게시판 (선생님들께, 운영진에게, 모두에게)
+//   /board/:id         게시판 글 하나 (댓글, 제작 수락)
+//   /board/new         게시판 글쓰기 (?to=teachers|staff|all, ?edit=<id> 수정)
 //   /upload            자료 올리기 (?edit=<id> 수정)
 //   /my                내 보관함 (저장한 도구, 내가 올린 자료)
 //   /users/:id         올린 사람 프로필 (공개한 자료 전체, /users/me 는 나)
@@ -65,6 +71,9 @@ export default function App() {
         <Route path="ai" element={<AiPage />} />
         <Route path="ai/new" element={<AiUploadPage />} />
         <Route path="ai/:id/:no?" element={<AiPostPage />} />
+        <Route path="board" element={<BoardPage />} />
+        <Route path="board/new" element={<BoardWritePage />} />
+        <Route path="board/:id" element={<BoardPostPage />} />
         <Route path="plans" element={<PlansPage />} />
         <Route path="upload" element={<UploadPage />} />
         <Route path="my" element={<MyPage />} />

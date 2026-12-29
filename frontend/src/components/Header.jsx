@@ -60,6 +60,7 @@ export default function Header() {
         <div className="gnb">
           <ClassMenu key={key} pathname={pathname} />
           <NavLink to="/ai">AI 교육</NavLink>
+          <NavLink to="/board">게시판</NavLink>
           <NavLink to="/guide">이용 방법</NavLink>
           <NavLink to="/plans">도입 안내</NavLink>
         </div>

@@ -12,6 +12,7 @@ const SECTIONS = [
         <Link to="/kit" className="gd-card"><b>수업 도우미</b><span>자리 바꾸기, 발표자 뽑기, 모둠 나누기처럼 매일 쓰는 학급 도구입니다.</span></Link>
         <Link to="/register" className="gd-card"><b>게임 등록</b><span>직접 만든 게임을 올려 다른 선생님과 나눕니다.</span></Link>
         <Link to="/ai" className="gd-card"><b>AI 교육</b><span>바이브코딩 강의 영상과 교육 자료를 보고, 직접 올려 나눕니다.</span></Link>
+        <Link to="/board" className="gd-card"><b>게시판</b><span>원하는 게임을 요청하고, 만들 수 있는 선생님이 수락합니다. 이름은 보이지 않습니다.</span></Link>
       </div>
     </>,
   },

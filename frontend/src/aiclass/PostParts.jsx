@@ -103,8 +103,9 @@ export function LessonList({ post, course, onPick }) {
 
 export function PostBody({ text }) {
   return (
-    <div className="ai-body">
-      {splitLinks(text).map((part, i) => (i % 2 ? <a key={i} href={part} target="_blank" rel="noopener noreferrer nofollow">{part}</a> : part))}
-    </div>
+    <div className="ai-body"><LinkedText text={text} /></div>
   );
 }
+
+export const LinkedText = ({ text }) => splitLinks(text).map((part, i) => (
+  i % 2 ? <a key={i} href={part} target="_blank" rel="noopener noreferrer nofollow">{part}</a> : part));

@@ -372,6 +372,77 @@ class PostCreated(PostSaved):
     editToken: str = Field(..., description="수정·삭제용 키. 이 응답에서만 한 번 내려갑니다.")
 
 
+# ---------------- 게시판 ----------------
+
+
+class BoardAuthor(BaseModel):
+    """글쓴이 표시. 이름 대신 학교급과 과목만 받습니다. (예: 초등학교 영어)"""
+
+    school: Literal["초등학교", "중학교", "고등학교"]
+    subject: Subject
+
+
+class BoardCommentInput(BoardAuthor):
+    body: Annotated[str, StringConstraints(min_length=1, max_length=1000, strip_whitespace=True)]
+
+
+class BoardPostInput(BoardAuthor):
+    category: Literal["game", "help", "site", "ai", "other", "free", "promo", "review"] = Field(
+        ..., description="게임 요청(선생님들께), 사이트 요청 · AI 교육 요청 · 기타 문의(운영진에게), 자유글(모두에게)")
+    title: Annotated[str, StringConstraints(min_length=2, max_length=60, strip_whitespace=True)]
+    body: Annotated[str, StringConstraints(min_length=2, max_length=5000, strip_whitespace=True)]
+    secret: Literal["", "body", "all"] = Field(
+        "", description="운영진에게 쓰는 글만: '' 공개, body 내용만 비공개(제목은 보임), all 제목까지 비공개")
+    password: Optional[Annotated[str, StringConstraints(min_length=4, max_length=20)]] = Field(
+        None, description="비공개 글의 비밀번호. 고칠 때 비워 두면 원래 비밀번호를 그대로 씁니다. 해시만 저장합니다")
+
+
+# 익명 게시판이라 아래 응답에 ownerId 를 넣지 않습니다. 이름이 적힌 프로필로 이어지기 때문입니다.
+
+
+class BoardPost(BaseModel):
+    # 운영진 글(공지 등)은 글쓴이 입력과 모양이 달라 BoardPostInput 의 제한을 그대로 두지 않습니다.
+    category: str = Field(..., description="game, help, site, ai, other, free, promo, review, 그리고 운영진만 쓰는 notice")
+    title: str
+    body: str
+    school: str = ""
+    subject: str = ""
+    id: str
+    createdAt: str
+    views: int = 0
+    comments: int = 0
+    takers: int = Field(0, description="만들어 보겠다고 수락한 선생님 수")
+    mine: bool = False
+    official: bool = Field(False, description="운영진 글. 학교급·과목 대신 author 로 보입니다")
+    author: str = ""
+    pinned: bool = Field(False, description="공지. 목록 맨 위에 고정")
+    hot: bool = Field(False, description="조회수·댓글 수로 고른 HOT 글. 공지 아래에 고정")
+    secret: str = Field("", description="'' 공개, body 내용만 비공개, all 제목까지 비공개")
+    locked: bool = Field(False, description="비공개 글이라 이 사람에게 내용(과 제목)을 가렸는지")
+
+
+class BoardComment(BoardCommentInput):
+    id: str
+    createdAt: str
+    byAuthor: bool = False
+    byAdmin: bool = False
+    mine: bool = False
+
+
+class BoardTaker(BoardAuthor):
+    createdAt: str
+    mine: bool = False
+
+
+class BoardDetail(BoardPost):
+    commentList: list[BoardComment] = Field(default_factory=list)
+    takerList: list[BoardTaker] = Field(default_factory=list)
+
+
+class BoardViews(BaseModel):
+    views: int
+
+
 class Profile(BaseModel):
     """올린 사람 프로필. 이름은 자료를 올릴 때 적은 이름입니다."""
 

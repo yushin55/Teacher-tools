@@ -8,6 +8,7 @@
 import sys
 
 from app import seed_data
+from app.board_seed import BOARD_POSTS
 from app.firebase import get_db
 
 
@@ -39,6 +40,15 @@ def main(force: bool) -> None:
             ref.set({"html": html})
             added += 1
     print(f"tool_html: {added}/{len(seed_data.SAMPLE_HTML)}개 저장")
+
+    # 게시판 운영진 글은 없을 때만 넣습니다(--force 여도 조회수·댓글이 쌓인 글은 덮지 않음).
+    added = 0
+    for post in BOARD_POSTS:
+        ref = db.collection("board").document(post["id"])
+        if not ref.get().exists:
+            ref.set({k: v for k, v in post.items() if k != "id"})
+            added += 1
+    print(f"board: {added}/{len(BOARD_POSTS)}개 저장")
 
 
 if __name__ == "__main__":

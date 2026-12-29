@@ -1,0 +1,94 @@
+/* 게시판 (/board). 제목줄·탭·검색은 aiclass.css 와 같이 씁니다 */
+.bd-tag { justify-self: start; align-self: start; display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.bd-tag--teachers { background: var(--surface-2); color: var(--accent-hover); }
+.bd-tag--staff { background: var(--amber-soft); color: #8a5200; }
+.bd-tag--all { background: var(--green-soft); color: #14724a; }
+
+.bd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bd-meta b { font-weight: 700; color: var(--body); }
+
+.bd-list { margin: 0; padding: 0; list-style: none; }
+.bd-list li { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 6px 20px; align-items: center; padding: 22px 4px; border-bottom: 1px solid var(--line); }
+.bd-list li > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bd-list h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 19px; line-height: 1.45; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.bd-list h2 a { min-width: 0; text-decoration: none; }
+.bd-list h2 a::after { content: ''; position: absolute; inset: 0; } /* 줄 전체를 눌러도 열립니다 */
+.bd-list li:hover h2 a { color: var(--accent); }
+.bd-count { font-size: 15px; color: var(--muted); }
+.bd-count--on { color: var(--accent); font-weight: 700; }
+
+.bd-post { gap: 40px; }
+.bd-post > * { width: 100%; max-width: 820px; }
+.bd-post article { display: flex; flex-direction: column; gap: 14px; overflow-wrap: anywhere; }
+.bd-post h1 { font-size: clamp(26px, 3vw, 34px); line-height: 1.35; letter-spacing: -.045em; }
+.bd-post h2 { font-size: 20px; letter-spacing: -.03em; }
+.bd-post__info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; }
+.bd-post__actions { display: flex; align-items: center; gap: 14px; }
+.bd-post__actions a { display: inline-flex; align-items: center; }
+
+.bd-writer { display: grid; grid-template-columns: 140px minmax(0, 220px); gap: 12px; }
+
+.bd-take { display: flex; flex-direction: column; gap: 20px; padding: 24px; border-radius: var(--radius); background: var(--bg-soft); }
+.bd-take__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
+.bd-take__head > div:first-child { flex: 1 1 320px; }
+.bd-take__head p { margin-top: 6px; font-size: 15px; line-height: 1.6; color: var(--body); }
+.bd-take__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+.bd-take__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.bd-takers { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.bd-takers li { padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); font-size: 15px; font-weight: 600; }
+.bd-takers small { margin-left: 6px; font-size: 13px; color: var(--accent); }
+
+.bd-comments { display: flex; flex-direction: column; gap: 20px; }
+.bd-comments ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-strong); }
+.bd-comments li { padding: 18px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.bd-comments li .link-btn { margin-left: auto; min-height: 24px; }
+.bd-comments .ai-body { margin-top: 8px; padding: 0; border: 0; font-size: 16px; line-height: 1.7; }
+.bd-comments form { display: flex; flex-direction: column; gap: 14px; }
+.bd-comments__send { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.ai-form.bd-form .seg { max-width: 560px; }
+.upload__form .seg.bd-to button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 11px 6px; font-size: 16px; font-weight: 700; line-height: 1.35; }
+.bd-to small { font-size: 13px; font-weight: 500; }
+.bd-form__body { display: flex; align-items: center; justify-content: space-between; }
+.bd-form__body .link-btn { min-height: 28px; }
+.bd-post article .ai-body { display: flex; flex-direction: column; gap: 4px; }
+.bd-post article .ai-body h3 { font-size: 16px; line-height: 1.6; color: var(--accent-hover); }
+.bd-post article .ai-body p + h3 { margin-top: 18px; }
+.bd-form .seg button:disabled { opacity: .45; cursor: default; }
+
+@media (max-width: 720px) {
+  .ai-filter:has(+ .bd-list) .ai-tabs { gap: 14px; }
+  .bd-list li { grid-template-columns: auto minmax(0, 1fr); padding: 18px 0; }
+  .bd-list li > div { grid-row: 2; grid-column: 1 / -1; }
+  .bd-list li > .bd-count { justify-self: end; font-size: 14px; }
+  .bd-take { padding: 20px 16px; }
+  .bd-writer { grid-template-columns: 124px minmax(0, 1fr); width: 100%; }
+}
+
+/* 공지·HOT 글: 목록 맨 위에 고정 */
+.bd-tag--notice { background: var(--ink, #1b2940); color: #fff; }
+.bd-tag--hot { background: #e8553a; color: #fff; letter-spacing: .04em; }
+.bd-list li.bd-pin--notice { background: var(--bg-soft); }
+.bd-list li.bd-pin--notice h2 { font-weight: 800; }
+.bd-list li.bd-pin--hot { background: #fff6f2; }
+.bd-list li.bd-pin { padding-left: 14px; padding-right: 14px; }
+.bd-official { color: var(--accent) !important; }
+
+/* 하위 카테고리: 큰 분류 탭 아래의 작은 칩 */
+.bd-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
+.bd-kinds button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--body); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.bd-kinds button small { color: var(--muted); font-weight: 500; }
+.bd-kinds button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+.bd-kinds button[aria-pressed="true"] small { color: #ffffffcc; }
+.bd-tag--promo { background: #fdeee6; color: #b8441f; }
+.bd-promo h2 a { color: #b8441f; }
+
+/* 비공개 글 */
+.bd-lock { margin-right: 6px; font-size: .85em; }
+.bd-locked { color: var(--muted) !important; font-weight: 600; }
+.bd-secret button { font-size: 14px; }
+.bd-secret__password { max-width: 360px; margin-top: 14px; }
+.bd-unlock { display: flex; flex-direction: column; gap: 10px; max-width: 520px; margin: 32px 0; padding: 28px; border-radius: var(--radius); background: var(--bg-soft); }
+.bd-unlock strong { font-size: 18px; }
+.bd-unlock p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--body); }
+.bd-unlock__row { display: flex; gap: 8px; }
+.bd-unlock__row input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 8px; font: inherit; }

@@ -10,11 +10,14 @@ Firestore 컬렉션
   beta_signups  베타 사전신청 (이메일, 학교, 과목, 약속한 무료 다운로드 횟수)
   inquiries     학교 도입 문의
   posts         AI 교육 글 (강의 영상 · 교육 자료). 예시 글은 app/sample_posts.py 에 있고 DB 에 넣지 않습니다
+  board         게시판 글. comments, takers, views 는 개수
+  board_replies 게시판 댓글과 제작 수락 { postId, kind: comments | takers }
 """
 
 import copy
 import json
 import sqlite3
+import threading
 from pathlib import Path
 from contextlib import closing
 from datetime import datetime, timezone
@@ -23,12 +26,17 @@ from typing import Optional, Protocol
 from uuid import uuid4
 
 from app import seed_data
+from app.board_seed import BOARD_POSTS
 from app.firebase import get_db
 from app.sample_posts import SAMPLE_POSTS
 
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+# 게시판 운영진 글도 내용은 코드가 원본입니다. 조회수·댓글 수는 저장된 값을 씁니다.
+_OFFICIAL_TEXT = {p["id"]: {k: p[k] for k in ("title", "body", "category", "author", "pinned")} for p in BOARD_POSTS}
 
 
 class Repository(Protocol):
@@ -47,6 +55,15 @@ class Repository(Protocol):
     def get_post(self, post_id: str) -> Optional[dict]: ...
     def save_post(self, post: dict) -> None: ...
     def delete_post(self, post_id: str) -> None: ...
+    def list_board(self) -> list[dict]: ...
+    def get_board_post(self, post_id: str) -> Optional[dict]: ...
+    def add_board_post(self, post: dict) -> None: ...
+    def update_board_post(self, post_id: str, patch: dict) -> None: ...
+    def delete_board_post(self, post_id: str) -> None: ...
+    def count_board_view(self, post_id: str) -> Optional[int]: ...
+    def list_board_replies(self, post_id: str) -> list[dict]: ...
+    def add_board_reply(self, reply: dict) -> None: ...
+    def delete_board_reply(self, reply: dict) -> None: ...
 
 
 class MemoryRepository:
@@ -57,6 +74,9 @@ class MemoryRepository:
         self._beta: list[dict] = []
         self._inquiries: list[dict] = []
         self._posts: dict[str, dict] = {}
+        # 운영진 글(공지·예시)은 처음부터 있습니다. 지워도 서버를 다시 켜면 돌아옵니다.
+        self._board: dict[str, dict] = {"board": {p["id"]: copy.deepcopy(p) for p in BOARD_POSTS}, "board_replies": {}}
+        self._board_lock = threading.RLock()  # 여러 명이 동시에 수락하거나 댓글을 써도 개수가 어긋나지 않게
 
     def list_tools(self) -> list[dict]:
         return list(self._tools.values())
@@ -115,6 +135,65 @@ class MemoryRepository:
     def delete_post(self, post_id: str) -> None:
         self._posts.pop(post_id, None)
 
+    # ---- 게시판 ----
+
+    def _keep(self, table: str, doc_id: str, doc: Optional[dict]) -> None:
+        """게시판 문서 하나를 저장. doc 이 None 이면 삭제."""
+        if doc is None:
+            self._board[table].pop(doc_id, None)
+        else:
+            self._board[table][doc_id] = doc
+
+    def list_board(self) -> list[dict]:
+        return list(self._board["board"].values())
+
+    def get_board_post(self, post_id: str) -> Optional[dict]:
+        return self._board["board"].get(post_id)
+
+    def add_board_post(self, post: dict) -> None:
+        with self._board_lock:
+            self._keep("board", post["id"], post)
+
+    def update_board_post(self, post_id: str, patch: dict) -> None:
+        with self._board_lock:
+            post = self.get_board_post(post_id)
+            if post:
+                self._keep("board", post_id, {**post, **patch})
+
+    def delete_board_post(self, post_id: str) -> None:
+        with self._board_lock:
+            self._keep("board", post_id, None)
+            for reply in self.list_board_replies(post_id):
+                self._keep("board_replies", reply["id"], None)
+
+    def _board_count(self, post_id: str, field: str, by: int) -> Optional[int]:
+        post = self.get_board_post(post_id)
+        if post is None:
+            return None
+        self._keep("board", post_id, {**post, field: max(0, post.get(field, 0) + by)})
+        return self.get_board_post(post_id)[field]
+
+    def count_board_view(self, post_id: str) -> Optional[int]:
+        with self._board_lock:
+            return self._board_count(post_id, "views", 1)
+
+    def list_board_replies(self, post_id: str) -> list[dict]:
+        with self._board_lock:
+            return [r for r in self._board["board_replies"].values() if r["postId"] == post_id]
+
+    def add_board_reply(self, reply: dict) -> None:
+        """이미 있는 id 거나 글이 지워졌으면 아무것도 하지 않습니다."""
+        with self._board_lock:
+            if reply["id"] not in self._board["board_replies"] and self.get_board_post(reply["postId"]):
+                self._keep("board_replies", reply["id"], reply)
+                self._board_count(reply["postId"], reply["kind"], 1)
+
+    def delete_board_reply(self, reply: dict) -> None:
+        with self._board_lock:
+            if reply["id"] in self._board["board_replies"]:
+                self._keep("board_replies", reply["id"], None)
+                self._board_count(reply["postId"], reply["kind"], -1)
+
 
 class LocalRepository(MemoryRepository):
     """기본 게임은 코드에서 읽고, 사용자가 올린 자료와 기본 게임의 조회·저장·플레이 수만 별도 저장한다."""
@@ -129,6 +208,9 @@ class LocalRepository(MemoryRepository):
             db.execute("CREATE TABLE IF NOT EXISTS contacts (kind TEXT, key TEXT, doc TEXT, PRIMARY KEY (kind, key))")
             db.execute("CREATE TABLE IF NOT EXISTS posts (id TEXT PRIMARY KEY, doc TEXT)")
             self._posts = {post_id: json.loads(doc) for post_id, doc in db.execute("SELECT id,doc FROM posts")}
+            for table, docs in self._board.items():
+                db.execute(f"CREATE TABLE IF NOT EXISTS {table} (id TEXT PRIMARY KEY, doc TEXT)")
+                docs.update({doc_id: {**json.loads(doc), **_OFFICIAL_TEXT.get(doc_id, {})} for doc_id, doc in db.execute(f"SELECT id,doc FROM {table}")})
             for tool_id, field, n in db.execute("SELECT id,field,n FROM counts"):
                 if tool_id in self._tools:
                     self._tools[tool_id][field] = n
@@ -202,6 +284,14 @@ class LocalRepository(MemoryRepository):
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("DELETE FROM posts WHERE id=?", (post_id,))
         super().delete_post(post_id)
+
+    def _keep(self, table, doc_id, doc):
+        with closing(sqlite3.connect(self.path)) as db, db:
+            if doc is None:
+                db.execute(f"DELETE FROM {table} WHERE id=?", (doc_id,))
+            else:
+                db.execute(f"INSERT OR REPLACE INTO {table} VALUES (?,?)", (doc_id, json.dumps(doc)))
+        super()._keep(table, doc_id, doc)
 
     def _contact(self, kind, key, doc):
         with closing(sqlite3.connect(self.path)) as db, db:
@@ -322,6 +412,79 @@ class FirestoreRepository:
 
     def delete_post(self, post_id: str) -> None:
         self.db.collection("posts").document(post_id).delete()
+
+    # ---- 게시판. 댓글·수락과 개수는 batch 로 함께 바꿔 동시에 눌러도 어긋나지 않습니다 ----
+
+    @staticmethod
+    def _board_doc(doc) -> dict:
+        return {**doc.to_dict(), **_OFFICIAL_TEXT.get(doc.id, {}), "id": doc.id}
+
+    def _board_ref(self, post_id: str):
+        return self.db.collection("board").document(post_id)
+
+    def list_board(self) -> list[dict]:
+        return [self._board_doc(doc) for doc in self.db.collection("board").stream()]
+
+    def get_board_post(self, post_id: str) -> Optional[dict]:
+        doc = self._board_ref(post_id).get()
+        return self._board_doc(doc) if doc.exists else None
+
+    def add_board_post(self, post: dict) -> None:
+        self._board_ref(post["id"]).set({k: v for k, v in post.items() if k != "id"})
+
+    def update_board_post(self, post_id: str, patch: dict) -> None:
+        self._board_ref(post_id).update(patch)
+
+    def _board_replies(self, post_id: str):
+        from google.cloud.firestore_v1.base_query import FieldFilter
+
+        return self.db.collection("board_replies").where(filter=FieldFilter("postId", "==", post_id)).stream()
+
+    def delete_board_post(self, post_id: str) -> None:
+        self._board_ref(post_id).delete()
+        for doc in self._board_replies(post_id):
+            doc.reference.delete()
+
+    def count_board_view(self, post_id: str) -> Optional[int]:
+        from firebase_admin import firestore
+        from google.api_core.exceptions import NotFound
+
+        try:
+            self._board_ref(post_id).update({"views": firestore.Increment(1)})
+        except NotFound:
+            return None
+        post = self.get_board_post(post_id)
+        return post["views"] if post else None
+
+    def list_board_replies(self, post_id: str) -> list[dict]:
+        return [{**doc.to_dict(), "id": doc.id} for doc in self._board_replies(post_id)]
+
+    def _board_reply_batch(self, reply: dict, by: int):
+        from firebase_admin import firestore
+
+        batch = self.db.batch()
+        batch.update(self._board_ref(reply["postId"]), {reply["kind"]: firestore.Increment(by)})
+        return batch, self.db.collection("board_replies").document(reply["id"])
+
+    def add_board_reply(self, reply: dict) -> None:
+        from google.api_core.exceptions import Conflict, NotFound
+
+        batch, ref = self._board_reply_batch(reply, 1)
+        batch.create(ref, {k: v for k, v in reply.items() if k != "id"})
+        try:
+            batch.commit()
+        except (Conflict, NotFound):  # 이미 있는 id 거나 그사이 글이 지워짐
+            pass
+
+    def delete_board_reply(self, reply: dict) -> None:
+        from google.api_core.exceptions import FailedPrecondition, NotFound
+
+        batch, ref = self._board_reply_batch(reply, -1)
+        batch.delete(ref, option=self.db.write_option(exists=True))
+        try:
+            batch.commit()
+        except (FailedPrecondition, NotFound):  # 이미 지워짐
+            pass
 
 
 @lru_cache
