@@ -27,7 +27,7 @@ function nextTurn(){
   clearInterval(timer);
   timer=setInterval(()=>{
     left--;
-    if(left<=0)return miss();
+    if(left<=0){const who=teamName(turn%teams);miss();if($('train'))flash('wrong','시간 끝',who+' 차례가 지나갔습니다',1500);return;}
     scene.tick();
   },1000);
 }
@@ -55,14 +55,15 @@ function say(word){
   else if(used.has(word))message='‘'+word+'’은(는) 이미 나온 낱말입니다.';
   else if(!common.has(word)){asked=word;message='‘'+word+'’은(는) 사전에 없습니다. 철자를 확인하세요. 맞는 낱말이면 선생님이 인정할 수 있습니다.';}
   else return link(word);
-  draw();
+  draw();flash('wrong',asked?'사전에 없어요':'다시 한번',asked?'철자를 확인하세요. 맞는 낱말이면 선생님이 인정할 수 있습니다.':message,1700);
 }
 function link(word){
   const gain=Math.min(10,word.length);
-  totals[turn%teams]+=hint?Math.ceil(gain/2):gain;
+  const got=hint?Math.ceil(gain/2):gain;
+  totals[turn%teams]+=got;
   links.push({word,name:teamName(turn%teams)});used.add(word);misses=0;turn++;
   $('word').value='';nextTurn();
-  if($('train'))scene.hook();
+  if($('train')){scene.hook();flash('right','+'+got+'점',word+(basic.has(word)?' · '+basic.get(word):''),1200);}
 }
 function miss(){
   misses++;turn++;
@@ -73,6 +74,7 @@ function miss(){
 function end(){
   clearInterval(timer);
   const best=Math.max(...totals);
-  finish(teams===1?'함께 이은 낱말 '+links.filter(l=>l.name).length+'개 · '+best+'점':totals.map((v,t)=>v===best?teamName(t):'').filter(Boolean).join(' · ')+' · '+best+'점','이어진 낱말을 함께 소리 내어 읽어 보세요.');
-  stage.querySelector('.notice').insertAdjacentHTML('afterend','<div class="train is-all">'+links.map(scene.car).join('')+'</div>');
+  finish(teams===1?'함께 이은 낱말 '+links.filter(l=>l.name).length+'개 · '+best+'점':totals.map((v,t)=>v===best?teamName(t):'').filter(Boolean).join(' · ')+' · '+best+'점','이어진 낱말을 함께 소리 내어 읽어 보세요.',()=>{
+    stage.querySelector('.notice').insertAdjacentHTML('afterend','<div class="train is-all">'+links.map(scene.car).join('')+'</div>');
+  });
 }
