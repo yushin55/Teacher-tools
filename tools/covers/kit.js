@@ -180,12 +180,14 @@ async function onlyChanged(canvas, def) {
   g.putImageData(now, 0, 0);
 }
 // def.alpha: 배경을 투명하게 · def.crop: [x, y, 너비, 높이] 만 잘라 저장
-export async function render(def, { W = def.W ?? 1280, H = def.H ?? 800, N = 96 } = {}) {
+// def.raw: 그림 파일 대신 캔버스를 그대로 돌려줌 (keep 과 함께, 다음 장을 그리기 전에 써야 함) · userData.still 인 물건은 장마다 다시 쓰므로 버리지 않음
+// keep: 영상처럼 여러 장을 이어 그릴 때 렌더러를 다시 만들지 않게 담아 두는 그릇 ({} 를 넘기면 채워 씀)
+export async function render(def, { W = def.W ?? 1280, H = def.H ?? 800, N = 96, keep } = {}) {
   srand(def.seed ?? 11);
-  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: !!def.alpha, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  const renderer = keep?.renderer ?? new THREE.WebGLRenderer({ antialias: false, alpha: !!def.alpha, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.setSize(W, H, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping;
   const scene = new THREE.Scene(); scene.background = def.alpha ? null : new THREE.Color(def.bg ?? '#0d1714');
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = def.env ?? 0.22;
+  const envMap = keep?.env ?? new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environment = envMap; if (keep) Object.assign(keep, { renderer, env: envMap }); scene.environmentIntensity = def.env ?? 0.22;
   if (def.fog) scene.fog = new THREE.Fog(def.fog[0], def.fog[1], def.fog[2]);
   [def.build()].flat(9).filter(Boolean).forEach((x) => scene.add(x));
   const cam = new THREE.PerspectiveCamera(def.fov ?? 36, W / H, 0.1, 300), eye = V(...def.eye), at = V(...def.at), focus = def.focus ? V(...def.focus) : at;
@@ -200,7 +202,7 @@ export async function render(def, { W = def.W ?? 1280, H = def.H ?? 800, N = 96 
     if (l.shadow !== false) { x.castShadow = true; x.shadow.mapSize.set(1024, 1024); x.shadow.bias = -0.002; x.shadow.normalBias = 0.03; x.shadow.camera.near = 0.15; x.shadow.autoUpdate = false; }
     scene.add(x); return [x, V(...l.at), l.size ?? 0.18];
   });
-  const RT = (w, h, type = THREE.HalfFloatType) => new THREE.WebGLRenderTarget(w, h, { type, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
+  const made = [], RT = (w, h, type = THREE.HalfFloatType) => { made.push(new THREE.WebGLRenderTarget(w, h, { type, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true })); return made.at(-1); };
   const one = RT(W, H), sum = RT(W, H, THREE.FloatType);
   const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(); qs.add(quad); quad.frustumCulled = false;
   const pass = (frag, uniforms, extra = {}) => new THREE.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 u;' + frag, ...extra });
@@ -231,5 +233,7 @@ export async function render(def, { W = def.W ?? 1280, H = def.H ?? 800, N = 96 
   let out = renderer.domElement;
   if (def.crop) { const [x, y, w, h] = def.crop; out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(renderer.domElement, -x, -y); }
   if (def.over) await onlyChanged(out, def);
-  const url = out.toDataURL('image/webp', def.quality ?? 0.86); renderer.dispose(); renderer.forceContextLoss(); return url;
+  const url = def.raw ? out : out.toDataURL('image/webp', def.quality ?? 0.86);
+  if (keep) { made.forEach((x) => x.dispose()); scene.traverse((x) => { if (!x.userData.still) x.geometry?.dispose(); x.shadow?.map?.dispose(); }); } else { renderer.dispose(); renderer.forceContextLoss(); }
+  return url;
 }
