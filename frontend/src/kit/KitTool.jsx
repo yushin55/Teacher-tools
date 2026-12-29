@@ -44,7 +44,7 @@ export default function KitTool() {
   return (
     <div className={`kt${side ? '' : ' is-wide'}`}>
       <header className="kt-bar">
-        <Link to="/kit">← 수업 도구</Link>
+        <Link to="/kit">수업 도구</Link>
         <h1>{tool.title}</h1>
         <div>
           {NEEDS_CLASS.includes(id) && <button type="button" aria-haspopup="dialog" onClick={() => setRoster(true)}>{isSample ? '우리 반 정하기' : `우리 반 ${students.length}명`}</button>}
