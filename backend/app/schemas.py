@@ -101,6 +101,7 @@ class ToolInput(BaseModel):
     levels: list[Level] = Field(default_factory=list, max_length=3)
     subjects: list[Subject] = Field(default_factory=list)
     isGame: bool = False
+    isHelper: bool = False
     standardKey: str = ""
     unit: str = Field("", max_length=70)
     objective: str = Field("", max_length=180)
@@ -141,6 +142,8 @@ class ToolInput(BaseModel):
 
     @model_validator(mode="after")
     def _need_url_or_html(self):
+        if self.isGame and self.isHelper:
+            raise ValueError("게임 교실 또는 수업 도우미 중 한 곳을 선택해 주세요.")
         self.levels = list(dict.fromkeys([self.level, *self.levels]))
         self.subjects = list(dict.fromkeys([self.subject, *self.subjects]))
         if self.standardKey:
@@ -209,6 +212,7 @@ class Lesson(BaseModel):
 
 class Tool(BaseModel):
     isGame: bool = False
+    isHelper: bool = False
     standardKey: str = ""
     unit: str = ""
     objective: str = ""
@@ -394,7 +398,11 @@ class Faq(BaseModel):
 
 
 class BetaSignup(BaseModel):
+    """베타 사전신청."""
+
     email: EmailStr
+    school: Annotated[str, StringConstraints(min_length=1, max_length=80, strip_whitespace=True)]
+    subject: Subject
 
 
 class Inquiry(BaseModel):
