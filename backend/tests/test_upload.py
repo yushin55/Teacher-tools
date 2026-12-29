@@ -53,6 +53,22 @@ def test_clean_tool_passes_check(client):
     assert review["ai"] is False
 
 
+def test_helper_library_only_lists_public_approved_helpers(client):
+    game = client.post("/api/tools", json=make_body(isGame=True))
+    helper = client.post("/api/tools", json=make_body(isHelper=True, title="학급 준비물 확인"))
+    private = client.post("/api/tools", json=make_body(isHelper=True, private=True))
+    pending = client.post("/api/tools", json=make_body(isHelper=True, sourceConfirmed=False))
+    assert game.status_code == helper.status_code == private.status_code == pending.status_code == 201
+    assert [t["id"] for t in client.get("/api/tools?is_helper=true&sort=latest").json()] == [helper.json()["tool"]["id"]]
+    assert helper.json()["tool"]["isHelper"] and not helper.json()["tool"]["isGame"]
+    assert client.post("/api/tools", json=make_body(isHelper=True, isGame=True)).status_code == 422
+
+    tool_id = helper.json()["tool"]["id"]
+    updated = client.put(f"/api/tools/{tool_id}", headers={"X-Edit-Token": helper.json()["editToken"]}, json=make_body(isHelper=False))
+    assert updated.status_code == 200
+    assert client.get("/api/tools?is_helper=true").json() == []
+
+
 def test_privacy_input_is_flagged(client):
     html = '<input type="tel" placeholder="학부모 연락처">'
     review = client.post("/api/tools/check", json=make_body(html=html)).json()
