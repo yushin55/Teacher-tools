@@ -60,7 +60,7 @@ const SECTIONS = [
     id: 'after', title: '수락된 뒤, 내 게임은 이렇게 쓰입니다',
     children: <>
       <div className="gd-cards">
-        <div className="gd-card"><b>게임 수업 자료실에 올라갑니다</b><span>‘개인 공유 게임’과 내가 고른 학교급·교과 목록에 함께 보입니다.</span></div>
+        <div className="gd-card"><b>게임 교실에 올라갑니다</b><span>‘개인 공유 게임’과 내가 고른 학교급·교과 목록에 함께 보입니다.</span></div>
         <div className="gd-card"><b>다른 선생님이 교실에서 실행합니다</b><span>상세 화면의 ‘게임 입장’으로 바로 열어 전자칠판에 띄웁니다. 설치나 가입이 필요 없습니다.</span></div>
         <div className="gd-card"><b>저장하고 나눕니다</b><span>선생님들이 내 보관함에 저장하고, 공유 링크로 동료에게 전합니다. 저장 수가 카드에 표시됩니다.</span></div>
         <div className="gd-card"><b>내 이름이 함께 보입니다</b><span>카드와 상세 화면에 만든 사람이 표시되고, 누르면 내가 공개한 자료를 모은 프로필로 갑니다.</span></div>
