@@ -62,15 +62,17 @@ def laps(players):
 class ChainMatch(Match):
     def reset(self):
         super().reset()
-        self.total = laps(len(self.players))
+        self.total = laps(len(self.players)) + len(self.quiz)
         self.links, self.used = [], set()
         self.order, self.turn, self.misses = [], 0, 0
         self.asked, self.hint = "", None
 
     def begin(self):
+        if self.in_quiz:
+            return super().begin()
         self.phase = "play"
         self.order = random.sample(list(self.players), len(self.players))
-        self.total = laps(len(self.order))
+        self.total = laps(len(self.order)) + len(self.quiz)
         self.index = 1
         self.open_with(opener(self.used))
         self.next_clock()
@@ -94,7 +96,7 @@ class ChainMatch(Match):
 
     def tick(self):
         """시간이 다 되면 차례를 넘긴다. 화면이 상태를 물을 때마다 확인한다."""
-        if self.phase == "play" and time.monotonic() >= self.deadline:
+        if self.phase == "play" and not self.in_quiz and time.monotonic() >= self.deadline:
             self.miss()
 
     def miss(self):
@@ -102,21 +104,32 @@ class ChainMatch(Match):
         self.keep(self.current, None)
         self.misses += 1
         # 같은 글자에서 두 번 이어서 막히면 새 낱말로 시작한다.
-        if self.misses >= min(2, len(self.order)) and self.turn + 1 < self.total * len(self.order):
+        if self.misses >= min(2, len(self.order)) and self.turn + 1 < (self.total - len(self.quiz)) * len(self.order):
             self.open_with(opener(self.used))
         self.advance()
 
     def advance(self):
         self.turn += 1
-        if self.turn >= self.total * len(self.order):
+        if self.turn >= (self.total - len(self.quiz)) * len(self.order):
             self.finish()
         else:
             self.index = self.turn // len(self.order) + 1
             self.next_clock()
 
     def finish(self):
-        self.phase = "final"
         self.asked, self.hint = "", None
+        if self.quiz:
+            # 다음 문제의 기록이 모두 같은 위치에 오도록 진행 중이던 바퀴를 맞춘다.
+            completed = max((len(rows) for rows in self.history.values()), default=0)
+            for token in self.players:
+                rows = self.history.setdefault(token, [])
+                rows.extend([None] * (completed - len(rows)))
+            self.log = [{"question": "영어 끝말잇기", "result": "참가자별 낱말 기록을 확인하세요."}
+                        for _ in range(completed)]
+            self.index = self.total - len(self.quiz)
+            super().begin()
+        else:
+            self.phase = "final"
 
     def link(self, word):
         token = self.current
@@ -133,7 +146,7 @@ class ChainMatch(Match):
 
     def play(self, token, turn, action, word):
         self.tick()
-        require(self.phase == "play" and turn == self.turn, "차례가 넘어갔습니다.")
+        require(self.phase == "play" and not self.in_quiz and turn == self.turn, "차례가 넘어갔습니다.")
         require(token == self.current, "아직 내 차례가 아닙니다.")
         if action == "pass":
             self.miss()
@@ -151,10 +164,14 @@ class ChainMatch(Match):
             self.link(word)
 
     def submit(self, token, index, picks):
+        if self.in_quiz:
+            return super().submit(token, index, picks)
         require(False, "이 게임은 낱말을 적어서 참여합니다.")
 
     def control(self, action, index, phase):
         self.tick()
+        if self.in_quiz:
+            return super().control(action, index, phase)
         if action in ("accept", "skip", "finish", "extend") and self.phase == "play":
             require(phase == "play" and index == self.index, "화면을 갱신한 뒤 다시 시도하세요.")
             if action == "accept":
@@ -173,10 +190,12 @@ class ChainMatch(Match):
     def view(self, token):
         self.tick()
         data = super().view(token)
+        if self.in_quiz and self.phase != "final":
+            return data
         words = len(self.links)
         data["problem"] = {"chain": self.links if self.phase == "final" else self.links[-SHOWN:], "count": words}
         if self.phase == "play":
-            data["problem"].update(letter=self.letter, turn=self.turn, hint=self.hint,
+            data["problem"].update(laps=self.total - len(self.quiz), letter=self.letter, turn=self.turn, hint=self.hint,
                                    now=self.players[self.current]["name"], mine=token == self.current,
                                    next=self.players[self.order[(self.turn+1) % len(self.order)]]["name"],
                                    asked=self.asked if token == self.owner else "")
