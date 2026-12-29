@@ -10,7 +10,7 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import admin, ai, arena, beta, faqs, links, textbook, tools, users
+from app.routers import admin, ai, arena, beta, faqs, inquiries, links, posts, textbook, tools, users
 from app.services.repository import FirestoreRepository, Repository, get_repository
 
 logging.basicConfig(level=logging.INFO)
@@ -35,9 +35,11 @@ app.include_router(tools.router)
 app.include_router(arena.router)
 app.include_router(faqs.router)
 app.include_router(beta.router)
+app.include_router(inquiries.router)
 app.include_router(ai.router)
 app.include_router(admin.router)
 app.include_router(links.router)
+app.include_router(posts.router)
 app.include_router(textbook.router)
 app.include_router(users.router)
 
