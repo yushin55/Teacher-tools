@@ -191,10 +191,10 @@ export default function Seats() {
 
 // 지키지 못한 조건 하나 → [무엇이 깨졌는지, 왜 그랬고 무엇을 고치면 되는지]
 function explain(b, nameOf) {
-  const two = b.ids.map(nameOf).join(' · ');
+  const two = b.ids.map(nameOf).join(', ');
   const end = two.charCodeAt(two.length - 1) - 0xac00, ga = end < 0 || end > 11171 ? '이(가)' : end % 28 ? '이' : '가';
   const head = b.kind === 'apart' ? `${two}${ga} 붙어 앉았어요.` : b.kind === 'front' ? `${two}${ga} 앞줄에 못 앉았어요.` : `${two}${ga} 또 짝이 됐어요.`;
-  const who = b.who.map(nameOf).join(' · ');
+  const who = b.who.map(nameOf).join(', ');
   const what = b.kind === 'apart' ? '떼어 놓을' : b.kind === 'front' ? '앞줄에 둘' : '짝을 바꿀';
   const why = {
     pinned: b.kind === 'front'
