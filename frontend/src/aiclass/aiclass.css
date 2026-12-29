@@ -1,0 +1,109 @@
+/* AI 교육 (/ai): 강의 영상과 교육 자료 */
+.page.ai { gap: 0; }
+.ai-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 18px 32px; }
+.ai-head h1 { font-size: 34px; letter-spacing: -.05em; }
+.ai-head p { margin-top: 8px; font-size: 16px; line-height: 1.6; color: var(--body); }
+
+.ai-filter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; margin-top: 30px; border-bottom: 1px solid var(--line-strong); }
+.ai-tabs { display: flex; gap: 26px; }
+.ai-tabs button { min-height: 52px; margin-bottom: -1px; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; }
+.ai-tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); font-weight: 700; }
+.ai-tabs small { margin-left: 5px; font-size: 14px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ai-filter .search { flex: 0 1 320px; margin-bottom: 8px; border: 1px solid var(--line-strong); }
+.ai-filter .search input { height: 42px; }
+.ai > .empty { margin-top: 28px; }
+
+/* 목록: 왼쪽에 그림, 오른쪽에 글 */
+.ai-list { margin: 0; padding: 0; list-style: none; }
+.ai-row { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 32px; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--line); }
+.ai-row > div { display: flex; flex-direction: column; gap: 10px; overflow-wrap: anywhere; }
+.ai-row h2 { font-size: 23px; line-height: 1.4; letter-spacing: -.04em; text-wrap: balance; }
+.ai-row > a, .ai-row h2 a, .ai-open { text-decoration: none; }
+.ai-row p { max-width: 60ch; font-size: 16px; line-height: 1.7; color: var(--body); }
+.ai-row:has(a:hover) h2 a { color: var(--accent); }
+.ai-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--muted); }
+.ai-meta b { font-weight: 700; color: var(--accent); }
+.ai-meta time { font-variant-numeric: tabular-nums; }
+
+/* 대표 그림. 문서는 첫 장을 종이처럼 놓습니다 */
+.ai-cover { position: relative; display: flex; justify-content: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: #d5e2f0; container-type: inline-size; text-align: left; }
+.ai-cover img { width: 58%; height: auto; align-self: flex-start; margin-top: 7%; object-fit: cover; object-position: top; background: #fff; box-shadow: 0 1px 0 1px #b4c6da; }
+.ai-cover--photo img { width: 100%; height: 100%; margin: 0; background: none; box-shadow: none; object-position: center; }
+.ai-cover__text { display: flex; flex-direction: column; gap: 3cqi; width: 58%; margin-top: 7%; padding: 5cqi; background: #fff; box-shadow: 0 1px 0 1px #b4c6da; color: var(--ink); font-size: 3.6cqi; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.ai-cover__text b { font-size: 6.2cqi; line-height: 1.3; letter-spacing: -.04em; }
+.ai-cover__text span { color: var(--body); }
+.ai-cover--video .ai-cover__text { width: 100%; margin: 0; padding: 8cqi; background: #1262c4; color: #fff; box-shadow: none; }
+.ai-cover--video .ai-cover__text b { font-size: 9cqi; }
+.ai-cover__play { position: absolute; left: 14px; bottom: 14px; width: clamp(24px, 14cqi, 48px); height: auto; }
+
+/* 글 하나 */
+.ai-post { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 56px; align-items: start; }
+.ai-post article { display: flex; flex-direction: column; gap: 16px; min-width: 0; overflow-wrap: anywhere; }
+.ai-post h1 { margin-top: 10px; font-size: clamp(26px, 3vw, 36px); line-height: 1.32; letter-spacing: -.045em; text-wrap: balance; }
+.ai-post__desc { font-size: 18px; line-height: 1.75; color: var(--body); }
+.ai-post__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ai-post__actions .status:empty { display: none; }
+.ai-player { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: #0f2540; }
+.ai-player > * { display: block; width: 100%; height: 100%; border: 0; }
+.ai-player:has(video) { background: none; }
+
+/* 강의가 여럿인 글: 영상 옆에 강의 목록 */
+.ai-post:has(.ai-lesson) { grid-template-columns: minmax(0, 1fr) 320px; gap: 36px 40px; }
+.ai-lesson { min-width: 0; }
+.ai-lesson__move { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.ai-lesson__move .btn--dark { margin-left: auto; }
+.ai-lessons h2 { padding-bottom: 14px; border-bottom: 1px solid var(--line-strong); font-size: 18px; line-height: 1.45; letter-spacing: -.03em; text-wrap: balance; }
+.ai-lessons ol { margin: 0; padding: 0; list-style: none; }
+.ai-lessons li { border-bottom: 1px solid var(--line); }
+.ai-lessons a { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 15px 10px; font-size: 16px; line-height: 1.5; text-decoration: none; }
+.ai-lessons a > span { color: var(--accent); font-weight: 700; }
+.ai-lessons strong { font-weight: 600; letter-spacing: -.02em; }
+.ai-lessons small { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ai-lessons a:not([aria-current]):hover strong { color: var(--accent); }
+.ai-lessons a[aria-current] { background: var(--accent); }
+.ai-lessons a[aria-current] > * { color: #fff; }
+.ai-lessons a[aria-current] strong { font-weight: 750; }
+.ai-player { position: relative; }
+.ai-player .ai-next { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; background: #0f2540; color: #fff; text-align: center; }
+.ai-next span { font-size: 16px; color: #bcd6f6; }
+.ai-next strong { font-size: clamp(22px, 3.4vw, 36px); line-height: 1.3; letter-spacing: -.045em; }
+.ai-next div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+
+.ai-open { display: block; }
+.ai-open .ai-cover { aspect-ratio: 16 / 8; }
+.ai-body { margin-top: 14px; padding-top: 26px; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.85; color: var(--ink); white-space: pre-line; }
+.ai-body a { color: var(--accent); }
+.ai-post aside h2 { padding-bottom: 12px; border-bottom: 1px solid var(--line-strong); font-size: 17px; letter-spacing: -.03em; }
+.ai-post aside ul { margin: 0; padding: 0; list-style: none; }
+.ai-post aside li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.ai-post aside strong { display: block; margin: 12px 0 6px; font-size: 16px; line-height: 1.45; letter-spacing: -.03em; }
+.ai-post aside a { text-decoration: none; }
+.ai-post aside a:hover strong { color: var(--accent); }
+.ai-post aside .ai-meta { font-size: 13px; }
+
+.ai-form { width: 100%; max-width: 760px; }
+.ai-form .seg { max-width: 360px; }
+.my-item__thumb .ai-cover { border-radius: 0; }
+
+@media (max-width: 960px) {
+  .ai-post, .ai-post:has(.ai-lesson) { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .ai-post:has(.ai-lesson) { gap: 32px; }
+  .ai-row { grid-template-columns: 260px minmax(0, 1fr); gap: 24px; }
+  .ai-post aside li { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .ai-post aside a { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: center; }
+  .ai-post aside strong { margin: 0; }
+  .ai-post aside .ai-meta { margin-top: 8px; }
+}
+@media (max-width: 620px) {
+  .ai-head h1 { font-size: 28px; }
+  .ai-head .btn { width: 100%; }
+  .ai-filter { margin-top: 22px; gap: 10px; border: 0; }
+  .ai-tabs { width: 100%; gap: 20px; border-bottom: 1px solid var(--line-strong); }
+  .ai-tabs button { font-size: 16px; }
+  .ai-filter .search { flex: 1 0 100%; }
+  .ai-row { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 22px 0; }
+  .ai-row h2 { font-size: 20px; }
+  .ai-post__actions .btn { flex: 1 1 100%; }
+  .ai-lesson__move .btn { flex: 1; }
+  .ai-lesson__move span { display: none; }
+}
