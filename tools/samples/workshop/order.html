@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 역사 순서 놓기</title>
+<!-- 게임 공방 2강의 게임. 카드를 누르고 칸을 누릅니다. ?drag 를 붙이면 고치기 전(끌어다 놓기) 안내가 나옵니다 -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; height: 100vh; display: grid; grid-template-rows: 14vh 40vh 1fr 15vh; overflow: hidden; color: #3a2415; letter-spacing: -.045em; word-break: keep-all; background: #47211f; }
+  h1 { align-self: center; padding: 0 3vw; font-size: 6.6vh; font-weight: 750; color: #f4e3c4; }
+  #line { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.1vw; padding: 5vh 5vw 9vh; background: #f1dfb9; }
+  #line::before, #line::after { content: ''; position: absolute; top: -2.4vh; bottom: -2.4vh; width: 2.6vw; background: #7c4a25; border-radius: 1vh; } #line::before { left: 0; } #line::after { right: 0; }
+  .slot { position: relative; padding: 0; border: .7vh dashed #b08d5b; border-radius: 1.2vh; background: none; font: inherit; }
+  .slot::after { content: attr(data-year); position: absolute; left: 0; right: 0; top: 100%; padding-top: 1vh; font-size: 5.6vh; font-weight: 800; color: #1f6b4d; }
+  .slot.aim { border-color: #c4321f; background: #fff4d8; }
+  #tray { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.1vw; padding: 3vh 5vw 0; align-content: start; }
+  .card { width: 100%; height: 25vh; padding: 0 .4vw; border: 0; border-radius: 1vh; font: inherit; font-size: 6.4vh; line-height: 1.18; font-weight: 800; color: #fff6e2; background: #23405f; box-shadow: 0 .8vh 0 #0005; text-wrap: balance; transition: background .2s, translate .2s; }
+  .slot .card { position: absolute; inset: 0; height: 100%; box-shadow: none; }
+  .card.pick { background: #c4321f; translate: 0 -1.4vh; } .card.good { background: #1f6b4d; } .card.bad { background: #8f8577; }
+  .home { height: 25vh; }
+  footer { display: flex; align-items: center; justify-content: space-between; padding: 0 5vw 2.4vh; font-size: 5vh; font-weight: 650; color: #e8cfa8; }
+  footer button { height: 10.6vh; padding: 0 3.4vw; border: 0; border-radius: 1vh; font: inherit; font-size: 6vh; font-weight: 850; color: #3a2415; background: #f2c14e; } footer button:disabled { opacity: .3; }
+</style>
+</head>
+<body>
+<h1>오래된 일부터 차례대로 놓으세요</h1>
+<div id="line"></div><div id="tray"></div>
+<footer><span id="say"></span><button id="check" disabled>확인</button></footer>
+<script>
+  const EVENTS = [['고려 건국', 918], ['훈민정음 반포', 1446], ['임진왜란', 1592], ['3·1 운동', 1919], ['대한민국 정부 수립', 1948]];
+  const $ = (id) => document.getElementById(id), HOW = location.search.includes('drag') ? '카드를 끌어다 칸에 놓으세요' : '카드를 누르고, 놓을 칸을 누르세요';
+  const slots = EVENTS.map(() => { const b = document.createElement('button'); b.className = 'slot'; b.setAttribute('aria-label', '빈칸'); b.onclick = () => drop(b); $('line').append(b); return b; });
+  const cards = [3, 0, 4, 2, 1].map((i) => { const home = document.createElement('div'), b = document.createElement('button'); home.className = 'home'; b.className = 'card'; b.textContent = EVENTS[i][0]; b.dataset.i = i; b.home = home; b.onclick = (e) => { e.stopPropagation(); pick(b); }; home.append(b); $('tray').append(home); return b; });
+  const game = window.game = { held: null, slots, card: (i) => cards.find((c) => +c.dataset.i === i), put(i, n) { slots[n].append(game.card(i)); ready(); }, check };
+  function pick(b) { if (b.classList.contains('good')) return; if (b.parentNode !== b.home) { b.home.append(b); ready(); } cards.forEach((c) => c.classList.toggle('pick', c === b)); slots.forEach((s) => s.classList.toggle('aim', !s.firstChild)); game.held = b; $('say').textContent = '놓을 칸을 누르세요'; }
+  function drop(s) { if (!game.held || s.firstChild) return; s.append(game.held); game.held = null; ready(); }
+  function ready() { cards.forEach((c) => c.classList.remove('pick')); slots.forEach((s) => s.classList.remove('aim')); $('check').disabled = slots.some((s) => !s.firstChild); $('say').textContent = $('check').disabled ? HOW : '다 놓았으면 확인을 누르세요'; }
+  function check() {
+    let good = 0; slots.forEach((s, n) => { const c = s.firstChild, ok = +c.dataset.i === n; c.classList.add(ok ? 'good' : 'bad'); if (ok) { good++; s.dataset.year = EVENTS[n][1] + '년'; } });
+    $('check').disabled = true; $('say').textContent = good === 5 ? '모두 맞았어요!' : `${good}장 맞았어요. ${5 - good}장은 다시 놓아 보세요`;
+    if (good < 5) setTimeout(() => { slots.forEach((s) => { const c = s.firstChild; if (c?.classList.contains('bad')) { c.classList.remove('bad'); c.home.append(c); } }); }, 1500);
+  }
+  $('check').onclick = check; ready();
+</script>
+</body>
+</html>
