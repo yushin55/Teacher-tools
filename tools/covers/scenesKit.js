@@ -124,4 +124,41 @@ export const scenes = {
         person({ shirt: '#ffc83a', pants: '#5a3a8a', hair: '#2a1a14', style: 'spiky', mood: 'joy', skin: '#f0bd93', left: [0.32, 2.5, 0.3], right: [-0.32, 2.5, 0.3] }, [0, top(3), 1.25], [0, 0, 0], 1.0), person({ shirt: '#f0503c', hair: '#6b3a1e', style: 'tails', mood: 'joy', skin: '#c08258', left: [0.55, 1.5, 0.5], right: [-0.6, 2.35, 0.25], look: [0.4, 0.2] }, [-2.55, top(2), 1.3], [0, 0.2, 0], 1.0), person({ shirt: '#3a86e0', hair: '#1d1716', style: 'bob', mood: 'wow', skin: '#f5cba6', left: [0.6, 2.3, 0.25], right: [-0.55, 1.5, 0.5], look: [-0.5, 0.3] }, [2.55, top(1), 1.4], [0, -0.2, 0], 1.0), bits(56, [0, 4], [1.6, 5.2])];
     },
   },
+  counseling: {
+    ...day, eye: [0.1, 3.3, 9.1], at: [0, 1.85, 0.6], fov: 37, focus: [0, 1.6, 2], bg: '#a2cbbc',
+    build() {
+      const page = (x, r) => card((g, w, h) => {
+        g.fillStyle = '#3f8f79'; g.fillRect(w * 0.18, h * 0.18, w * 0.54, h * 0.08);
+        g.fillStyle = '#b0c6bd';
+        for (const y of [0.36, 0.5, 0.64, 0.78]) g.fillRect(w * 0.18, h * y, w * 0.64, h * 0.018);
+      }, { w: 1.12, h: 1.45, bg: '#fff5df', back: '#3f8f79' }, [x, 1.83, 2.15], r);
+      const notebook = [page(-0.56, [-0.32, 0.03, -0.11]), page(0.56, [-0.32, -0.03, 0.11]),
+        box(0.09, 1.41, 0.1, '#338575', [0, 1.83, 2.15], [-0.32, 0, 0])];
+      return [classroom('#a2cbbc', '#d6a984'), desk([0, 0, 1.78], [0, 0, 0], 1.25), notebook,
+        person({ shirt: '#4b728e', style: 'bun', glasses: true, left: [0.84, 1.24, 0.34], look: [0.48, 0] }, [-1.8, 0, 1.32], [0, 0.36, 0], 1.05),
+        person({ shirt: '#efa955', style: 'bob', right: [-0.75, 1.28, 0.48], look: [-0.45, 0] }, [1.82, 0, 1.46], [0, -0.33, 0], 0.95)];
+    },
+  },
+  'record-review': {
+    ...day, eye: [0.25, 2.45, 9.5], at: [0, 2.25, 0.5], fov: 38, focus: [0, 2.2, 1.6], bg: '#b4c8ed',
+    build() {
+      const sheet = (verified, x, tilt) => card((g, w, h) => {
+        const accent = verified ? '#287f63' : '#a96643';
+        g.fillStyle = accent; g.fillRect(w * 0.15, h * 0.16, w * 0.5, h * 0.08);
+        for (const y of [0.36, 0.52, 0.68]) {
+          g.fillStyle = '#a8b4ca'; g.fillRect(w * 0.36, h * y, w * 0.45, h * 0.035);
+          g.strokeStyle = accent; g.lineWidth = w * 0.025; g.beginPath();
+          g.moveTo(w * 0.17, h * (y + 0.01));
+          if (verified) { g.lineTo(w * 0.21, h * (y + 0.04)); g.lineTo(w * 0.29, h * (y - 0.03)); }
+          else g.lineTo(w * 0.27, h * (y + 0.01));
+          g.stroke();
+        }
+      }, { w: 1.87, h: 2.43, bg: '#fbf6ed', back: '#506ca9' }, [x, 2.18, 1.8], [0.03, 0, tilt]);
+      const magnifier = group([ring(0.47, 0.055, '#244176', [0, 0, 0]),
+        box(0.13, 0.68, 0.13, '#244176', [0, -0.72, 0], [0, 0, 0], 0.06)], [1.03, 1.86, 2.37], [0, 0, 0.55]);
+      return [classroom('#b4c8ed', '#bca7af'), desk([-0.38, 0, 1.45], [0, 0, 0], 1.1), sheet(false, -1.36, 0.14),
+        sheet(true, 0.79, -0.09), magnifier,
+        person({ shirt: '#536caa', style: 'short', glasses: true, left: [0.55, 1.2, 0.36], right: [-0.8, 1.48, 0.19], look: [-0.55, 0.15] }, [2.75, 0, 1.62], [0, -0.28, 0], 1.0)];
+    },
+  },
 };
