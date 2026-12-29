@@ -67,6 +67,7 @@ const withCard = (tool) => ({
 export const api = {
   // 수업 도구
   getTools: () => request('/api/tools').then((tools) => tools.map(withCard)),
+  getHelpers: () => request('/api/tools?is_helper=true&sort=latest'),
   getTool: (toolId, auth) => request(`/api/tools/${id(toolId)}`, { headers: authHeaders(auth), login: true }).then(withCard),
   getToolWorksheet: (toolId, auth) => request(`/api/tools/${id(toolId)}/worksheet`, { headers: authHeaders(auth), login: true }),
   getToolHtml: (toolId, auth) => request(`/api/tools/${id(toolId)}/html`, { headers: authHeaders(auth), login: true }),
@@ -115,7 +116,7 @@ export const api = {
 
   // 기타
   getFaqs: () => request('/api/faqs'),
-  joinBeta: (email) => request('/api/beta', { method: 'POST', body: { email } }),
+  joinBeta: (body) => request('/api/beta', { method: 'POST', body }),
   sendInquiry: (body) => request('/api/inquiries', { method: 'POST', body }),
 
   // 운영자 (kind: 게임·자료는 tools, AI 교육 글은 posts)
