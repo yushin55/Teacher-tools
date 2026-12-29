@@ -1,0 +1,104 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>예시 강의 영상</title>
+<!-- 장면마다 play(이름, [자막 시각(초)…]) 로 재생합니다. make.mjs 가 화면을 녹화합니다. -->
+<link rel="stylesheet" href="/play.css">
+<style>
+.scene{position:absolute;inset:0;display:none}.scene.on{display:block}
+/* 첫 장면, 끝 장면 */
+#title,#end{background:#1262c4;color:#fff}
+#title h1{position:absolute;left:64px;top:104px;font-size:92px;line-height:1.14;font-weight:850;letter-spacing:-.055em}
+#title p{position:absolute;left:68px;top:440px;font-size:32px;font-weight:600;color:#d5e6fb}
+#end ol{position:absolute;left:64px;top:66px;padding:0;list-style:none;font-size:66px;line-height:1.46;font-weight:800;letter-spacing:-.05em}
+#end li{opacity:.28;transition:opacity .3s}#end li.on{opacity:1}
+#end p{position:absolute;left:68px;bottom:18px;font-size:19px;font-weight:550;color:#bcd6f6}
+/* 도구 두 개 */
+.tool{position:absolute;left:40px;width:890px;height:204px;padding:30px 36px;background:#fff;border:2px solid #b9c8dc;opacity:.3;transition:opacity .35s}.tool.on{opacity:1}
+.tool b{display:block;font-size:54px;font-weight:850;letter-spacing:-.045em}.tool span{display:block;margin-top:10px;font-size:32px;font-weight:600;color:#44546d}
+.tool em{position:absolute;right:36px;top:42px;font-size:28px;font-style:normal;font-weight:750;color:#1262c4;opacity:0;transition:opacity .3s}.tool em.on{opacity:1}
+#tools p{position:absolute;left:76px;top:480px;font-size:28px;font-weight:650;color:#44546d;opacity:0;transition:opacity .3s}#tools p.on{opacity:1}
+.desk{position:absolute;inset:0;background:#2f74c0;opacity:0;transition:opacity .25s}.desk.on{opacity:1}
+.desk div{position:absolute;left:370px;top:150px;width:260px;text-align:center;font-size:32px;font-weight:700;color:#fff;transform:scale(.4);opacity:0;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .15s}.desk div.on{transform:none;opacity:1}.desk svg{display:block;margin:0 auto 14px}
+/* 대화창 */
+.talk{padding:0 0 22px}.talk>p{flex:1;margin:0;padding:24px 30px;white-space:pre-line;font-size:29px;line-height:1.56;font-weight:560}
+.talk .old{flex:none;padding:18px 30px 14px;font-size:22px;line-height:1.5;color:#8292aa;border-bottom:2px solid #dbe4ef}
+.talk>span{align-self:flex-end;margin-right:26px;padding:11px 26px;font-size:23px;font-weight:750;color:#fff;background:#1262c4;border-radius:6px}
+</style>
+<body>
+<div id="steps"><span>1 준비하기</span><span>2 연결하기</span><span>3 부탁하기</span><span>4 해 보고 고치기</span><span>5 올리기</span></div>
+<div id="view">
+  <section class="scene" id="title"><h1>말로 만든 게임,<br>쌤메이드에<br>올리기까지</h1><p>쌤냥이의 바이브코딩 첫걸음</p></section>
+  <section class="scene" id="tools"><div class="tool" style="top:26px"><b>VS Code</b><span>파일을 펼쳐 놓는 책상</span><em>무료</em></div><div class="tool" style="top:250px"><b>Claude Code</b><span>말로 부탁하면 파일을 만들어 주는 조수</span><em>유료 요금제</em></div><p>ChatGPT를 쓴다면 Claude Code 대신 Codex</p></section>
+  <section class="scene" id="install"><div class="win shot"><div class="cam"></div></div></section>
+  <section class="scene" id="connect"><div class="win shot"><div class="cam"></div></div></section>
+  <section class="scene" id="ask"><div class="win talk"><b>Claude Code 대화창</b><p></p><span>보내기</span></div></section>
+  <section class="scene" id="make"><div class="win shot"><div class="cam"></div></div></section>
+  <section class="scene" id="play1"><div class="win"><b>구구단.html</b><iframe data-src="game1.html"></iframe></div></section>
+  <section class="scene" id="fix"><div class="win talk"><b>Claude Code 대화창</b><div class="old">초등 3학년이 전자칠판에서 하는 구구단 게임을 만들어 줘. …</div><p></p><span>보내기</span></div></section>
+  <section class="scene" id="play2"><div class="win"><b>구구단.html</b><iframe data-src="game2.html"></iframe></div></section>
+  <section class="scene" id="upload"><div class="win shot"><div class="cam"></div></div></section>
+  <section class="scene" id="end"><ol><li>연결하고</li><li>부탁하고</li><li>해 보고</li><li>고치고</li><li>올리기</li></ol><p>목소리는 AI 음성입니다 (Supertonic 3)</p></section>
+</div>
+<script type="module">
+import SCENES from './lines.mjs'; import { $, $$, at, away, hit, point, screen as cam, sleep, span, stage, type } from './play.mjs';
+const screen = (scene) => cam($(`#${scene} .cam`));
+const board = (scene) => $(`#${scene} iframe`).contentDocument;
+function pick(doc, right) {
+  const [a, b] = $('#question', doc).textContent.match(/\d+/g).map(Number);
+  return $$('.choices button', doc).find((e) => (Number(e.textContent) === a * b) === right);
+}
+async function choose(scene, right) { const e = pick(board(scene), right); await point(e); hit(); await sleep(120); e.click(); }
+
+const SIGNIN = [65, 190, 205, 58], CHAT = [864, 537, 90, 19];
+
+const acts = {
+  async title() {},
+  async tools() {
+    const [a, b] = $$('#tools .tool'); await at(0, span(0) * .35); a.classList.add('on'); await at(0, span(0) * .55); b.classList.add('on'); await at(1); b.classList.remove('on');
+    await at(1, span(1) * .66); $('em', a).classList.add('on'); await at(2, -150); a.classList.remove('on'); b.classList.add('on'); await at(3); a.classList.add('on'); $('em', b).classList.add('on'); await at(3, span(3) * .42); $('#tools p').classList.add('on');
+  },
+  async install() {
+    const s = screen('install'); s.show('vs-site'); await at(0, 700); s.ring('get'); s.zoom([600, 0, 400, 225], 1.7); await sleep(900); await s.tap('get');
+    await at(1, -200); s.away(); s.zoom(); const desk = document.createElement('div'); desk.className = 'desk';
+    desk.innerHTML = '<div><svg width="170" height="132" viewBox="0 0 170 132"><path d="M6 20q0-12 12-12h42l16 18h76q12 0 12 12v76q0 12-12 12H18q-12 0-12-12z" fill="#f3b63f"/><path d="M6 48h158v66q0 12-12 12H18q-12 0-12-12z" fill="#ffd36e"/></svg>구구단 게임</div>'; s.cam.append(desk); await sleep(30); desk.classList.add('on');
+    await at(1, span(1) * .3); desk.firstChild.classList.add('on'); await at(2, -150); s.show('vs-open'); desk.classList.remove('on');
+    await at(2, 600); s.zoom('open', 1.9); await sleep(850); s.ring('open'); await at(2, span(2) * .42); await s.tap('open');
+    await at(3, -100); s.show('vs-trust'); s.zoom([250, 110, 500, 340], 1.5); await at(3, 1300); s.ring('yes'); await s.tap('yes'); await sleep(500); s.away(); s.show('vs-folder'); s.zoom();
+  },
+  async connect() {
+    const s = screen('connect'); s.show('vs-folder'); await at(0, span(0) * .3); s.zoom([0, 90, 300, 300], 2); await sleep(850); s.ring('ext', 2); await at(0, span(0) * .68); await s.tap('ext');
+    await at(1, -200); s.away(); s.show('vs-search'); s.zoom([40, 50, 260, 254], 2.15); await at(1, span(1) * .5); s.ring('others', 0);
+    await at(2, 0); s.clear(); s.ring('maker', 3); await at(2, span(2) * .55); await s.tap('install');
+    await at(3, -100); s.show('vs-install'); s.zoom([275, 140, 450, 280], 1.6); await at(3, span(3) * .55); s.ring([318, 263, 186, 20], 5); await at(3, span(3) * .78); await s.tap('go');
+    await at(4, -100); s.away(); s.show('vs-ready'); s.zoom([0, 130, 300, 300], 2); await at(4, 700); s.ring('icon', 2); await at(4, span(4) * .55); await s.tap('icon'); await sleep(200); s.show('vs-login'); s.zoom([40, 60, 260, 330], 2);
+    await at(5, 300); s.ring(SIGNIN, 5); await s.tap(SIGNIN); await sleep(600); s.away();
+    await at(6, -100); s.clear(); s.zoom([740, 380, 260, 182], 2.4); await at(6, 700); s.ring(CHAT, 4); await s.tap(CHAT); await sleep(700); s.away();
+  },
+  async ask() {
+    const p = $('#ask p'); await at(0, 300);
+    await type(p, '초등 3학년이 전자칠판에서 하는 구구단 게임을 만들어 줘.\n', span(0) - 600); await at(1);
+    await type(p, '7단과 8단 문제를 하나씩 보여 주고, 보기 네 개 중에서 답을 고르게 해 줘. 열 문제를 풀면 맞힌 개수를 보여 줘.\n', span(1) - 200); await at(2);
+    await type(p, '{HTML 파일 하나로} 만들고,\n', 1300); $('mark', p).classList.add('on'); await at(3);
+    await type(p, '{개인정보 입력칸 없이, 인터넷 연결 없이도} 되게 해 줘.', span(3) * .5); $$('mark', p)[1].classList.add('on'); await at(3, span(3) + 250); await point($('#ask .talk>span')); hit();
+  },
+  async make() { const s = screen('make'); s.show('vs-folder'); await at(0, span(0) * .3); s.show('vs-made'); await at(0, span(0) * .4); s.zoom([0, 40, 330, 185], 2); await sleep(850); s.ring('file', 0); },
+  async play1() { await at(0, span(0) * .5); await choose('play1', true); await at(1, -500); await choose('play1', false); await sleep(1300); away(); },
+  async fix() {
+    const p = $('#fix p'); await at(0, span(0) * .55); await at(1, 100); await type(p, '틀리면 {정답을 2초 동안 보여 주고} 다음 문제로 넘어가 줘.\n', span(1) * .36); $('mark', p).classList.add('on');
+    await type(p, '교실 뒷자리에서도 보이게 {문제와 보기를 훨씬 크게} 해 줘.', span(1) * .42); $$('mark', p)[1].classList.add('on'); await at(1, span(1)); await point($('#fix .talk>span')); hit();
+  },
+  async play2() { await at(0, 500); await choose('play2', true); await at(0, span(0) * .55); await choose('play2', false); await at(1, span(1) * .35); await choose('play2', true); await sleep(900); away(); },
+  async upload() {
+    const s = screen('upload'); s.show('site-main'); await at(0, span(0) * .3); s.ring('menu', 7); await s.tap('menu'); await at(0, span(0) * .62); s.show('site-register'); await sleep(350); s.ring('go', 5); await s.tap('go');
+    await at(1, -100); s.show('site-file'); s.zoom([0, 90, 640, 330], 1.35); await sleep(800); s.ring('drop', 4); await s.tap('drop'); await at(1, span(1) * .62); s.show('site-picked'); s.ring('drop', 4);
+    await at(2, -100); s.away(); s.show('site-info'); s.zoom([0, 120, 640, 330], 1.35); await at(2, 250); s.ring('title', 3); await at(2, span(2) * .36); s.ring('desc', 3); await at(2, span(2) * .68); s.ring([24, 373, 385, 48], 3);
+    await at(3, -100); s.show('site-subject'); s.zoom([0, 150, 640, 330], 1.35); await at(3, 200); s.ring('level', 4); await at(3, span(3) * .45); s.ring('subject', 4);
+    await at(4, -100); s.show('site-name'); s.zoom([0, 130, 640, 330], 1.35); await at(4, 200); s.ring('name', 3); await at(4, span(4) * .5); s.ring('source', 5);
+    await at(5, 100); s.clear(); s.ring('check', 4); await s.tap('check'); await at(5, span(5) * .5); s.show('site-check'); s.zoom([0, 90, 640, 330], 1.35);
+    await at(6, 100); s.ring('review', 3); await at(6, span(6) * .4); s.clear(); s.ring('send', 4); await s.tap('send'); await at(6, span(6) * .72); s.away(); s.show('site-done'); s.zoom([0, 60, 640, 330], 1.35);
+    await at(7, -100); s.show('site-list'); s.zoom(); await at(7, 300); s.ring('card', 4); s.zoom([0, 90, 640, 330], 1.35);
+  },
+  async end() { for (const [i, li] of $$('#end li').entries()) { await at(0, span(0) * [.0, .14, .28, .4, .52][i]); li.classList.add('on'); } },
+};
+
+stage(SCENES, acts, (name, { step }) => { document.body.className = step ? '' : 'plain'; const scene = $('#' + name); scene.classList.add('on'); return scene; }, { title: true });
+</script>
+</body></html>
