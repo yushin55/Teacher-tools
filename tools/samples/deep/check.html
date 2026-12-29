@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>문제 검사</title>
+<script type="text/plain" id="table">
+TABLE
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { height: 100vh; padding: 22px 30px; font-family: 'Pretendard', 'Malgun Gothic', sans-serif; color: #17233a; background: #fff; letter-spacing: -.03em; overflow: hidden; }
+  h1 { font-size: 36px; font-weight: 800; } h1 b { color: #c4321f; } h1.ok b { color: #12805c; }
+  #fail { margin: 14px 0 16px; } #fail p { padding: 12px 18px; margin-bottom: 8px; font-size: 25px; font-weight: 650; background: #fdeae5; border-radius: 6px; } #fail b { margin-right: 14px; color: #c4321f; }
+  ol { columns: 2; column-gap: 34px; padding: 0; list-style: none; font-size: 17px; line-height: 1.86; color: #44546d; }
+  li { display: flex; justify-content: space-between; } li b { color: #12805c; } li.bad b { color: #c4321f; }
+  .ok + #fail + ol { margin-top: 26px; font-size: 19px; }
+</style>
+</head>
+<body>
+<h1></h1><div id="fail"></div><ol></ol>
+<script>
+  // 문제마다 정답이 있는지, 틀린 보기가 세 개인지, 같은 보기가 겹치지 않는지 검사합니다
+  const results = document.getElementById('table').textContent.trim().split('\n').map((line, i) => {
+    const [question, ...cells] = line.split(/\t|\|/).map((s) => s.trim()), choices = cells.filter(Boolean), why = [];
+    if (!question) why.push('문제가 비었습니다');
+    if (!cells[0]) why.push('정답이 비었습니다');
+    if (choices.length < 4) why.push('보기가 ' + (4 - choices.length) + '개 모자랍니다');
+    if (new Set(choices).size < choices.length) why.push('‘' + choices.find((c, k) => choices.indexOf(c) < k) + '’이 두 번 나옵니다');
+    return { no: i + 1, question, why };
+  });
+  const bad = results.filter((r) => r.why.length), h1 = document.querySelector('h1');
+  h1.innerHTML = `${results.length}문제 검사: ` + (bad.length ? `통과 ${results.length - bad.length}, <b>실패 ${bad.length}</b>` : '<b>모두 통과</b>'); h1.className = bad.length ? '' : 'ok';
+  document.getElementById('fail').innerHTML = bad.map((r) => `<p><b>${r.no}번</b>${r.why.join(', ')}</p>`).join('');
+  document.querySelector('ol').innerHTML = results.map((r) => `<li class="${r.why.length ? 'bad' : ''}"><span>${r.no}. ${r.question}</span><b>${r.why.length ? '실패' : '통과'}</b></li>`).join('');
+</script>
+</body>
+</html>
