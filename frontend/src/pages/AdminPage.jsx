@@ -9,7 +9,7 @@ import { getAdminKey, setAdminKey } from '../lib/storage';
 const TABS = ['pending', 'rejected', 'published'];
 const when = (iso) => (iso ? new Date(iso).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
-// 도입 안내에서 받은 문의와 첫 화면의 베타 신청
+// 도입 안내에서 받은 문의와 베타 사전신청
 function Contacts({ contacts }) {
   return (
     <>
@@ -29,10 +29,10 @@ function Contacts({ contacts }) {
           </li>
         ))}
       </ul>
-      <h2 className="admin-sub">베타 신청 {contacts.beta.length}건</h2>
-      {contacts.beta.length === 0 && <p className="note">아직 베타 신청이 없습니다.</p>}
+      <h2 className="admin-sub">베타 사전신청 {contacts.beta.length}건</h2>
+      {contacts.beta.length === 0 && <p className="note">아직 사전신청이 없습니다.</p>}
       <ul className="admin-emails">
-        {contacts.beta.map((b) => <li key={b.email}><a href={`mailto:${b.email}`}>{b.email}</a><span className="muted">{when(b.createdAt)}</span></li>)}
+        {contacts.beta.map((b) => <li key={b.email}><a href={`mailto:${b.email}`}>{b.email}</a><span className="muted">{[b.school, b.subject, b.freeDownloads && `이용권 ${b.freeDownloads}회`, when(b.createdAt)].filter(Boolean).join(' · ')}</span></li>)}
       </ul>
     </>
   );
