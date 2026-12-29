@@ -68,3 +68,10 @@
 .assess-tip{font-size:13px;font-weight:400;line-height:1.55;color:var(--body)}
 .assess-tip b{color:var(--accent)}
 .assess-row__confirm{align-self:flex-start}
+/* 탐구 게임에서 학생이 단계마다 쓴 글 */
+.assess-writing{display:grid;gap:14px;margin:12px 0;padding:14px 16px;border-left:3px solid var(--line);list-style:none}
+.assess-writing p{margin:4px 0 0;line-height:1.7;overflow-wrap:anywhere}
+.assess-writing small{display:block;color:var(--muted);line-height:1.6}
+.assess-trace{text-align:left;line-height:1.6}
+.assess-key{display:grid;gap:8px;padding:16px 0;border:solid var(--line);border-width:1px 0;font-size:15px;line-height:1.7;color:var(--body)}
+.assess-key p+p{color:var(--ink)}
