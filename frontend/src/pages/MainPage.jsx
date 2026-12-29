@@ -80,7 +80,7 @@ export default function MainPage() {
     {intro && <GameIntro tool={intro} onClose={()=>setIntro(null)} />}
     <div id="archive" className="container shelf-body">
       <div className="shelf-heading">
-        <h2>교실 게임 <span>{results.length}</span></h2>
+        <h2>게임 교실 <span>{results.length}</span></h2>
         <GameSearch query={filters.query} onSearch={value=>change('query',value)} />
         <Link to="/upload" className="btn btn--dark shelf-upload">게임 올리기</Link>
       </div>
