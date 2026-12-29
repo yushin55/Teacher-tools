@@ -1,249 +1,319 @@
-/* 실시간 대전. 교실 테이블 위에 종이 카드를 놓고 하는 게임처럼:
-   빛 번짐·원근 격자·네온 대신 짙은 초록 바탕, 크림색 종이, 잉크색 글자, 금색 강조 하나 */
+@import './palette.css';
+/* 실시간 대전과 게임 시작 설정.
+   교실 화면(backend/app/sample_apps/strategy/scenes/<게임>.js)과 같은 색·글꼴·그림을 씁니다. 불 꺼진 세트장에 게임마다 다른 색의 조명이 켜져 있습니다.
+   크기는 모두 em 이라 .ar-host 의 글자 크기 하나로 TV 에 맞춰집니다.
+   소개 영상(.rv)은 자기 모양을 따로 가지므로 :where(:not(.rv …)) 로 비켜 갑니다 */
 .live-play{color:var(--accent);font-weight:700;text-decoration:none}
 .arena{
-  --felt:#13201c;--felt-2:#1a2a25;--felt-line:#f3eee31f;--paper:#f6efdf;--paper-2:#fffdf7;--ink:#1f2622;--cream:#f3eee3;--soft:#b9c3bd;--gold:#e6b85c;
-  min-height:100dvh;position:relative;color:var(--cream);
-  background:radial-gradient(ellipse 80% 60% at 50% 0%,#1d2f29,transparent 70%),#0e1513;
-  font:500 clamp(16px,1.15vw,23px)/1.5 Pretendard,system-ui,sans-serif;
-  overflow-wrap:anywhere;word-break:keep-all;
+  position:relative;isolation:isolate;min-height:100dvh;overflow:clip;color-scheme:dark;color:var(--ink);background:radial-gradient(ellipse 74vw 78vh at 38% 44%,var(--light),#0000) fixed,var(--bg);
+  font:500 17px/1.5 var(--sans);overflow-wrap:anywhere;word-break:keep-all;
 }
+
+.ar-host{font-size:clamp(16px,min(1.22vw,2.15vh),46px)}
 .arena:fullscreen{overflow:auto}
-.ar-shell{width:min(94%,1860px);margin:auto;padding:1.2em 0 2em}
-.arena a:where(:not(.rv a)){color:var(--cream);text-decoration:none}
-.arena a:where(:not(.rv a)):hover{color:var(--gold)}
-.arena small:where(:not(.rv small)){font-size:.84em;font-weight:800;letter-spacing:.02em;color:var(--beam)}
-.arena strong:where(:not(.rv strong)){color:var(--cream)}
-.arena p:where(:not(.rv p)){line-height:1.6;color:var(--soft);margin:0}
-.arena :where(h1,h2):where(:not(.rv *)){font-family:var(--serif,'Noto Serif KR',serif);font-weight:900;letter-spacing:-.04em;line-height:1.2;margin:0}
-.arena b:where(:not(.rv b)){font-weight:850;letter-spacing:-.03em;line-height:1.15}
-.arena h1{font-size:clamp(2rem,4vw,5.4rem)}
-.arena h2{font-size:clamp(1.45rem,2.3vw,3.2rem)}
-.arena button:where(:not(.rv button)),.arena input{font:inherit;font-weight:700;border:1px solid var(--felt-line);border-radius:10px;min-height:46px;padding:.7em 1.15em;color:var(--cream);background:var(--felt-2);transition:background .15s,border-color .15s,transform .15s}
+.ar-shell{width:min(94%,2400px);margin:auto;padding:1em 0 2em}
+.arena a:where(:not(.rv a)){color:inherit;text-underline-offset:.25em}
+.arena small:where(:not(.rv small)){font-size:.92em;font-weight:500;color:var(--sub)}
+.arena p:where(:not(.rv p)){margin:0;line-height:1.55}
+.arena :where(h1,h2):where(:not(.rv *)){margin:0;font-family:var(--myung);font-weight:700;letter-spacing:-.02em;line-height:1.25;text-wrap:balance}
+.arena b:where(:not(.rv b)){font-weight:800}
+.arena h1{font-size:clamp(2.1rem,3.1em,6rem)}
+.arena h2{font-size:clamp(1.4rem,1.7em,3.6rem)}
+
+/* 버튼과 입력칸 */
+.arena button:where(:not(.rv button)),.arena input{min-height:46px;padding:.5em 1em;border:1px solid #f4efe573;border-radius:2px;font:inherit;font-weight:600;color:inherit;background:none}
 .arena button:where(:not(.rv button)){cursor:pointer}
-.arena button:where(:not(.rv button)):disabled{cursor:default;opacity:.5}
-.arena button:where(:not(.rv button)):hover:not(:disabled){border-color:#f3eee366;background:#20332d}
-.arena :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.arena button:where(:not(.rv button))[aria-pressed=true]{color:var(--ink);border-color:var(--gold);background:var(--gold);opacity:1}
-.arena button:where(:not(.rv button))[aria-pressed=true] span{color:#3b2a08}
-.arena .ar-go{background:var(--gold);color:#1b1408;border-color:var(--gold);font-weight:900;font-size:1.1em}
-.arena .ar-go:hover:not(:disabled){background:#efc773;border-color:#efc773}
-.ar-row,.ar-nav,.ar-controls,.ar-names,.ar-targets{display:flex;align-items:center;flex-wrap:wrap;gap:.65em}
+.arena button:where(:not(.rv button)):hover:not(:disabled){background:#ffffff1a}
+.arena button:where(:not(.rv button)):disabled{cursor:default}
+.arena button:where(:not(.rv button))[aria-pressed=true],.arena button:where(:not(.rv button))[aria-pressed=true]:hover:not(:disabled){color:var(--pick-ink);border-color:var(--pick);background:var(--pick)}
+.arena .ar-go,.arena .ar-go:hover:not(:disabled){border-color:var(--go);color:var(--go-ink);background:var(--go);font-weight:800;font-size:1.15em}
+.arena .ar-go:hover:not(:disabled){filter:brightness(1.15)}
+.arena .ar-go:disabled{color:var(--sub);background:#0006;border-color:var(--line);box-shadow:none}
+.arena :focus-visible{outline:3px solid #8fc4ff;outline-offset:3px}
+.arena :is(input,.ar-names-input){box-sizing:border-box;border:1px solid #f4efe573;border-radius:2px;color:#fff;background:#0007}
+.arena ::placeholder{color:#a59e91;opacity:1}
+
+.ar-row,.ar-nav,.ar-controls,.ar-names{display:flex;align-items:center;flex-wrap:wrap;gap:.65em}
 .ar-row,.ar-nav{justify-content:space-between}
-.ar-nav{padding-bottom:1em;border-bottom:1px solid var(--felt-line)}
-.ar-nav a,.ar-nav strong{font-weight:800}
-.ar-nav button{font-size:.88em;padding:.45em .95em;min-height:40px}
-.ar-nav b{color:var(--gold)}
-.arena [role=alert]{background:#4a2520;color:#ffe2d6;padding:12px 20px;border-radius:10px;margin:12px 0}
+.ar-nav strong small{margin-left:.6em}
+.arena .ar-nav button{min-height:44px;padding:.3em .9em;font-size:.95em}
+.arena [role=alert]{margin:12px 0;padding:12px 18px;color:#fff;background:var(--no);font-weight:600}
 
-/* 시작 화면 */
-.ar-setup{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;width:min(100%,1500px);min-height:75vh;gap:4%;margin:auto}
-.ar-hero{text-align:left}
-.ar-hero .rv{margin-bottom:1.1em}
-.ar-hero h1{margin:.12em 0 .25em}
-.ar-wait{text-align:center}
-.ar-emblem{display:block;width:clamp(120px,15vw,240px);margin:0 auto 1em;color:var(--beam)}
-.ar-emblem .ar-orbit{display:none}
-.ar-box,.ar-stage,.ar-ranks,.ar-invite,.ar-wait{border-radius:18px;border:1px solid var(--felt-line);background:var(--felt)}
-.ar-box{padding:clamp(20px,2.6vw,44px);display:grid;gap:1em;grid-template-columns:minmax(0,1fr)}
-.ar-box a.ar-go{padding:.7em;text-align:center;border-radius:10px;color:var(--ink)}
-.ar-steps{display:flex;align-items:center;justify-content:center;gap:1em;padding:1em 0;color:var(--soft);font-size:.84em}
-.ar-steps [aria-current]{color:var(--gold);font-weight:900}
-.ar-box p{font-size:.86em}
-.ar-modes,.ar-times{display:grid;grid-template-columns:1fr 1fr;gap:.65em;margin-bottom:.6em}
+/* 시작 설정: 왼쪽은 게임 소개, 오른쪽 색면은 선생님이 고를 것 */
+.ar-setup{display:grid;grid-template-columns:1.2fr 1fr;gap:4%;width:100%;min-height:78vh;margin:1em auto 0}
+.ar-hero{align-self:center}
+.ar-hero .rv{margin-bottom:1.2em}
+.ar-box{--sub:#ffffffc7;position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:1em;padding:1.6em 0 1.6em 1em;color:#fff}
+.ar-box::before{content:"";position:absolute;inset:0 -50vw -60vh -1em;z-index:-1;background:linear-gradient(90deg,var(--field),color-mix(in srgb,var(--field) 55%,#000));border-left:1px solid color-mix(in srgb,var(--key) 45%,#0000)}
+.ar-box small{font-size:1em}
+.ar-box label{display:grid;gap:.4em}
+.ar-box input{width:100%;min-width:0}
+.ar-steps{display:flex;gap:1.6em;padding:.8em 0 0;color:var(--sub)}
+.ar-steps [aria-current]{font-weight:800;color:var(--ink);text-decoration:underline;text-decoration-color:var(--key);text-decoration-thickness:3px;text-underline-offset:.4em}
+.ar-modes,.ar-times{display:grid;gap:.5em;margin-bottom:.5em}
 .ar-times{grid-template-columns:repeat(4,1fr)}
-.ar-times button{padding:.7em .2em}
-.ar-modes{grid-template-columns:1fr;margin:0;gap:.45em}
-.ar-modes button{display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:.8em;flex-wrap:wrap}
-.ar-modes b{font-size:1.1em}
-.ar-modes span{font-size:.82em;color:var(--soft)}
-.ar-box label{display:grid;gap:.5em}
-.ar-box input{min-width:0;width:100%;background:#0b1210}
-
-/* 게임 제목 + 한 줄 설명 (제목 오른쪽, 아랫줄 맞춤) */
-.ar-title{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.9em;row-gap:.2em;margin:.12em 0 .5em}
-.ar-hero .ar-title h1{margin:0}
-.ar-title p:where(:not(.rv p)){color:var(--cream);font-size:1.05em}
-/* 진행 방법과 정리 질문 (게임 제목 아래, 펼친 글) */
-.ar-guide{display:grid;gap:.5em}
-.ar-guide b{color:var(--gold)}
+.arena .ar-times button{padding:.6em .2em}
+.arena .ar-modes button{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.2em .8em;padding:.8em 1em;text-align:left}
+.ar-modes b{font-size:1.15em}
+.ar-title{margin:0 0 .8em}
+.ar-title p:where(:not(.rv p)){margin-top:.3em;font-size:1.2em;font-weight:600}
+.ar-guide{display:grid;gap:.6em;max-width:52em}
 .ar-guide ol{display:grid;gap:.25em;margin:0;padding-left:1.4em}
-.ar-guide ol li::marker{color:var(--gold);font-weight:800}
-
-/* 교실 화면 시작 준비 */
-.ar-prep{align-items:start}
-.ar-who{grid-template-columns:repeat(3,1fr)}
-.ar-who button{display:grid;gap:.15em;padding:.7em .5em;text-align:center}
-.ar-who span{font-size:.75em;color:var(--soft);font-weight:600}
-.ar-points{grid-template-columns:repeat(3,1fr)}
+.ar-book{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:1em 0;border:solid var(--line);border-width:1px 0}
+.ar-book :is(b,span){display:block}
+.arena .ar-book button{flex:none}
+.ar-prep .ar-hero{align-self:start;padding-top:2em}.ar-prep .ar-hero p{max-width:30em;margin-top:.8em;font-size:1.15em}
+.ar-setup:has(.rv) .ar-box,.ar-prep .ar-box{align-content:start}
+.ar-prep__cover{display:block;width:100%;margin-top:1.8em;aspect-ratio:16/10;object-fit:cover}
+/* 가장 중요한 단추는 화면이 낮아도 늘 보이게 붙잡아 둡니다 */
+.ar-setup .ar-box>.ar-go{position:sticky;bottom:14px;z-index:2}
+.ar-who,.ar-points{grid-template-columns:repeat(3,1fr)}
+.arena .ar-who button{display:grid;gap:.15em;padding:.7em .5em;text-align:center}
+.ar-who span{font-size:.92em}
 .ar-clock-set{grid-template-columns:repeat(6,1fr)}
 .ar-stepper{gap:.5em}
-.arena .ar-stepper button{min-width:46px;padding:.3em .6em;font-size:1.1em}
+.arena .ar-stepper button{min-width:46px;padding:.2em .6em;font-size:1.2em}
 .ar-stepper b{min-width:4.2em;text-align:center}
 .ar-teamnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:.5em}
-.ar-teamnames input{min-height:42px;padding:.5em .8em}
-.ar-names-input{width:100%;min-height:9em;resize:vertical;font:inherit;font-size:.92em;line-height:1.6;color:var(--cream);background:#0b1210;border:1px solid var(--felt-line);border-radius:10px;padding:.7em .9em}
-.arena .ar-mini{min-height:36px;padding:.35em .8em;font-size:.8em;color:var(--gold);border-color:#e6b85c80}
-.ar-custom-time{justify-content:flex-start;font-size:.86em;color:var(--soft)}
-.ar-box .ar-custom-time{display:flex}
-.ar-custom-time input{width:6.5em;min-height:40px;padding:.4em .7em}
-.ar-prep__go{margin-top:.6em}
+.arena .ar-teamnames input{min-height:44px;padding:.4em .7em}
+.ar-names-input{width:100%;min-height:9em;padding:.7em .9em;font:inherit;line-height:1.6;resize:vertical}
+.arena .ar-mini{min-height:44px;padding:.3em .8em}
+.ar-box .ar-custom-time{display:flex;justify-content:flex-start}
+.arena .ar-custom-time input{width:6.5em;min-height:44px;padding:.4em .7em}
+.ar-prep__go{position:sticky;bottom:0;z-index:2;padding:1em 0 14px;background:linear-gradient(#0000,color-mix(in srgb,var(--field) 60%,#000) 40%)}
 .ar-prep__go .ar-go{flex:1}
-@media(max-width:700px){.ar-clock-set{grid-template-columns:repeat(3,1fr)}.ar-who{grid-template-columns:1fr}}
-
-.ar-book{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.85em 1em;border:1px dashed #e6b85c80;border-radius:10px;background:#0d1613}
-.ar-book b,.ar-book span{display:block}
-.ar-book span{margin-top:.25em;font-size:.82em;color:var(--soft)}
-.arena .ar-book button{flex:none;color:var(--gold);border-color:#e6b85c80}
 
 /* 대기실 */
-.ar-lobby{width:min(100%,1500px);margin:3vh auto;display:grid;gap:1.4em}
-.ar-lobby__top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.4em;align-items:stretch}
-.ar-lobby__top.is-solo{grid-template-columns:minmax(0,1fr)}
-.ar-lobby__video{display:grid;gap:.6em;align-content:start}
-.ar-lobby__video p{font-size:.86em}
-.ar-invite{display:flex;gap:5%;align-items:center;justify-content:center;text-align:center;padding:2em}
-.ar-invite svg{border-radius:12px;width:clamp(160px,15vw,280px);height:auto;flex:none}
-.ar-invite h1{color:var(--cream);font-family:Pretendard,sans-serif;font-size:clamp(3em,6.5vw,8em);line-height:1;letter-spacing:.06em;font-variant-numeric:tabular-nums}
-.ar-invite p:first-of-type{color:var(--cream);font-size:1.25em}
-.ar-wait{padding:2em}
-.ar-names span,.ar-targets strong{border-radius:99px;border:1px solid var(--felt-line);background:var(--felt-2);padding:.55em 1.1em}
-.ar-names span:before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#6fbf8f;margin-right:.55em;vertical-align:.08em}
+.ar-lobby{display:grid;gap:1.6em;margin:1.4em auto 0}
+.ar-lobby__top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:5%}
+.ar-lobby__video{display:grid;gap:.7em}
+.ar-invite{display:flex;align-items:center;gap:6%}
+.ar-invite svg{flex:none;width:clamp(180px,19vw,460px);height:auto}
+.ar-invite h1{white-space:nowrap;font-family:var(--sign);font-size:clamp(3.4rem,min(6.6em,7.2vw),14rem);line-height:1;letter-spacing:-.02em;color:var(--key)}
+.ar-invite p:first-of-type{margin:.5em 0 .3em;font-size:1.5em;font-weight:700}
+.ar-wait{width:min(100%,560px);margin:16vh auto 0}.ar-wait h2{margin:.1em 0 .4em;font-size:2.4em}
+.ar-lobby>.ar-row{padding-top:1em;border-top:2px solid var(--key)}.ar-lobby>.ar-row strong{font-size:1.5em}
+.arena .ar-lobby .ar-go{padding:.5em 1.6em;font-size:1.4em}
+.ar-names{gap:.3em 1.4em;font-size:1.3em;font-weight:700}.ar-host .ar-names{font-size:1.7em}
 
-/* 경기 화면 */
-.ar-match{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,26%);gap:1.2em;margin-top:1.2em;align-items:start}
-.ar-stage,.ar-ranks{padding:clamp(18px,2vw,34px);display:grid;grid-template-columns:minmax(0,1fr);gap:.9em}
-.ar-stage,.ar-names span,.ar-answer,.ar-clues .lit{animation:ar-enter .35s ease-out}
-@keyframes ar-enter{from{opacity:0;transform:translateY(8px)}}
-.ar-clock{font:850 2em/1 Pretendard,sans-serif;font-variant-numeric:tabular-nums;color:var(--cream)}
-.ar-clock.urgent{color:#ff9a84}
-.ar-timer,.ar-water>div{height:6px;background:#f3eee31f;border-radius:9px;overflow:hidden}
-.ar-timer i,.ar-water i{display:block;background:var(--gold);height:100%;transition:width .6s linear;border-radius:9px}
-.ar-puzzle{display:grid;gap:.9em}
-.ar-clues,.ar-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em}
-.ar-clues>div,.ar-water,.ar-answer{background:#0d1613;padding:.8em 1em;border:1px solid var(--felt-line);border-radius:10px}
-.ar-clues b,.ar-clues small{display:block}
-.ar-clues b{font-size:1.2em;margin-top:.2em}
-.ar-clues>div:not(.lit){opacity:.4}
-.ar-clues .lit{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-.ar-clues .lit small{color:#6b6252}
+/* ---- 경기 화면: 왼쪽에 문제, 오른쪽 색면에 모둠 현황 ---- */
+.ar-match{display:grid;grid-template-columns:minmax(0,1fr) minmax(15em,22%);align-items:stretch;gap:2em;margin-top:.8em}
+.ar-stage{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:.8em}
+.arena .ar-top{flex-wrap:nowrap}
+.ar-round{flex:none;font-weight:500}.ar-round b{font-size:1.3em}
+.arena .ar-clock{flex:none;font:800 2em/1 var(--sign);font-variant-numeric:tabular-nums}
+.arena .ar-clock.urgent{padding:.05em .25em 0;color:#fff;background:var(--no)}
+.ar-timer,.ar-water>div{flex:1;height:.5em;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.ar-timer i,.ar-water i{display:block;height:100%;background:var(--key);transition:width .6s linear}
+.arena .ar-ask{font-size:1.75em}
+.arena .ar-tip{line-height:1.45;color:var(--sub)}
+.ar-puzzle{display:grid;grid-template-columns:minmax(0,1fr);gap:1em}
+.mk{display:block;max-width:100%}
+.ar-count{font-weight:700}
 
-/* 선택지는 종이 카드 */
-.ar-options>*{position:relative;display:flex;flex-direction:column;gap:.3em;align-items:center;justify-content:center;text-align:center;padding:.65em;min-width:0;min-height:4.6em;border:2px solid transparent;border-radius:12px;background:var(--paper);color:var(--ink);box-shadow:0 3px 0 #0000004d}
-.arena .ar-options>button{color:var(--ink);background:var(--paper);border:2px solid transparent}
-.arena .ar-options>button:hover:not(:disabled){background:var(--paper-2);border-color:#1f262255;transform:translateY(-2px)}
-.arena .ar-options>button[aria-pressed=true]{background:#fff3d6;border-color:var(--ink);color:var(--ink);transform:translateY(-3px);box-shadow:0 4px 0 var(--ink)}
-.arena .ar-options>button:disabled{opacity:.75}
-.arena .ar-options>button[aria-pressed=true]:disabled{opacity:1}
-.ar-options small,.arena .ar-options small{color:#6b6252}
-.ar-options strong,.arena .ar-options strong{color:var(--ink)}
-.ar-options span{color:#4a4238}
-.ar-options b{font-size:2em;font-variant-numeric:tabular-nums;color:var(--ink)}
-.ar-signal .ar-options{grid-template-columns:repeat(6,minmax(0,1fr))}
-.ar-lab .ar-options,.ar-council .ar-options{grid-template-columns:repeat(4,minmax(0,1fr))}
-.ar-coast .ar-options{grid-template-columns:repeat(5,minmax(0,1fr))}
-.ar-orbit .ar-options>*{min-height:12em}
-.ar-orbit .ar-options b{font-size:3.3em}
-.ar-press .ar-options{grid-template-columns:1fr}
-.ar-press .ar-options>*{flex-direction:row;text-align:left;justify-content:start;gap:1em;padding:.5em 1em;min-height:3.6em;font-size:1.12em}
-.ar-press .ar-options b{display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:6px;background:var(--ink);color:var(--paper);font-size:1em}
-.ar-press em{margin-left:auto;font-style:normal;font-weight:900;background:#c4473a;color:#fff;border-radius:99px;padding:.1em .7em}
-.ar-water span{float:right}
-.ar-water>div{margin:1em 0;height:1em}
-.ar-answer{background:var(--paper);color:var(--ink);font-weight:800;font-size:1.25em;border-color:var(--paper);border-left:6px solid var(--gold)}
-.ar-controls{justify-content:end;margin-top:.45em}
-.ar-ranks{padding:1.2em}
-.ar-list{max-height:66vh;overflow:auto;display:grid;gap:.45em}
-.ar-list>div{display:grid;align-items:center;gap:.55em;grid-template-columns:auto minmax(0,1fr) auto auto;background:#0d1613;padding:.75em .6em;border-radius:10px;border:1px solid transparent}
-.ar-list b{font-size:1.35em;color:var(--gold)}
-.ar-list span,.ar-list small{font-size:.8em;color:var(--soft)}
-.ar-list strong{color:var(--cream)}
-.ar-list .sent span{color:#8fd1a8}
-.ar-stage:has(.ar-emblem){text-align:center;padding:2em}
-.ar-stage .ar-emblem{width:clamp(90px,10vw,170px);margin-bottom:0}
-.ar-scene{width:100%;height:clamp(40px,6.5vh,90px)}
-.ar-blip{animation:ar-beacon 2.2s ease-in-out infinite}
-@keyframes ar-beacon{50%{opacity:.35}}
-.ar-options .ar-winner,.arena .ar-options button.ar-winner:disabled{background:var(--gold);border-color:var(--ink);color:var(--ink);box-shadow:0 4px 0 var(--ink);opacity:1}
-.ar-options .ar-winner small,.ar-options .ar-winner span{color:#3b2a08}
-.ar-stage:has(.ar-emblem) h1{color:var(--gold)}
-.ar-stage:has(.ar-emblem)+.ar-ranks .ar-list>div:first-child{border-color:var(--gold);background:#2a2717}
-.ar-host .ar-stage>.ar-row:first-child small{letter-spacing:.12em}
-@media(min-width:961px) and (max-height:850px){
-  .ar-shell{padding:.7em 0}
-  .ar-nav{padding-bottom:.5em}
-  .ar-match{margin-top:.8em}
-  .ar-stage{padding:1em 1.4em;gap:.55em}
-  .ar-stage h2{font-size:1.6em}
-  .ar-scene{height:5.2vh}
-  .ar-options>*{padding:.45em}
-  .ar-puzzle,.ar-options{gap:.55em}
+/* 문제와 단서 */
+.ar-prompt{font-size:1.5em;font-weight:700;line-height:1.4;text-wrap:pretty}
+.ar-rules{display:flex;flex-wrap:wrap;gap:.3em 2.4em;padding:.5em 0;border:solid var(--line);border-width:2px 0 1px;border-top-color:var(--key)}
+.ar-rules span{font-size:1.5em;font-weight:800}
+.ar-rules.is-small{gap:.2em 1.3em;padding:0;border:0}.ar-rules.is-small small{flex-basis:100%}.ar-rules.is-small span{font-size:1.1em;font-weight:600}
+.ar-clues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.ar-clues>div{padding:.5em 0;border-top:2px solid var(--line);color:var(--sub)}
+.ar-clues :is(b,small){display:block}
+.ar-clues b{font-size:1.25em;font-weight:500;line-height:1.35}
+.ar-clues b span{display:inline-block;margin-right:.6em}
+.ar-clues .lit{border-top:3px solid var(--key);color:var(--ink)}.ar-clues .lit b{font-weight:800}
+.ar-questions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.6em}
+.ar-questions>small{grid-column:1/-1}
+.arena .ar-questions button{display:flex;align-items:center;justify-content:space-between;gap:.6em;padding:.5em 0;border-width:0 0 1.5px;border-color:var(--line);text-align:left}
+.arena .ar-questions button:hover:not(:disabled){background:none;text-decoration:underline;text-underline-offset:.25em}
+.arena .ar-questions button.is-open{font-weight:800}
+.ar-questions strong{flex:none;font-size:1.15em;font-weight:800}
+.ar-targets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4em}
+.ar-targets strong{display:flex;align-items:baseline;justify-content:space-between;gap:.5em;padding:.3em 0;border-top:2px solid var(--line);font-weight:600}
+.ar-targets b{font-size:1.6em;line-height:1.2}
+.ar-targets .is-met{color:var(--ok-ink);border-color:var(--ok-ink)}
+.ar-water{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:.4em 1em}
+.ar-water b{font-size:1.7em}.ar-water>span{font-weight:700}.ar-water>:is(div,small){grid-column:1/-1}.ar-water>div{height:1em}.ar-water i{background:linear-gradient(90deg,#1b6ea3,#5cc5f2)}
+
+/* 선택지 */
+.ar-options{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:.6em}
+.arena .ar-options>*{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2em;min-width:0;min-height:4.2em;padding:.45em;border:2px solid var(--line);text-align:center;font-weight:600;line-height:1.3;color:var(--card-ink);background:var(--card)}
+.arena .ar-options>button:hover:not(:disabled){border-color:var(--key);background:var(--card);filter:brightness(1.12)}
+.arena .ar-options>button[aria-pressed=true],.arena .ar-options>button[aria-pressed=true]:hover:not(:disabled){color:var(--pick-ink);background:var(--pick);border-color:var(--pick);box-shadow:0 0 1.2em color-mix(in srgb,var(--pick) 40%,#0000)}
+.arena .ar-options>.ar-winner,.arena .ar-options>button.ar-winner:disabled{color:#fff;background:var(--ok);border-color:transparent}
+.arena .ar-options b{font-size:1.9em;line-height:1.15;font-variant-numeric:tabular-nums}
+.arena .ar-options small,.arena .ar-options .ar-winner *{color:inherit}
+.arena .ar-letter{flex:none;font-size:1.1em;font-weight:500}
+/* 물건만 놓는 게임 */
+.arena .ar-options>.is-bare,.arena .ar-options>button.is-bare:hover:not(:disabled){border-color:transparent;background:none}
+.arena .ar-options>button.is-bare[aria-pressed=true]{background:#ffffff1f;border-color:var(--key)}
+.arena .ar-options>.is-bare.ar-winner{background:var(--ok)}
+
+.ar-vault .ar-options{--cols:3}.ar-vault .is-9{--cols:5}.ar-vault .is-12{--cols:6}
+.mk-block{width:5.6em}.mk-block text{font:800 44px var(--sans)}
+.ar-relay .ar-options{--cols:4}
+.mk-key{height:6.8em}.mk-key text{font:800 32px var(--sans);fill:#fff}.mk-tag{fill:#2458b8}
+.arena .ar-relay .ar-options>button.is-bare[aria-pressed=true]{border-color:transparent;background:none;box-shadow:none}.arena [aria-pressed=true] .mk-tag{fill:var(--pick)}.arena [aria-pressed=true] .mk-key text{fill:#17222e}
+.ar-market .ar-options{--cols:4}
+.mk-shop{height:2.2em;margin-bottom:.3em}.ar-market .ar-options span{font-size:1.15em;font-weight:800}
+.arena .ar-options .ar-delta{font-size:2.2em}
+.arena .ar-market .is-up{color:#ff7d6b}.arena .ar-market .is-down{color:#7ab2ff}.arena .ar-market .ar-winner .ar-delta{color:#fff}
+.ar-case .ar-options,.ar-marble .ar-options{--cols:1;gap:0}
+.arena :is(.ar-case,.ar-marble) .ar-options>*{flex-direction:row;justify-content:flex-start;gap:.9em;min-height:3em;padding:.4em .7em;border:0;border-top:1px solid #f4efe573;text-align:left;font-size:1.15em;font-weight:700}
+.arena :is(.ar-case,.ar-marble) .ar-options>:last-child{border-bottom:1px solid #f4efe573}
+.arena .ar-riddle .ar-options>*{font-size:1.2em;font-weight:800;border-color:transparent}
+.arena .ar-riddle .ar-options>.ar-winner,.arena .ar-riddle .ar-options>button.ar-winner:disabled,.arena .ar-riddle .ar-options>button[aria-pressed=true]{color:var(--pick);background:none;border:.16em solid var(--pick);border-radius:50%;box-shadow:none}
+.arena .ar-riddle .ar-questions .is-open strong{color:var(--pick)}
+.ar-signal .ar-options{--cols:6;gap:.6em 0}
+.arena .ar-signal .ar-options>*{border-width:0 0 0 2px;border-color:var(--key)}.arena .ar-signal .ar-options b{font-family:var(--sign)}
+.arena .ar-signal .ar-options>button:hover:not(:disabled,[aria-pressed=true]){background:#ffffff26}
+.ar-lab .ar-options,.ar-council .ar-options{--cols:4}
+.mk-lots{display:flex;gap:.2em}.mk-lots i{width:.95em;height:.95em;background:currentColor;opacity:.75}
+.arena .ar-council .ar-options strong{font-size:1.2em;font-weight:800}.ar-council .ar-options span{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .5em;letter-spacing:-.03em}.ar-council .ar-options i{font-style:normal}.arena .ar-council .ar-options span b{font-size:1.2em}
+.mk-planet{height:4.2em}
+.mk-odds{display:flex;gap:.15em;width:80%;height:1em}.mk-odds i{flex:1;border:2px solid #9ad8ff}.mk-odds .is-on{background:#9ad8ff}
+[aria-pressed=true] .mk-odds i{border-color:#171b46}[aria-pressed=true] .mk-odds .is-on{background:#171b46}
+.arena .ar-orbit .ar-options>*{border-color:var(--line)}.arena .ar-orbit .ar-options b{font-size:2.6em}
+.ar-coast .ar-options{--cols:5}
+.ar-fish{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em .35em;max-width:7em;color:#b9e4f8}.mk-fish{width:2.6em}[aria-pressed=true] .ar-fish{color:inherit}
+.ar-press .ar-options{--cols:1;gap:.5em}
+.arena .ar-press .ar-options>*{flex-direction:row;justify-content:flex-start;gap:.9em;min-height:3.2em;padding:.4em .9em;text-align:left}
+.arena .ar-press .ar-options>*>span{font:700 1.2em/1.4 var(--myung)}
+.ar-press em{flex:none;margin-left:auto;font-style:normal;font-weight:800;font-size:1.5em}.ar-press em::after{content:"번째";font-size:.6em;font-weight:500}
+.ar-press .ar-options small{flex:none;margin-left:auto}.ar-press em+small{margin-left:0}
+
+/* 결과와 진행 단추 */
+.ar-answer{padding:.6em .8em;font-size:1.25em;font-weight:700;line-height:1.45;color:#fff;background:var(--ok)}
+/* 라운드 결과: 세트가 어두워지고 가운데에 뜹니다. 교실 화면의 판정 팝업과 같은 모양 */
+.ar-pop{position:fixed;inset:0;z-index:60;display:grid;overflow:auto;padding:4vh 5vw;background:radial-gradient(ellipse 80vw 70vh at 50% 45%,#000000b3,#000000eb);animation:ar-dim .25s both;--tone:var(--key)}
+.ar-pop.is-right{--tone:#5fdc9b}.ar-pop.is-partial{--tone:#ffc65c}.ar-pop.is-wrong{--tone:#ff7a66}
+.ar-pop__box{position:relative;z-index:0;place-self:center;display:grid;justify-items:center;gap:.7em;width:min(100%,38em);padding:0 1.6em 1.5em;text-align:center;color:#fff}
+.ar-pop__box::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(90deg,#ffffff08 0 1px,#0000 1px 4px),linear-gradient(165deg,color-mix(in srgb,var(--light),#97a1ad 24%),color-mix(in srgb,var(--light),#0b0c0f 60%) 46%,color-mix(in srgb,var(--light),#08090b 80%));border:3px solid;border-color:#ffffff4d #00000080 #000000b3 #ffffff26;box-shadow:0 1.4em 4em #000c;animation:ar-open .34s .3s cubic-bezier(.2,.8,.2,1) both}
+.ar-pop__head{display:grid;place-items:center}.ar-pop__head>*{grid-area:1/1}.ar-pop__box:has(.ar-pop__head)::before{inset:clamp(76px,9vw,130px) 0 0}
+.ar-pop__head svg{width:clamp(150px,18vw,260px);overflow:visible;fill:none;stroke:var(--tone);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100}.ar-pop__head path{animation:ar-draw .36s .1s ease-out both}
+.ar-pop__head strong{z-index:1;font:900 clamp(84px,10vw,150px)/1.1 var(--sans);letter-spacing:-.05em;white-space:nowrap;-webkit-text-stroke:.09em #0c0d10;paint-order:stroke fill;animation:ar-slam .26s .28s cubic-bezier(.5,0,.9,.6) both}.is-partial .ar-pop__head strong{font-size:clamp(66px,8vw,120px)}
+.ar-pop__title{padding-top:1em;font:700 clamp(32px,3.6vw,60px)/1.25 var(--myung)}
+.ar-pop__gain{font-size:clamp(34px,3.4vw,54px);line-height:1.1;font-weight:800;color:var(--key)}
+.ar-pop p{margin:0;line-height:1.5}.ar-pop__answer{font-size:1.3em;font-weight:700;text-wrap:balance}.ar-pop__key{font-size:1.5em}.ar-pop__key b{font-size:1.15em}.ar-pop__key~.ar-pop__answer{font-size:1.1em;font-weight:500}
+.ar-pop__who{width:100%;padding-top:.8em;border-top:1.5px solid #ffffff40}.ar-pop__who ul{display:flex;flex-wrap:wrap;justify-content:center;gap:.4em 1.2em;max-height:26vh;margin:.5em 0 0;padding:0;overflow:auto;list-style:none;font-size:1.1em;font-weight:700}.ar-pop__who li b{color:var(--key)}
+.ar-pop__go{display:flex;flex-wrap:wrap;justify-content:center;gap:.7em;margin-top:.4em}
+.arena .ar-pop__back{position:fixed;z-index:40;left:50%;bottom:16px;transform:translateX(-50%);color:var(--go-ink);background:var(--go);border-color:var(--go);font-weight:800}
+.ar-host .ar-pop__back{left:auto;right:16px;bottom:auto;top:16px;transform:none}
+@keyframes ar-dim{from{opacity:0}}@keyframes ar-open{from{clip-path:inset(0 50%)}to{clip-path:inset(-20vh -20vw)}}@keyframes ar-draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}@keyframes ar-slam{from{opacity:0;transform:scale(2.4)}40%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ar-pop,.ar-pop *,.ar-pop__box::before{animation:none!important}}
+.ar-controls{justify-content:flex-end}
+.ar-controls>.ar-tip{flex:1 1 20em;margin-right:auto}
+
+/* 순위 */
+.ar-ranks{--sub:#ffffffc7;--line:#ffffff33;position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:.6em;padding:.4em 0 1em;color:#fff}
+.ar-ranks::before{content:"";position:absolute;inset:-60vh -50vw -60vh -1em;z-index:-1;background:linear-gradient(90deg,var(--field),color-mix(in srgb,var(--field) 55%,#000));border-left:1px solid color-mix(in srgb,var(--key) 45%,#0000)}
+.is-match .ar-nav>.ar-row{color:#fff;--ink:#fff}
+.ar-list{display:grid;max-height:66vh;overflow:auto;border-top:2px solid var(--key)}
+.ar-list>div{display:grid;grid-template-columns:1.2em minmax(0,1fr) auto auto;align-items:center;gap:0 .5em;padding:.45em 0;border-bottom:1.5px solid var(--line)}
+.ar-list strong{font-size:1.1em;font-weight:700}
+.ar-list b{grid-column:4;min-width:1.2em;padding-top:.12em;text-align:right;font:800 1.5em/1.1 var(--sign);font-variant-numeric:tabular-nums;color:var(--key)}
+.ar-list span{color:var(--sub)}.ar-list span:empty{display:none}
+.arena .ar-list .sent span{font-weight:700;color:#fff}
+
+/* 최종 결과 */
+.is-final .ar-stage{align-content:center;gap:.8em}
+.is-final h1{font-size:clamp(2.6rem,5em,10rem);line-height:1.05}
+.arena .ar-list .is-top :is(b,strong){font-weight:800;font-size:1.6em}
+.ar-recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr));gap:2em;margin-top:1em}
+.ar-recap>div{padding-top:.7em;border-top:2px solid var(--key)}
+.ar-recap h3{margin:0 0 .3em;font-size:1em;font-weight:500;color:var(--sub)}
+.arena .ar-recap p{font-size:1.3em;font-weight:700;line-height:1.45;text-wrap:pretty}
+.ar-recap summary{width:fit-content;margin-top:.6em;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:.25em}
+.arena .ar-recap details p{margin-top:.3em;font-weight:600}
+
+/* 선생님 화면은 교실 TV 에 띄우므로, 문제판이 남는 높이를 모두 채웁니다 */
+@media(min-width:961px){
+  .ar-host.is-match .ar-shell{box-sizing:border-box;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:1em}
+  .is-match .ar-nav>.ar-row{width:calc(22% - .4em);flex-wrap:nowrap;justify-content:flex-start}.is-match .ar-nav>strong{margin-right:auto;margin-left:1.4em}
+  .arena.is-match .ar-nav button{flex:none}
+  .ar-host .ar-match{flex:1}
+  .ar-host .ar-match:not(.is-final) .ar-stage{display:flex;flex-direction:column}
+  .ar-host .ar-stage>.ar-puzzle{flex:1;display:flex;flex-direction:column;min-height:0}
+  /* 카드 안의 그림과 글자는 카드 크기에 맞춰 커집니다. --rows 줄 수, --tall·--wide 는 카드 하나에 필요한 높이와 너비(em) */
+  .ar-host .ar-puzzle>.ar-options{flex:1;container-type:size;min-height:calc(var(--rows,2)*2.8em);grid-auto-rows:minmax(0,1fr)}
+  .ar-host .ar-puzzle>.tk-signs{flex:.6}
+  .arena.ar-host .ar-options>*{min-height:0;font-size:min(calc((100cqh - (var(--rows,2) - 1)*.6em)/var(--rows,2)/var(--tall,4)),calc(100cqw/var(--cols,3)/var(--wide,8)),3em)}
+  /* 질문이 있는 게임은 질문과 선택지를 좌우로 나눠 선택지를 크게 둡니다 */
+  .ar-host .ar-stage>:is(.ar-case,.ar-riddle){display:grid;grid-template-columns:1fr 1.1fr;grid-template-rows:auto minmax(0,1fr);gap:1em 2.4em}
+  .ar-host :is(.ar-case,.ar-riddle)>.ar-prompt{grid-column:1/-1}
+  .ar-host .ar-questions{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}
+  .arena.ar-host .ar-questions button{min-height:0;padding-block:.1em;font-size:1.2em}
+  .ar-host .ar-case{--rows:4}
+  .ar-host .ar-riddle .ar-options{--cols:2;--rows:3}
+  .ar-host .ar-vault{--tall:6.4;--wide:6.4}
+  .ar-host .ar-relay{--tall:7.8;--wide:4.6}
+  .ar-host .ar-market{--rows:1;--tall:9;--wide:7.4}
+  .ar-host .ar-case{--tall:2.6;--wide:17;--cols:1}
+  .ar-host .ar-marble{--rows:4;--tall:2.4;--wide:28;--cols:1}
+  .ar-host .ar-riddle{--tall:2.6;--wide:9}
+  .ar-host .ar-signal{--tall:3.4;--wide:3.6}
+  .ar-host .ar-lab{--tall:4.4;--wide:5.6}
+  .ar-host .ar-council{--tall:6.8;--wide:9.6}
+  .ar-host .ar-orbit{--rows:1;--tall:14;--wide:9}
+  .ar-host .ar-coast{--rows:1;--tall:7.4;--wide:7.4}
+  .ar-host .ar-press{--rows:4;--tall:2.9;--wide:30}.ar-host .ar-press .is-5{--rows:5}
+  .ar-host .ar-drawer{--tall:2.9;--wide:9}
+  .ar-host .ar-words{--rows:3;--tall:3;--wide:9}
+  .ar-host .ar-forge{--rows:1;--tall:3.6;--wide:4.7}
+  .ar-host .ar-robot{--rows:3;--tall:3.4;--wide:7}
+  .ar-host .ar-atoll{--rows:5;--tall:2.4;--wide:8}
+  .ar-host .ar-booth{--rows:1;--tall:14;--wide:7}
+  .arena.ar-host .ar-ask{font-size:2.1em}
+  .ar-host .ar-ranks{display:flex;flex-direction:column}
+  .ar-host .ar-ranks>.ar-list{flex:1;max-height:none;min-height:0;grid-auto-rows:minmax(min-content,4.2em);align-content:start}
+  .ar-host .ar-match:not(.is-final) .ar-ranks{max-height:calc(100dvh - 5.6em);box-sizing:border-box}
 }
-.ar-player .ar-match{display:flex;flex-direction:column;max-width:950px;margin:1em auto}
-.ar-player .ar-match>*{width:100%}
-.ar-player .ar-setup{max-width:1050px}
-.ar-player .ar-hero{text-align:center}
+/* 낮은 화면(노트북 브라우저 등): 줄 간격을 좁히고, 결과를 볼 때는 물음을 접어 답과 단추가 한 화면에 들어오게 합니다 */
+@media(min-width:961px) and (max-height:760px){
+  .ar-host .ar-stage,.ar-host .ar-puzzle{gap:.6em}
+  .arena.ar-host .ar-ask{font-size:1.7em}
+  .ar-host .ar-stage:has(>.ar-answer) .ar-ask{display:none}
+}
+/* 학생 기기: 한 줄로, 제출 단추는 늘 화면 아래에 */
+.ar-player .ar-match{display:flex;flex-direction:column;max-width:900px;margin:.8em auto}
+.ar-player .ar-setup{display:block;max-width:560px;min-height:0;padding-top:4vh}
+.ar-player .ar-hero{margin-bottom:1.4em}
+.ar-player .ar-box{padding:1.6em 0}.ar-player .ar-box::before{inset:0 -50vw -100vh}
+.ar-player .ar-ranks{margin-top:1.2em}.ar-player .ar-ranks::before{inset:0 -50vw -100vh}.ar-player .ar-ranks{padding-top:1em}
 .ar-player button{touch-action:manipulation}
+.arena.ar-player .ar-questions button{min-height:0;padding:.35em 0}
+.arena .ar-send{position:sticky;bottom:12px;z-index:5;min-height:58px;font-size:1.25em}
+.arena .ar-send:disabled{background:var(--bg)}
+/* 설정 화면: 오른쪽 색면이 화면 위까지 이어집니다 */
+@media(min-width:961px){.ar-host .ar-box::before{top:-60vh}.ar-host:has(.ar-setup) .ar-nav>.ar-row{color:#fff;--ink:#fff}}
 @media(max-width:960px){
   .ar-match,.ar-setup,.ar-lobby__top{grid-template-columns:minmax(0,1fr)}
-  .ar-setup{gap:1.2em;margin-top:1em;min-height:auto}
-  .ar-hero .ar-emblem{width:100px;margin-bottom:.4em}
-  .ar-invite{flex-direction:column;gap:1em}
-  .ar-nav{font-size:.92em}
+  .ar-setup{gap:1.4em;min-height:auto}
+  .ar-box{padding-left:0}.ar-box::before{left:-50vw}
+  .ar-host .ar-ranks{padding-top:1em}.ar-host .ar-ranks::before{inset:0 -50vw -100vh}.is-match .ar-nav>.ar-row{color:inherit;--ink:inherit}
+  .ar-invite{flex-direction:column;align-items:flex-start;gap:1em}.ar-invite h1{white-space:normal}
 }
 @media(max-width:620px){
-  .ar-scene{height:30px}
-  .ar-orbit .ar-scene{width:36px}
-  .ar-shell{padding-top:12px}.ar-stage,.ar-box{padding:15px;gap:12px}
-  .ar-clues,.ar-options{gap:8px}
-  .ar-clues>div{padding:10px 6px;font-size:.78em}
-  .ar-signal .ar-options{grid-template-columns:repeat(4,1fr)}
-  .ar-lab .ar-options,.ar-council .ar-options{grid-template-columns:repeat(2,1fr)}
-  .ar-options>button{padding:.5em .25em;min-height:60px}
-  .ar-options b{font-size:1.5em}
-  .ar-orbit .ar-options{grid-template-columns:1fr}
-  .ar-orbit .ar-options>*{flex-direction:row;min-height:74px;flex-wrap:wrap}
-  .ar-orbit .ar-options b{font-size:1.55em}
-  .ar-orbit .ar-options span{display:none}
-  .ar-press .ar-options>*{font-size:1em;gap:.6em;padding:10px}
-  .ar-coast .ar-options small{font-size:.7em}
-  .ar-targets strong{font-size:.82em;padding:.5em}
-  .ar-water{display:grid;gap:6px}
-  .ar-modes span{font-size:.75em}
-  .ar-nav button{font-size:.85em}
+  .ar-prep__cover{display:none}
+  .arena{font-size:16px}
+  .ar-shell{width:min(100% - 28px,2400px);padding-top:12px}
+  .arena .ar-ask{font-size:1.4em}.ar-prompt{font-size:1.2em}
+  .ar-clues{gap:12px}.ar-options{gap:8px}
+  .ar-clues b{font-size:1em}
+  .ar-questions{grid-template-columns:1fr}
+  .ar-rules{gap:.1em 1.4em}.ar-rules span{font-size:1.2em}
+  .ar-clock-set{grid-template-columns:repeat(3,1fr)}
+  .ar-who{grid-template-columns:1fr}
+  .ar-targets{gap:10px}.ar-targets strong{flex-direction:column;gap:0}.ar-targets b{font-size:1.15em}
+  .ar-vault .ar-options:is(.is-9,.is-12){--cols:3}
+  .mk-block{width:4.6em}.mk-key{height:5.6em}
+  .ar-market .ar-options,.ar-council .ar-options,.ar-riddle .ar-options{--cols:2}
+  .arena .ar-riddle .ar-options>*{min-height:3em;font-size:1.05em}
+  .ar-signal .ar-options,.ar-lab .ar-options{--cols:4}
+  .ar-orbit .ar-options{--cols:1}
+  .arena .ar-orbit .ar-options>*{display:grid;grid-template-columns:4em 1fr 1fr;gap:0 .8em;justify-items:start;text-align:left;padding:.6em .8em}
+  .mk-planet{grid-row:1/4;height:3.6em}.arena .ar-orbit .ar-options b{grid-column:2;grid-row:2;font-size:1.8em}.ar-orbit .mk-odds{grid-column:2;width:100%}.ar-orbit .ar-options strong{grid-column:3;grid-row:1}.ar-orbit .ar-options strong+strong{grid-row:2}
+  .ar-water{gap:.3em .6em}.ar-water b{font-size:1.3em}.ar-water>span{font-size:.95em}
+  .mk-fish{width:1.4em}.arena .ar-coast .ar-options b{font-size:1.15em}
 }
 @media(prefers-reduced-motion:reduce){.arena *{animation:none!important;transition:none!important}}
-
-
-/* ---- 삼색 금고를 뺀 게임 ----
-   교실 화면 게임(skins/hud.css)과 같은 규칙: 단색 면, 굵은 고딕, 큰 글자.
-   노랑 = 고른 것·누를 것, 초록 = 정답. 선택지는 흰 카드라 휴대폰에서도 바로 읽힙니다 */
-.arena.ar-hud{--felt:#14171f;--felt-2:#343b4c;--felt-line:#3a4152;--paper:#fff;--paper-2:#fff3c2;--ink:#14171f;--cream:#fff;--soft:#d5dbe8;--gold:#ffd02e;--serif:Pretendard,system-ui,"Malgun Gothic",sans-serif;background:#20242f}
-.ar-hud .ar-nav{border-bottom:4px solid var(--beam)}
-.ar-hud :is(.ar-box,.ar-stage,.ar-ranks,.ar-invite,.ar-wait){border:0}
-.arena.ar-hud small:where(:not(.rv small)){letter-spacing:0}
-.arena.ar-hud button:where(:not(.rv button)){border-width:0;font-weight:800}
-.arena.ar-hud button:where(:not(.rv button)):hover:not(:disabled){background:#465069}
-.arena.ar-hud button:where(:not(.rv button))[aria-pressed=true]:hover:not(:disabled){background:var(--gold)}
-.arena.ar-hud .ar-go,.arena.ar-hud .ar-go:hover:not(:disabled){color:#14171f;background:var(--gold)}
-.arena.ar-hud .ar-go:disabled{opacity:1;color:#b9c0cf;background:#434a5b}
-.arena.ar-hud :is(input,.ar-names-input){border:2px solid #59627a;background:#0c0e14}
-.ar-hud :is(.ar-clues>div,.ar-water,.tk-drawers>div,.ch-now,.ar-list>div,.ar-book){border:0;background:#2a303e}
-.ar-hud .ar-clues>div:not(.lit){opacity:1;color:#aab2c4}
-.ar-hud .ar-clues .lit{background:#fff}
-.ar-hud .ar-clues .lit small,.ar-hud .ar-options small,.arena.ar-hud .ar-options small{color:#596174}
-.ar-hud .ar-options span{color:#434a5b}
-.ar-hud .ar-timer{height:12px}
-.arena.ar-hud .ar-options>button{border:0;background:#fff;box-shadow:0 4px 0 #0006}
-.arena.ar-hud .ar-options>button:hover:not(:disabled){transform:none;background:var(--paper-2)}
-.arena.ar-hud .ar-options>button[aria-pressed=true],.arena.ar-hud.ar-hud .tk .ar-options>button[aria-pressed=true]{transform:none;outline:0;background:var(--paper-2);box-shadow:0 0 0 5px var(--gold)}
-.arena.ar-hud .ar-options .ar-winner,.arena.ar-hud .ar-options button.ar-winner:disabled,.arena.ar-hud .tk .ar-options>button.ar-winner:disabled{color:#fff;background:#1f9d57;box-shadow:none}
-.arena.ar-hud .ar-options .ar-winner :is(b,small,span,strong){color:#fff}
-.ar-hud .ar-answer{border-left:0}
-.ar-hud .ar-prompt{border:0;border-radius:10px;background:#2a303e}
-.ar-hud .ar-options .tk-sign,.arena.ar-hud .ar-options>button.tk-sign:not([aria-pressed=true]):not(.ar-winner){background:#cfd9f0}
-.ar-hud .ar-options .tk-wall{background:#3a4152}
-.ar-hud .tk-drawers .is-in{box-shadow:inset 0 0 0 4px var(--gold)}
-.ar-hud .ch-train .is-open{background:#343b4c}
-.ar-hud .ar-stage:has(.ar-emblem)+.ar-ranks .ar-list>div:first-child{color:#14171f;background:var(--gold)}
-.ar-hud .ar-stage:has(.ar-emblem)+.ar-ranks .ar-list>div:first-child :is(b,strong,small,span){color:#14171f}
