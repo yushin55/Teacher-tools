@@ -1,126 +1,202 @@
-/* 삼색 금고를 뺀 모든 게임의 스킨.
-   위 상태 줄(제목·라운드·점수) · 가운데 게임판 · 아래 결과 줄. 교실 뒷자리에서도 읽히도록 단색 면과 굵은 고딕, 큰 글자를 씁니다.
-   색의 뜻은 모든 게임이 같습니다: 노랑 = 내가 고른 것·지금 누를 것, 초록 = 정답, 빨강 = 오답, 게임 색(--tone) = 제목 줄 */
+/* 모든 게임이 함께 쓰는 최소한의 틀: 불 꺼진 세트장, 조명, 글자 크기, 누를 수 있는 것의 상태.
+   세트(책상·재질·소품)는 그 단원에 실제로 있는 물건에서 가져와 scenes/<게임>.js 가 게임마다 다르게 짓습니다.
+   조명 색은 --light 하나로 정합니다. 답을 확인하는 동안 둘레가 어두워지고, 결과가 나오면 조명 색이 바뀝니다 */
+@property --lamp{syntax:'<color>';inherits:true;initial-value:#2b2a28}
 *{box-sizing:border-box}
-:root{--bar:#14171f;--panel:#1d222e;--ink:#14171f;--cream:#fff;--soft:#d5dbe8;--paper:#fff;--line:#ffffff2b;
-  --gold:#ffd02e;--gold-hi:#ffdf70;--gold-lo:#d9a400;--ok:#1f9d57;--no:#d93a30;--warn:#c46a00;
-  --serif:Pretendard,system-ui,"Malgun Gothic",sans-serif}
-html{background:#20242f}
-body{margin:0;min-height:100vh;position:relative;isolation:isolate;color:var(--cream);background:#20242f;font:500 18px/1.5 var(--serif);word-break:keep-all;overflow-wrap:anywhere}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
-/* 게임판은 상태 줄과 결과 줄 사이 한가운데에. 결과 줄 자리는 늘 비워 두어, 결과가 떠도 판이 움직이지 않습니다 */
-main{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;max-width:1320px;min-height:100vh;margin:auto;padding:82px clamp(14px,3vw,40px) 112px}
-h1,h2,p{margin:0}
-h2{font-weight:900;font-size:clamp(22px,2.6vw,34px);line-height:1.3;letter-spacing:-.03em;text-wrap:balance}
-strong{font-weight:800}
-small{font-size:16px}
-.accent,summary{color:var(--gold)}
-.row,.spread{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
-.spread{justify-content:space-between}
+:root{color-scheme:dark;--bg:#0b0c0f;--light:#34322d;--field:#0b0c0f;--ink:#f4efe5;--sub:#b8b1a3;--line:#f4efe53d;--pick:#f4efe5;--pick-ink:#14130f;--go:#f4efe5;--go-ink:#14130f;
+  --ok:#4cc988;--ok-bg:#0f3d29;--no:#ff6b57;--no-bg:#4a1410;--warn:#f0b445;--warn-bg:#46310b;--strip:#17181c;
+  --sans:Pretendard,system-ui,"Malgun Gothic",sans-serif;--myung:"Noto Serif KR",Batang,serif;--sign:Overpass,Pretendard,sans-serif;--math:"STIX Two Text","Times New Roman",serif;
+  --bar:max(54px,6vh);--top:var(--bar);--foot:max(84px,9.6vh);--track:0px;--lx:50%;--ly:46%;
+  --u:min(.94vw,(100vh - var(--top) - var(--foot) - var(--track))/46.4); /* 문제 4u, 사이 3.4u, 놀이판 37u, 아래 2u. 놀이판이 위로 조금(1.6u까지) 튀어나와도 문제와 닿지 않습니다 */
+  --mid:calc((100vh - var(--track) + var(--top) - var(--foot) + var(--u)*5.48)/2)}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);--lamp:var(--light);transition:--lamp .7s;font:500 18px/1.45 var(--sans);word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+/* 천장 조명 하나와, 어두운 색이 층져 보이지 않게 하는 고운 결 */
+body::before{content:"";position:fixed;inset:0;z-index:-5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse 74vw 78vh at var(--lx) var(--ly),var(--lamp),transparent 100%),var(--bg)}
+/* 답을 확인하는 동안: 불이 꺼지고 고른 것에만 조명이 모였다가(--sx --sy --s0 --q0 은 freeze 가 정합니다), 놀이판 전체로 넓어집니다 */
+@property --sr{syntax:'<length>';inherits:true;initial-value:0px}@property --sq{syntax:'<number>';inherits:true;initial-value:1}
+body::after{content:"";position:fixed;inset:0;z-index:12;pointer-events:none;opacity:0;--sr:70vw;background:radial-gradient(ellipse var(--sr) calc(var(--sr)*var(--sq)) at var(--sx,50vw) var(--sy,48vh),transparent calc(var(--sr)*.6),#000000d9 var(--sr));transition:opacity .5s}
+body.is-judging::after{opacity:1;transition-duration:.16s}
+body.has-pick::after{--sr:125vw}
+body.is-judging.has-pick::after{animation:spot 1.15s cubic-bezier(.6,0,.3,1)}@keyframes spot{0%{--sr:calc(var(--s0)*1.25);--sq:var(--q0)}14%,46%{--sr:var(--s0);--sq:var(--q0)}100%{--sr:125vw;--sq:1}}
+/* 교실 타이머가 10초 아래로 내려가면 1초마다 둘레가 붉게 조여 옵니다 */
+main::before{content:"";position:fixed;inset:0;z-index:11;pointer-events:none;opacity:0;background:radial-gradient(ellipse 70vw 68vh at 50% 46%,#0000 58%,#6b0f08cc 130%)}
+body.is-hurry main::before{animation:hurry 1s ease-out infinite}@keyframes hurry{0%{opacity:1}100%{opacity:.25}}
+body[data-end=right]{--lamp:var(--light-ok,#1d5c40)}body[data-end=wrong]{--lamp:#4d1611}body[data-end=partial]{--lamp:#54400f}
+h1,h2,h3,p{margin:0}
+strong,b{font-weight:800}
+.row,.spread{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.spread{justify-content:space-between}
 
-/* ---- 위 상태 줄 ---- */
-header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:clamp(8px,1.4vw,18px);height:62px;padding:0 clamp(14px,2.4vw,32px);background:var(--bar);border-bottom:4px solid var(--tone,var(--gold))}
+/* 위: 게임 이름, 규칙, 라운드 불, 점수 */
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:20px;height:var(--top);padding:0 max(3vw,calc((100vw - var(--u)*100)/2))}
+#unit,#desc,#sub{display:none}#rules :is(#desc,#sub){display:block}
 .plaque{min-width:0}
-#unit{display:none}
-h1{overflow:hidden;font-size:24px;font-weight:900;line-height:1.2;letter-spacing:-.03em;white-space:nowrap;text-overflow:ellipsis}
-#help{flex:none;min-height:36px;padding:0 14px;border-radius:8px;font-size:16px;color:#fff;background:#343b4c;box-shadow:none}
-#help:hover{background:#465069}
-#turn{display:flex;align-items:center;gap:14px;margin-left:auto}
-#turn:empty{display:none}
-#turn b{font-size:22px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
-#turn small{font-size:16px;font-weight:700;color:var(--soft)}
-#turn span{display:flex;gap:5px}
-#turn i{width:26px;height:10px;border-radius:3px;background:#3a4152}
-#turn .is-done{background:var(--tone,var(--gold))}
-#turn .is-now{background:#fff}
-#score{flex:none;padding:4px 14px;border-radius:8px;font-size:22px;font-weight:900;line-height:1.35;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
-#score:empty{display:none}
-#turn:empty+#score{margin-left:auto}
-#rules{position:fixed;inset:74px auto auto clamp(14px,2.4vw,32px);width:min(520px,calc(100vw - 28px));margin:0;padding:20px 24px;border:0;border-radius:14px;color:var(--ink);background:#fff;box-shadow:0 0 0 4px #14171f}
-#rules strong{font-size:20px}
-#rules p{margin:6px 0 10px;font-size:18px}
-#rules small{color:#596174}
+h1{overflow:hidden;font:700 calc(var(--bar)*.36)/1.4 var(--myung);white-space:nowrap;text-overflow:ellipsis}
+#help{min-height:0;padding:.22em .75em;border:1.5px solid #f4efe566;font-size:calc(var(--bar)*.3);font-weight:600;white-space:nowrap}
+#turn{display:flex;align-items:center;gap:calc(var(--bar)*.26);margin-left:auto;font-variant-numeric:tabular-nums}#turn:empty{display:none}
+#turn b,#turn small{font-size:calc(var(--bar)*.34);font-weight:700}#turn small{font-weight:500;color:var(--sub)}
+/* 라운드 불: 지난 라운드는 결과 색, 지금은 켜진 전구, 남은 라운드는 꺼진 전구 */
+.pips{display:flex;align-items:center;gap:calc(var(--bar)*.13)}.pips i{width:calc(var(--bar)*.2);height:calc(var(--bar)*.2);border-radius:50%;background:#ffffff26}
+.pips .is-past{background:#ffffff73}.pips .is-right{background:var(--ok)}.pips .is-partial{background:var(--warn)}.pips .is-wrong{background:var(--no)}.pips .is-now{width:calc(var(--bar)*.28);height:calc(var(--bar)*.28);background:#fff}
+#score{position:relative;font-size:calc(var(--bar)*.42);font-weight:800;font-variant-numeric:tabular-nums}#score:empty{display:none}#turn:empty+#score{margin-left:auto}
+/* 게임 방법 */
+#rules{position:fixed;inset:0;width:min(94vw,calc(var(--u)*74));height:max-content;max-height:92vh;margin:auto;padding:calc(var(--u)*2.6) calc(var(--u)*3.4);overflow:auto;border:0;border-top:calc(var(--u)*.5) solid var(--key,#f4efe5);color:var(--ink);background:#14151a;font-size:clamp(17px,calc(var(--u)*1.8),32px);line-height:1.5}
+#rules::backdrop{background:#000c}
+#rules h2{font:700 1.7em/1.3 var(--myung)}#rules h3{margin-top:1.1em;font-size:1em;color:var(--key,#f4efe5)}
+#rules ol{display:grid;gap:.45em;margin:.7em 0 .9em;padding:0;list-style:none;counter-reset:n}#rules li{display:grid;grid-template-columns:1.7em 1fr;counter-increment:n}#rules li::before{content:counter(n);font:800 1.25em/1.2 var(--sign);color:var(--key,#f4efe5)}
+#rules dl{display:grid;grid-template-columns:1fr 1fr;gap:.4em 1.6em;margin:.4em 0 1em}#rules dt{font-weight:800}#rules dd{margin:0;color:#ddd6c8}
+#rules .primary{min-height:52px}
 
-/* ---- 게임판 ---- */
-section{position:relative;display:grid;gap:18px}
-section>h2:first-child{text-align:center}
-section p{color:var(--soft)}
-button{font:inherit;font-weight:800;color:var(--ink);cursor:pointer;min-height:50px;padding:.55em 1.1em;border:0;border-radius:12px;background:#fff;box-shadow:0 4px 0 #0006;transition:transform .1s,background .1s,box-shadow .1s}
-button:hover:not(:disabled){background:#fff3c2}
-button:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 #0000}
-button.active{background:#fff3c2;box-shadow:0 0 0 5px var(--gold)}
-button:focus-visible{outline:4px solid #6cc3ff;outline-offset:3px}
-button.primary{background:var(--gold);box-shadow:0 4px 0 #a67c00}
-button.primary:hover:not(:disabled){background:#ffdd61}
-button.primary:active:not(:disabled){box-shadow:none}
-button:disabled{cursor:default;opacity:.55}
-button.primary:disabled{opacity:1;color:#b9c0cf;background:#434a5b;box-shadow:none}
-button.active:disabled{opacity:1}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px}
-.grid button b{display:block;font-size:26px}
-.grid button small{display:block}
-.stack{display:grid;gap:10px}
-.tile{padding:14px 18px;border-radius:12px;background:var(--panel)}
-.tile b{display:block;margin:2px 0;font-size:28px;color:var(--gold)}
-.notice{font-size:19px;font-weight:700}
-.meter{height:14px;margin-top:8px;overflow:hidden;border-radius:7px;background:#3a4152}
-.meter i{display:block;height:100%;background:var(--gold)}
-details{padding:12px 16px;border-radius:12px;background:var(--panel)}
-details p{padding-top:8px}
-summary{cursor:pointer;font-weight:800}
+/* 라운드가 바뀔 때: 닫힌 세트의 문 위에 라운드 이름이 뜨고, 문이 양옆으로 열립니다 */
+#cue{position:fixed;inset:0;z-index:40;display:grid;place-content:center;overflow:hidden;pointer-events:none;color:#f4efe5;font:700 clamp(52px,13vh,180px)/1.2 var(--myung);visibility:hidden}
+#cue::before,#cue::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:0;width:50.1%;background:linear-gradient(90deg,#000,color-mix(in srgb,var(--light) 34%,#060708) 70%,color-mix(in srgb,var(--light) 60%,#0a0b0d) 98.5%,#000 99%)}
+#cue::after{left:auto;right:0;transform:scaleX(-1)}
+#cue.is-on{animation:cue 1.7s both}#cue.is-on::before{animation:cue-door 1.7s both;--away:-102%}#cue.is-on::after{animation:cue-door-r 1.7s both}
+#cue.is-on span{animation:cue-word 1.7s both}
+@keyframes cue{0%,99%{visibility:visible}100%{visibility:hidden}}
+@keyframes cue-door{0%,58%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}100%{transform:translateX(-102%)}}@keyframes cue-door-r{0%,58%{transform:scaleX(-1);animation-timing-function:cubic-bezier(.6,0,.3,1)}100%{transform:translateX(102%) scaleX(-1)}}
+@keyframes cue-word{0%,6%{opacity:0;transform:scale(1.35)}18%,54%{opacity:1;transform:none}66%,100%{opacity:0;transform:none}}
+
+/* 가운데: 할 일 한 줄과 놀이판(100u × 37u) */
+main{overflow:clip;display:grid;min-height:100vh;padding:var(--top) 0 var(--track)}
+section{position:relative;min-width:0}
+#stage{display:grid;grid-template:auto minmax(0,1fr) var(--foot)/minmax(0,1fr);justify-items:center}
+.ask{width:calc(var(--u)*100);max-width:94vw;margin-top:calc(var(--u)*.4);font:700 clamp(23px,calc(var(--u)*2.8),52px)/1.3 var(--myung);letter-spacing:-.02em;text-wrap:balance}
+.ask mark{color:inherit;background:none}.ask:has(small){font-size:clamp(21px,calc(var(--u)*2.5),48px)}.ask b{font-weight:inherit}.ask small{display:block;margin-top:.2em;font:500 .6em/1.4 var(--sans);letter-spacing:0;color:var(--sub)}
+.play{position:relative;align-self:center;margin-top:calc(var(--u)*1.4);width:calc(var(--u)*100);height:calc(var(--u)*37);font-size:max(16px,calc(var(--u)*1.8));line-height:1.4}
+.play svg{display:block;overflow:visible}.play img{display:block;width:100%;user-select:none;-webkit-user-drag:none}
+
+/* 아래: 안내 문장과 실행 버튼 */
+.dock{position:relative;z-index:13;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:30px;width:calc(var(--u)*100);max-width:94vw}
+.tip{font-size:clamp(17px,calc(var(--u)*1.85),38px);line-height:1.35}.tip b{font-weight:800}
+.dock-go{display:flex;align-items:center;gap:18px}
+.worth{font-size:clamp(17px,calc(var(--u)*1.85),32px);white-space:nowrap}.worth b{margin-left:.4em;font-size:1.3em}
+
+button{font:inherit;color:inherit;cursor:pointer;min-height:48px;padding:.4em .9em;border:1.5px solid var(--line);border-radius:2px;background:none}
+button:hover:not(:disabled){background:#ffffff14}
+button.active,button.active:hover:not(:disabled){color:var(--pick-ink);background:var(--pick)}
+button:focus-visible{outline:3px solid #7db4ff;outline-offset:3px}
+button:disabled{cursor:default}
+button.primary{min-width:min(260px,38vw);min-height:calc(var(--foot)*.66);padding:.2em 1.3em;border:0;font-size:clamp(20px,calc(var(--u)*2),44px);font-weight:800;color:var(--go-ink);background:var(--go)}
+button.primary:hover:not(:disabled){background:var(--go);filter:brightness(1.12)}
+button.primary:active:not(:disabled){filter:brightness(.84)}
+button.primary:disabled{color:var(--sub);background:#0000004d;box-shadow:inset 0 0 0 1.5px var(--line)}
+/* 아직 누를 수 없을 때: 무엇이 더 필요한지 적어 둡니다. 다 갖추면 불이 켜집니다 */
+body:not(.is-judging) button.primary[data-need]:disabled{padding:.2em .4em;font-size:0;background:none;box-shadow:none}
+body:not(.is-judging) button.primary[data-need]:disabled::before{content:attr(data-need);font-size:clamp(18px,calc(var(--u)*1.8),36px);font-weight:700;color:var(--key,#f4efe5)}
+button.primary[data-need]:not(:disabled){animation:armed .45s cubic-bezier(.2,.9,.3,1)}@keyframes armed{from{filter:brightness(1.9);transform:scale(1.06)}}
+.bare,.bare:hover:not(:disabled),.bare.active{padding:0;min-height:0;border:0;background:none}
 #status:empty{display:none}
-#status{position:fixed;left:50%;bottom:26px;z-index:15;translate:-50% 0;width:max-content;max-width:calc(100vw - 28px);padding:12px 24px;border-radius:12px;font-size:20px;font-weight:800;text-align:center;color:var(--ink);background:#fff;box-shadow:0 0 0 4px #14171f;animation:rise .2s both}
+#status{position:fixed;left:3vw;bottom:calc(var(--track) + var(--foot));z-index:15;padding:10px 18px;font-size:20px;font-weight:700;color:#14130f;background:#f4efe5}
 
-/* ---- 아래 결과 줄: 색과 큰 글자로 맞았는지 먼저, 풀이는 그 옆에 ---- */
-.outcome{position:fixed;inset:auto 0 0;z-index:18;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(14px,2.4vw,34px);padding:16px clamp(16px,4vw,56px);color:#fff;background:#2b3a5c;animation:sheet .25s ease-out both}
-.outcome.is-right{background:var(--ok)}.outcome.is-wrong{background:var(--no)}.outcome.is-partial{background:var(--warn)}
-.outcome-word{font-size:clamp(30px,3.6vw,48px);font-weight:900;line-height:1.1;letter-spacing:-.04em;white-space:nowrap}
-.outcome .notice{grid-column:2;max-height:26vh;overflow:auto;font-size:clamp(17px,1.5vw,21px);line-height:1.45;color:#fff}
-.outcome .notice :is(p,strong,small){color:#fff}
-.outcome #next{grid-column:3;min-width:170px;min-height:58px;font-size:21px;color:var(--ink);background:#fff;box-shadow:0 4px 0 #0005}
+/* 결과. 정답·오답이 없는 결과(어획량, 손님 나누기)는 놀이판이 곧 결과라서 안내가 있던 자리에 적고, */
+#stage:has(.outcome)>.dock{display:none}
+.outcome{position:relative;z-index:14;grid-row:3;width:calc(var(--u)*100);max-width:94vw}
+.oc-box,.oc-in{height:100%}.oc-in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:30px}
+.outcome .notice{font-size:clamp(17px,calc(var(--u)*1.9),38px);line-height:1.4}
+/* 정답·오답은 세트가 어두워지면서 가운데에 뜹니다. 판이 나타나는 방식은 게임의 재질(data-mat)마다 다릅니다 */
+@property --sweep{syntax:'<angle>';inherits:true;initial-value:360deg}
+.outcome.is-pop{position:fixed;inset:0 0 var(--track);z-index:30;width:auto;max-width:none;display:grid;overflow:hidden auto;padding:calc(var(--top)*.6) 3vw 1.4vh;background:radial-gradient(ellipse 70vw 70vh at 50% 45%,#000000a6,#000000e6);animation:oc-dim .3s both;--tone:#f4efe5;--ink2:#fff;--soft:#d9d2c4}
+main:has(.is-pop) header{z-index:31}
+@keyframes oc-dim{from{opacity:0}}
+.is-pop.is-right{--tone:#5fdc9b}.is-pop.is-partial{--tone:#ffc65c}.is-pop.is-wrong{--tone:#ff7a66}
+.is-pop canvas{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
+/* 맞으면 양쪽 조명이 가운데로 모이고, 틀리면 붉은 등이 깜빡이다 어두워집니다 */
+.is-pop.is-right::before,.is-pop.is-right::after{content:"";position:fixed;top:-12vh;left:50%;width:46vw;height:130vh;margin-left:-23vw;background:linear-gradient(#fff6d659,#fff6d61f 55%,#fff6d600 92%);clip-path:polygon(48% 0,52% 0,86% 100%,14% 100%);transform-origin:50% 0;translate:-34vw 0;rotate:-24deg;filter:blur(6px);animation:oc-spot .8s .1s cubic-bezier(.3,.8,.3,1) both}
+.is-pop.is-right::after{translate:34vw 0;rotate:24deg;animation-name:oc-spot-r}
+@keyframes oc-spot{from{rotate:28deg;opacity:0}}@keyframes oc-spot-r{from{rotate:-28deg;opacity:0}}
+.is-pop.is-wrong::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60vw 70vh at 50% 0,#ff3b1f4d,#ff3b1f00);opacity:.5;animation:oc-flick .9s .35s both}
+@keyframes oc-flick{0%,30%,62%{opacity:0}8%,24%,44%,56%{opacity:1}100%{opacity:.5}}
+.is-pop .oc-box{position:relative;z-index:1;place-self:center;width:min(94vw,calc(var(--u)*62));height:auto;color:var(--ink2)}
+.is-pop.is-wrong .oc-box{animation:oc-quake .4s .46s}
+@keyframes oc-quake{20%{translate:-1.1vw .5vh}40%{translate:.9vw -.4vh}60%{translate:-.6vw .3vh}80%{translate:.3vw 0}}
+.is-pop .oc-in{position:relative;height:auto;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.1);padding:0 calc(var(--u)*3.4) calc(var(--u)*2.4);text-align:center}
+.is-pop .oc-said{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.1);width:100%}
+.oc-head{display:grid;place-items:center;margin-bottom:calc(var(--u)*-.6)}.oc-head>*{grid-area:1/1}
+.oc-head svg{width:calc(var(--u)*18);overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}.oc-track{stroke:none}.oc-line{stroke-width:9;stroke-dasharray:100}
+.outcome-word{z-index:1;font:900 calc(var(--u)*11.5)/1.1 var(--sans);letter-spacing:-.05em;white-space:nowrap;animation:oc-slam .26s .34s cubic-bezier(.5,0,.9,.6) both}
+.is-partial .outcome-word{font-size:calc(var(--u)*8.8)}.is-partial .oc-head svg{width:calc(var(--u)*16)}
+@keyframes oc-slam{from{opacity:0;transform:scale(2.6)}40%{opacity:1}}
+.oc-gain{font-size:calc(var(--u)*4.4);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;color:var(--key,#fff)}
+.oc-answer{font-size:clamp(20px,calc(var(--u)*2.9),60px);line-height:1.35;text-wrap:balance}.oc-answer span{font-size:.7em;color:var(--soft)}
+.is-pop .notice{max-height:38vh;overflow:auto;font-size:clamp(17px,calc(var(--u)*1.95),40px);line-height:1.5;text-wrap:pretty}
+.is-pop details{padding:0;font-size:clamp(16px,calc(var(--u)*1.75),34px);line-height:1.5}.is-pop details>div{max-height:24vh;margin-top:.5em;overflow:auto}.is-pop summary{color:var(--soft);text-decoration:underline;text-underline-offset:.3em;list-style:none}
+.oc-go{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.6)}.is-pop .oc-go{margin-top:calc(var(--u)*.7)}
+.is-pop #peek{min-height:calc(var(--foot)*.62);font-size:clamp(17px,calc(var(--u)*1.65),30px);border-color:color-mix(in srgb,currentColor 40%,#0000)}
+.is-pop #next{min-height:calc(var(--foot)*.62)}
+/* 교실 화면: 점수를 받을 모둠이나 학생 */
+.oc-pick{width:100%;padding-top:calc(var(--u)*1);border-top:1.5px solid color-mix(in srgb,currentColor 28%,#0000)}.oc-pick p{font-size:clamp(17px,calc(var(--u)*1.8),34px);font-weight:800}
+.oc-pick div{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*.7);max-height:24vh;margin-top:calc(var(--u)*.8);overflow:auto}
+.oc-pick button{display:flex;align-items:center;gap:.5em;min-height:48px;padding:.3em .8em;font-size:clamp(16px,calc(var(--u)*1.65),30px);font-weight:700;border-color:color-mix(in srgb,currentColor 40%,#0000)}.oc-pick button svg{width:1.4em}
+.oc-pick button[aria-pressed=true]{color:#14130f;background:#ffd23f;border-color:#ffd23f}
+.is-scoring .oc-head svg{width:calc(var(--u)*13)}.is-scoring .outcome-word{font-size:calc(var(--u)*7.6)}.is-scoring .oc-said{gap:calc(var(--u)*.8)}.is-scoring .oc-gain{font-size:calc(var(--u)*3.2)}.is-scoring .oc-answer{font-size:clamp(18px,calc(var(--u)*2.3),48px)}.is-scoring .notice{font-size:clamp(16px,calc(var(--u)*1.7),36px)}
+@media(min-width:701px){
+  .is-pop.is-scoring .oc-box{width:min(94vw,calc(var(--u)*88))}
+  .is-pop.is-scoring .oc-in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:calc(var(--u)*1.6) calc(var(--u)*3)}
+  .is-scoring .oc-pick{align-self:center;padding:0 0 0 calc(var(--u)*3);border-top:0;border-left:1.5px solid color-mix(in srgb,currentColor 28%,#0000)}.is-scoring .oc-pick div{max-height:46vh}
+  .is-scoring .oc-go{grid-column:1/-1}[data-mat=steel].is-right.is-scoring .oc-pick,[data-mat=steel].is-wrong.is-scoring .oc-pick,[data-mat=steel].is-partial.is-scoring .oc-pick{padding-top:calc(var(--u)*7)}
+  .is-pop.is-none.is-scoring:not(.is-peek) .oc-in{grid-template-columns:minmax(0,1fr)}.is-none.is-scoring .oc-pick{padding-left:0;border-left:0}
+}
 
-/* ---- 활동 정리 ---- */
-#stage.is-end{width:min(100%,900px);margin:auto;padding:clamp(24px,3.6vw,48px);justify-items:center;text-align:center;border-radius:20px;color:var(--ink);background:#fff;animation:rise .3s both}
-#stage.is-end>*{max-width:100%}
-#stage.is-end>h2{font-size:clamp(30px,4vw,54px)}
-#stage.is-end>.notice{width:100%;padding:16px 20px;border-radius:12px;font-size:19px;font-weight:600;color:#2b3140;background:#eceff5}
-#stage.is-end .notice :is(p,strong){color:inherit}
-#stage.is-end>.talk{padding:4px 16px;border-radius:8px;color:#fff;background:var(--ink)}
-#stage.is-end>p{font-size:clamp(20px,2.1vw,30px);font-weight:800;line-height:1.45;color:var(--ink);text-wrap:balance}
-#stage.is-end>.primary{min-width:min(100%,280px);min-height:60px;font-size:22px}
+/* 철판: 전구가 박힌 표시가 켜지고, 그 아래로 철판이 가운데서 양옆으로 펼쳐집니다 */
+.is-pop[data-mat=steel] .oc-in::before{content:"";position:absolute;z-index:-1;inset:calc(var(--u)*10) 0 0;background:repeating-linear-gradient(90deg,#ffffff08 0 1px,#0000 1px 4px),linear-gradient(165deg,color-mix(in srgb,var(--light),#97a1ad 24%),color-mix(in srgb,var(--light),#0b0c0f 60%) 46%,color-mix(in srgb,var(--light),#08090b 80%));border:calc(var(--u)*.3) solid;border-color:#ffffff4d #00000080 #000000b3 #ffffff26;box-shadow:0 calc(var(--u)*2) calc(var(--u)*5) #000c;animation:oc-open .34s .56s cubic-bezier(.2,.8,.2,1) both}
+.is-pop[data-mat=steel].is-scoring .oc-in::before{inset:calc(var(--u)*6.4) 0 0}.is-pop[data-mat=steel].is-none .oc-in{padding-top:calc(var(--u)*2)}.is-pop[data-mat=steel].is-none .oc-in::before{inset:0}
+@keyframes oc-open{from{clip-path:inset(0 50%)}to{clip-path:inset(-20vh -20vw)}}
+[data-mat=steel] .oc-track{stroke:#0c0d10;stroke-width:15}[data-mat=steel] .oc-line{stroke:#fff7e2;stroke-width:6;stroke-dasharray:0 3.125;filter:drop-shadow(0 0 5px var(--tone)) drop-shadow(0 0 2px var(--tone))}
+[data-mat=steel] .oc-head svg{mask:conic-gradient(#000 var(--sweep),#0000 0);animation:oc-sweep .4s .12s linear both}@keyframes oc-sweep{from{--sweep:0deg}}
+[data-mat=steel] .outcome-word{color:#fff;-webkit-text-stroke:calc(var(--u)*1.1) #0c0d10;paint-order:stroke fill}
+[data-mat=steel] .oc-said>:not(.oc-head),[data-mat=steel] .oc-pick,[data-mat=steel] .oc-go{animation:oc-rise .3s .78s both}[data-mat=steel] .oc-go{animation-delay:.95s}
+@keyframes oc-rise{from{opacity:0;transform:translateY(14px)}}
 
-/* ---- 게임마다 다른 무대 (scenes/<게임>.js) ----
-   배경은 #backdrop, 무대는 .world > .scene. 무대 안의 크기는 --u(무대 너비의 1/100, 화면이 낮으면 더 작게)로 정합니다 */
-.has-scene{overflow-x:clip}
-#backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-#backdrop>svg{position:absolute;inset:0;width:100%;height:100%}
-.world{container-type:inline-size}
-.scene{--u:min(1cqi,(100vh - 190px)/51);position:relative;width:calc(var(--u)*100);margin:auto;display:grid;gap:calc(var(--u)*1.4);font-size:max(16px,calc(var(--u)*1.7));line-height:1.45}
-.scene p,.scene h2{margin:0}
-.scene h2{font-size:max(21px,calc(var(--u)*2.7));line-height:1.25}
-.scene svg{display:block;overflow:visible}
-.scene button.primary{padding:.62em 1.3em;font-size:max(18px,calc(var(--u)*2))}
-/* 물건처럼 생긴 버튼: 기본 버튼의 모양을 지웁니다 */
-.bare,.bare:hover:not(:disabled),.bare:active:not(:disabled){background:none;border:0;box-shadow:none;transform:none}
-.bare{padding:0;min-height:0;color:inherit;border-radius:10px}
-.bare.active,.bare.active:disabled{background:none;box-shadow:none}
-.bare:disabled{opacity:1}
+/* 종이: 위에서 종이 한 장이 떨어지고, 채점하듯 동그라미를 긋고 도장을 찍습니다 */
+.is-pop[data-mat=paper]{--ink2:#241a0c;--soft:#6f5d3c}.is-pop[data-mat=paper].is-right{--tone:#1c7a49}.is-pop[data-mat=paper].is-partial{--tone:#b06c00}.is-pop[data-mat=paper].is-wrong{--tone:#c22d1b}
+[data-mat=paper] .oc-in{padding-top:calc(var(--u)*1.8);background:linear-gradient(112deg,#f8f0da,#ecdfbf 60%,#d8c69b);box-shadow:0 calc(var(--u)*2) calc(var(--u)*5) #000c;rotate:-.7deg;animation:oc-drop .36s cubic-bezier(.3,.7,.4,1) both}
+@keyframes oc-drop{from{transform:translateY(-90vh) rotate(9deg)}}
+[data-mat=paper] .oc-line{stroke:var(--tone);stroke-width:7;animation:oc-draw .34s .3s ease-out both}[data-mat=paper] .oc-head svg{filter:url(#rough);opacity:.85}@keyframes oc-draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+[data-mat=paper] .outcome-word{font-family:var(--myung);font-weight:700;color:var(--tone);rotate:-4deg}[data-mat=paper] .oc-gain{color:var(--ink2)}[data-mat=paper]:not(.is-right) .outcome-word{color:var(--ink2);rotate:-2deg}[data-mat=paper].is-partial .oc-head svg{opacity:.55}
+[data-mat=paper] #peek{color:var(--ink2)}[data-mat=paper] #next:not(:disabled){color:#f8f0da;background:#241a0c}
+[data-mat=paper] #next:disabled::before{color:#c22d1b!important}
+
+/* 전광판: 가로줄 하나로 켜져서 위아래로 펴집니다 */
+[data-mat=screen] .oc-in{padding-top:calc(var(--u)*1.8);background:repeating-linear-gradient(0deg,#ffffff0a 0 1px,#0000 1px 4px),radial-gradient(ellipse 80% 70% at 50% 24%,color-mix(in srgb,var(--tone) 26%,#0000),#0000),color-mix(in srgb,var(--bg),#000 35%);border:calc(var(--u)*.22) solid var(--tone);box-shadow:0 0 0 calc(var(--u)*.7) #090b0f,0 calc(var(--u)*2) calc(var(--u)*5) #000c;animation:oc-power .34s cubic-bezier(.2,.8,.3,1) both}
+@keyframes oc-power{0%{transform:scale(.2,.006);filter:brightness(4)}45%{transform:scale(1,.006);filter:brightness(4)}}
+[data-mat=screen] .oc-line{stroke:color-mix(in srgb,var(--tone),#fff 30%);stroke-width:5;filter:drop-shadow(0 0 6px var(--tone));animation:oc-draw .36s .26s ease-out both}[data-mat=screen] .oc-track{stroke:color-mix(in srgb,var(--tone) 20%,#0000);stroke-width:12}
+[data-mat=screen] .outcome-word{color:#fff;-webkit-text-stroke:calc(var(--u)*1) color-mix(in srgb,var(--bg),#000 35%);paint-order:stroke fill}
+
+/* 칠판: 판이 내려오고 분필로 긋습니다 */
+[data-mat=chalk] .oc-in{padding-top:calc(var(--u)*1.6);background:radial-gradient(ellipse at 40% 30%,#3c7a62,#1f4a3a 70%);border:calc(var(--u)*1) solid;border-color:#a3713c #7d5228 #5f3c1b #8d6031;box-shadow:0 calc(var(--u)*2) calc(var(--u)*5) #000c;animation:oc-lower .38s cubic-bezier(.3,.8,.4,1) both}@keyframes oc-lower{from{transform:translateY(-100vh)}}
+[data-mat=chalk] .oc-line{stroke:var(--tone);stroke-width:6;animation:oc-draw .4s .36s ease-out both}[data-mat=chalk] .oc-head svg{filter:url(#rough);opacity:.9}[data-mat=chalk] .outcome-word{font-family:var(--myung);font-weight:700}
+
+/* 아직 기회가 남은 오답: 가운데에 떴다가 사라집니다 */
+.flash{position:fixed;z-index:30;inset:0 0 var(--track);display:grid;align-content:center;justify-items:center;gap:calc(var(--u)*.8);padding:0 6vw;text-align:center;pointer-events:none;background:radial-gradient(ellipse 72vw 72vh,#000000f0 35%,#00000080);animation:flash 2.6s both}@keyframes flash{0%{opacity:0}7%,80%{opacity:1}100%{opacity:0}}
+.flash svg{width:calc(var(--u)*13);min-width:110px;fill:none;stroke-linecap:round}.flash .oc-line{stroke-width:14;stroke-dasharray:100;animation:oc-draw .32s .1s ease-out both}
+.flash.is-right{background:radial-gradient(ellipse 46vw 56vh,#000000e0 30%,#0000)}
+.flash b{font-size:clamp(40px,calc(var(--u)*6.4),120px);line-height:1.2;letter-spacing:-.04em}.flash p{font-size:clamp(19px,calc(var(--u)*2.3),44px);font-weight:700;line-height:1.45;text-wrap:balance}
+
+/* 게임판 보기: 판정을 치우고 단추만 아래에 남깁니다 */
+.is-pop.is-peek{overflow:hidden;padding:0;pointer-events:none;background:none;animation:none}.is-peek canvas,.is-peek::before,.is-peek::after,.is-peek .oc-in>:not(.oc-go),.is-peek .oc-in::before{display:none!important}
+.is-pop.is-peek .oc-box{place-self:end center;width:calc(var(--u)*100);max-width:94vw;animation:none}.is-pop.is-peek .oc-in{padding:0;border:0;rotate:none;background:none;box-shadow:none;animation:none}
+.is-pop.is-peek .oc-go{justify-content:flex-end;align-self:stretch;height:var(--foot);margin:0;pointer-events:auto;animation:none}.is-pop.is-peek #peek{color:var(--ink);background:#0009}
+.is-pop.is-none.is-peek .oc-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px}.is-pop.is-none.is-peek .oc-said{display:block!important;text-align:left}.is-pop.is-none.is-peek .oc-go{grid-column:auto}
+body[data-peek]::after{display:none}
+details{padding:12px 0}summary{cursor:pointer;font-weight:700}
 
 @media(max-width:700px){
-  main{align-content:start;padding:112px 12px 40px}
-  main:has(.outcome){padding-bottom:210px}
-  header{flex-wrap:wrap;height:auto;min-height:62px;gap:4px 10px;padding:8px 12px}
-  h1{font-size:20px}
-  .plaque{flex:1}
-  #turn{order:3;width:100%;margin:0;justify-content:space-between}
-  #turn b{font-size:18px}#turn i{width:16px;height:8px}
-  #score{font-size:18px}
-  #rules{top:104px}
-  .scene{--u:min(1.9cqi,9px);width:auto}
-  .grid{grid-template-columns:repeat(2,1fr)}
-  .outcome{grid-template-columns:1fr auto;gap:8px 12px;padding:12px}
-  .outcome .notice{grid-column:1/-1;grid-row:2;font-size:16px}
-  .outcome #next{grid-column:2;grid-row:1;min-width:120px;min-height:48px;font-size:18px}
+  :root{--u:min(1.9vw,9px);--bar:54px;--top:54px;--foot:auto}
+  main{padding:var(--top) 0 var(--track)}
+  header{gap:12px;padding:0 14px;background:var(--bg)}#help{font-size:16px}h1{font-size:18px}#turn b,#turn small{font-size:16px}#score{font-size:19px}.pips{display:none}#turn,#score,#help{flex:none;white-space:nowrap}h1{min-width:0}
+  #status{left:10px;right:10px;bottom:calc(var(--track) + 150px);font-size:18px}
+  #stage{grid-template:auto 1fr auto/minmax(0,1fr)}
+  .ask{width:auto;max-width:none;justify-self:start;padding:8px 14px;font-size:22px}
+  .play{align-self:start;width:100%;height:auto;padding:8px 14px 20px}
+  #stage .play>:not(.keep){position:relative;inset:auto;width:100%;height:auto;margin:0 0 14px}
+  .dock{position:sticky;bottom:var(--track);grid-template-columns:minmax(0,1fr);gap:8px;width:100%;max-width:none;padding:10px 14px 14px;background:var(--bg)}
+  .dock-go>*{flex:1}
+  .outcome:not(.is-pop){position:sticky;bottom:var(--track);width:100%;max-width:none;padding:10px 14px 14px;background:var(--bg)}.outcome:not(.is-pop) .oc-in{grid-template-columns:minmax(0,1fr);gap:8px}
+  .outcome.is-pop{padding:62px 10px 14px}.is-pop .oc-box{width:100%}.is-pop .oc-in,.is-pop .oc-said{gap:10px}.is-pop .oc-in{padding:0 16px 18px}.is-pop.is-none.is-peek .oc-in{grid-template-columns:minmax(0,1fr);gap:0;background:var(--bg)}.is-pop.is-none.is-peek .oc-said{padding:12px 14px 0}.oc-head svg{width:150px}.outcome-word{font-size:84px}.is-partial .outcome-word{font-size:66px}.oc-gain{font-size:34px}
+  .is-scoring .oc-head svg{width:104px}.is-scoring .outcome-word{font-size:58px}.is-pop[data-mat=steel] .oc-in::before{inset:74px 0 0}.is-pop[data-mat=steel].is-scoring .oc-in::before{inset:52px 0 0}
+  .is-pop .oc-go{width:100%;gap:10px}.is-pop .oc-go>*{flex:1;min-width:0;min-height:54px;font-size:18px}.is-pop.is-peek .oc-go{height:auto;padding:10px 14px 14px;background:var(--bg)}.is-pop.is-peek .oc-box{width:100%;max-width:none}
+  #rules{padding:20px 18px}#rules dl{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.oc-title{font:700 clamp(30px,calc(var(--u)*3.6),68px)/1.25 var(--myung);letter-spacing:-.03em}
