@@ -6,16 +6,70 @@
 <title>게임 수업</title>
 <style>
 /*SKIN*/
+.book-review{display:grid;align-content:center;gap:clamp(10px,2vw,24px);width:min(920px,94vw);padding:16px;margin:auto}
+.book-review p{margin:0;font-size:clamp(18px,2.5vw,34px);line-height:1.55;overflow-wrap:anywhere}
+.book-review__options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.book-review__options button{padding:.55em .7em;min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:clamp(16px,2.1vw,26px)}
+/* ---- 도입: 불 꺼진 세트에서 그 게임의 소품(scene.prop)만 조명을 받습니다 ---- */
+#stage.is-intro{grid-template:minmax(0,1fr) auto/minmax(0,1.1fr) minmax(0,.9fr);justify-items:stretch;align-items:stretch}
+body:has(.is-intro){--lx:74%;--ly:38%}
+.in-story{grid-row:1/3;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:calc(var(--u)*2.2);padding:0 2vw 5vh max(3vw,calc((100vw - var(--u)*100)/2))}
+.in-story h2{font:700 clamp(40px,calc(var(--u)*7.6),140px)/1.15 var(--myung);letter-spacing:-.045em;text-wrap:balance}
+.in-story p{max-width:29em;font-size:clamp(18px,calc(var(--u)*2),36px);line-height:1.6;color:#ddd6c8;text-wrap:pretty}
+.in-go{display:flex;align-items:center;flex-wrap:wrap;gap:calc(var(--u)*2);margin-top:calc(var(--u)*1)}
+.in-go #direct{padding:.4em 0;border:0;font-size:clamp(17px,calc(var(--u)*1.6),28px);color:var(--sub);text-decoration:underline;text-underline-offset:.3em}
+.in-prop{position:relative;min-height:0;display:grid;place-items:center;padding:4vh 3vw 0 0}
+.in-prop::after{content:"";position:absolute;left:12%;right:16%;bottom:1vh;height:calc(var(--u)*4);z-index:-1;background:radial-gradient(closest-side,#000c,#0000);filter:blur(6px)}
+.in-prop svg{display:block;width:calc(var(--u)*34);max-width:88%;max-height:calc(var(--u)*27);overflow:visible;filter:drop-shadow(0 calc(var(--u)*1.4) calc(var(--u)*1.6) #000a)}
+.in-ask{padding:calc(var(--u)*1) max(3vw,calc((100vw - var(--u)*100)/2)) 7vh 0;text-align:center}
+.in-ask small{font-size:clamp(16px,calc(var(--u)*1.45),26px);color:var(--sub)}
+.in-ask p{margin-top:.2em;font-size:clamp(19px,calc(var(--u)*2),36px);font-weight:700;line-height:1.45;text-wrap:balance}
+/* ---- 처음 하는 사람을 위한 안내: 실제 놀이판을 조명이 한 곳씩 비춥니다 ---- */
+#tour{position:fixed;inset:0;z-index:34;overflow:hidden}
+#tour i{position:absolute;border-radius:calc(var(--u)*1.2);box-shadow:0 0 calc(var(--u)*1.6) calc(var(--u)*.2) #030304,0 0 0 max(300vw,300vh) #030304e0;outline:3px solid var(--key,#f4efe5);outline-offset:-1px;transition:left .5s cubic-bezier(.3,.8,.3,1),top .5s cubic-bezier(.3,.8,.3,1),width .5s cubic-bezier(.3,.8,.3,1),height .5s cubic-bezier(.3,.8,.3,1)}
+.t-say{position:absolute;width:min(92vw,calc(var(--u)*46));min-width:min(92vw,360px);transition:left .5s cubic-bezier(.3,.8,.3,1),top .5s cubic-bezier(.3,.8,.3,1)}
+.t-say::before{content:"";position:absolute;z-index:-1;inset:calc(var(--u)*-3) calc(var(--u)*-5);background:radial-gradient(closest-side,#030304f2 55%,#03030400)}
+.t-say p{font-size:clamp(21px,calc(var(--u)*2.5),46px);font-weight:800;line-height:1.38;letter-spacing:-.02em;text-wrap:pretty;text-shadow:0 2px 10px #000}
+.t-say p.is-new{animation:t-new .35s .2s both}@keyframes t-new{from{opacity:0;transform:translateY(12px)}}
+.t-say mark{color:var(--key,#ffd23f);background:none}
+.t-say div{display:flex;align-items:center;gap:calc(var(--u)*1.8);margin-top:calc(var(--u)*1.4)}
+.t-say .primary{min-width:7em;min-height:52px}
+.t-say.is-long{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:calc(var(--u)*3);width:min(94vw,calc(var(--u)*100))}.t-say.is-long div{margin:0}.t-say.is-long p{font-size:clamp(20px,calc(var(--u)*2.2),40px)}
+@media(max-width:700px){.t-say.is-long{display:block}.t-say.is-long div{margin-top:12px}}
+.t-say #t-skip{padding:.4em 0;border:0;font-size:clamp(16px,calc(var(--u)*1.5),26px);color:var(--sub);text-decoration:underline;text-underline-offset:.3em}
+.t-say span{font-size:clamp(16px,calc(var(--u)*1.5),26px);color:var(--sub);font-variant-numeric:tabular-nums}
+/* ---- 정리 ---- */
+#stage.is-end{grid-template:minmax(0,1fr)/minmax(0,1fr);justify-items:stretch}
+.recap{display:grid;grid-template:auto 1fr auto/1fr 1fr;gap:4vh 5vw;padding:3vh max(3vw,calc((100vw - var(--u)*100)/2)) 4vh}
+.recap-head{grid-column:1/-1}.recap-head h2{font:700 clamp(30px,calc(var(--u)*4.8),88px)/1.25 var(--myung);letter-spacing:-.03em}
+.recap-head h2 span{margin-left:.4em;font:800 .92em var(--sans);color:var(--key,#f4efe5)}
+.recap-head .notice{margin-top:.5em;font-size:clamp(18px,calc(var(--u)*1.8),32px)}
+/* 라운드마다 받은 판정을 한 줄로 */
+.recap-marks{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.4);margin:calc(var(--u)*1.2) 0 0;padding:0;list-style:none}
+.recap-marks li{display:grid;justify-items:center;gap:4px;font-size:clamp(16px,calc(var(--u)*1.4),24px);color:var(--sub)}
+.recap-marks svg{width:calc(var(--u)*4.4);min-width:38px;fill:none;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+.recap-part{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.recap-part h3{font-size:clamp(18px,calc(var(--u)*1.7),30px);font-weight:700;color:var(--key,#f4efe5)}
+.recap-part ol{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.recap-part li,.recap-foot p{font-size:clamp(18px,calc(var(--u)*2),36px);line-height:1.45}.recap-part li b{margin-right:.6em}
+.reveal{font-size:clamp(18px,calc(var(--u)*1.8),32px)}
+.recap-q{font-size:clamp(21px,calc(var(--u)*2.6),46px);font-weight:700;line-height:1.4;text-wrap:pretty}
+.recap-a{font-size:clamp(20px,calc(var(--u)*2.2),40px);font-weight:700;color:#8fe6b8}
+.recap-foot{grid-column:1/-1;display:flex;align-items:end;justify-content:space-between;gap:30px}.recap-go{flex:none;display:flex;align-items:center;gap:calc(var(--u)*2.4)}:is(#list,#notes){padding:.4em 0;border:0;font-size:clamp(18px,calc(var(--u)*1.8),32px);color:var(--ink);background:none;text-decoration:underline;text-underline-offset:.3em}
+@media(max-width:820px){#stage.is-intro{display:flex;flex-direction:column}.in-prop{order:-1;min-height:190px;padding:18px 18px 0}.in-prop svg{max-height:190px}.in-story{padding:18px 18px 10px;justify-content:flex-start}.in-ask{padding:14px 18px 28px;text-align:left}.in-go{width:100%}.in-go .primary{flex:1}.recap{display:flex;flex-direction:column;gap:22px;padding:18px 14px}.recap-foot{flex-direction:column;align-items:stretch}.recap-go{gap:24px}.recap-go .primary{flex:1}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<header><div class="plaque"><strong id="unit"></strong><h1 id="title"></h1></div><button id="help" type="button" popovertarget="rules">규칙</button><div id="turn"></div><div id="score"></div></header>
+<header><div class="plaque"><strong id="unit"></strong><h1 id="title"></h1></div><button id="help" type="button" popovertarget="rules">게임 방법</button><div id="turn"></div><div id="score"></div></header>
 <p id="desc"></p>
 <small id="sub"></small>
 <div id="rules" popover></div>
 <section id="stage" aria-label="게임판"></section>
 <div id="status" role="status"></div>
+<div id="cue" aria-hidden="true"><span></span></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></svg>
 </main>
 <script>
 'use strict';
@@ -26,21 +80,19 @@ document.body.style.setProperty('--tone',meta.color);
 $('unit').textContent = meta.level+' · '+meta.subject;
 $('sub').textContent = meta.unit;
 $('desc').textContent = meta.desc;
-// 화면 껍데기는 두 가지입니다: 삼색 금고(skins/vault.css)와 나머지 게임(skins/hud.css: 위 상태 줄 · 가운데 게임판 · 아래 결과 줄)
-const hudSkin = meta.key !== 'vault';
-if (hudSkin) $('rules').append(Object.assign(document.createElement('strong'), { textContent: '이렇게 해요' }), $('desc'), $('sub'));
 // 교실 화면(쌤메이드 실행 페이지)에 라운드 흐름을 알립니다. 점수판·타이머·최종 순위는 바깥 화면이 맡습니다.
 function ssam(type, extra) { try { parent.postMessage(Object.assign({ ssam: type }, extra), '*'); } catch (e) { /* 단독 실행 */ } }
 // 게임이 outcome() 직전에 정합니다: 'right' 정답 · 'partial' 일부 정답 · 'wrong' 오답 · null 판정 없음
 let verdict = null;
-// 맞히지 못했을 때 바깥 화면이 보여 줄 정답과, 눌러야 펼쳐지는 풀이(HTML). verdict 와 함께 정합니다
+// 맞히지 못했을 때 보여 줄 정답과, 눌러야 펼쳐지는 풀이(HTML). verdict 와 함께 정합니다
 let solution = null; // { answer, steps }
-// 바깥 화면의 '다음 문제'·'다시하기' 버튼은 게임판의 버튼을 대신 누릅니다.
 window.addEventListener('message', e => {
-  if (e.source === parent && e.data && e.data.ssam === 'go-next' && $('next')) $('next').click();
-  if (e.source === parent && e.data && e.data.ssam === 'go-again' && $('again')) $('again').click();
+  // 게임 화면은 사이트의 글꼴 파일을 직접 읽을 수 없어, 바깥 화면이 글꼴을 넘겨줍니다
+  if (e.source === parent && e.data && e.data.ssam === 'font') new FontFace(e.data.family, e.data.data, { weight: e.data.weight, style: e.data.style || 'normal' }).load().then(f => document.fonts.add(f)).catch(() => {});
+  if (e.source === parent && e.data && e.data.ssam === 'time') hurry(e.data.left);
 });
 const stage = $('stage');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // 움직임 줄이기 설정이면 연출을 건너뜁니다
 const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function shuffle(list) {
   const result = [...list];
@@ -50,51 +102,196 @@ function shuffle(list) {
   }
   return result;
 }
-// 진행 글자("2 / 5 라운드 · 10점")를 위 상태 줄에 나눠 적습니다: 라운드 칸과, 크게 쓴 점수
+// 진행 글자("2 / 5 라운드 · 10점")를 위 상태 줄에 나눠 적습니다: 라운드 불과 라운드, 크게 쓴 점수
+let cued = 0; // 라운드 이름을 마지막으로 띄운 라운드
+let touring = false; // 안내가 놀이판을 비추는 동안
 function hud(text) {
   const [, now, total, unit, rest] = /^\s*(\d+) \/ (\d+)\s*(\S*)[\s·]*(.*)$/.exec(text) || [];
-  if (!hudSkin || !now) { $('turn').textContent = ''; $('score').textContent = text; return; }
-  $('turn').innerHTML = '<b>' + now + '<small> / ' + total + ' ' + escapeText(unit) + '</small></b><span aria-hidden="true">' +
-    Array.from({ length: total }, (_, i) => '<i' + (i < now - 1 ? ' class="is-done"' : i === now - 1 ? ' class="is-now"' : '') + '></i>').join('') + '</span>';
+  if (!now) { $('turn').textContent = ''; $('score').textContent = text; cued = 0; return; }
+  const pip = i => '<i class="' + (i === now - 1 && !played[i] ? 'is-now' : played[i] ? 'is-past is-' + played[i].verdict : i < now ? 'is-past' : '') + '"></i>';
+  $('turn').innerHTML = (total <= 10 ? '<span class="pips" aria-hidden="true">' + Array.from({ length: total }, (_, i) => pip(i)).join('') + '</span>' : '') + '<b>' + now + '<small> / ' + total + ' ' + escapeText(unit) + '</small></b>';
   $('score').textContent = rest;
+  if (now !== cued && !touring) { cued = now; cue(now === total && total > 1 ? '마지막 ' + unit : unit === '라운드' ? now + '라운드' : now + '번째 ' + unit); }
+}
+// 닫힌 세트의 문 위에 라운드 이름을 띄우고, 양옆으로 엽니다. 표지·영상을 찍을 때와 움직임 줄이기에서는 건너뜁니다
+function cue(text) {
+  if (calm || window.ssamSkipIntro) return;
+  const box = $('cue');
+  box.classList.remove('is-on'); void box.offsetWidth;
+  box.firstElementChild.textContent = text; box.classList.add('is-on');
+  sound((noise, tone) => { tone(0, .9, 'sine', 96, 34, .5); noise(0, .5, 'lowpass', 700, 90, .3); noise(1, .5, 'bandpass', 500, 2400, .05); });
 }
 function board(content, score) {
   hud(score);
-  ssam('score', { text: String(score) });
+  const trackScore = bookReview.length && !showingBookReview
+    ? String(score).replace(/^(\d+)(\s*\/\s*)(\d+)/, (_, now, slash, total) => {
+      bookGameRound = Number(now);
+      return now + slash + (Number(total) + bookReview.length);
+    }) : String(score);
+  ssam('score', { text: trackScore });
   $('status').textContent = '';
-  stage.classList.remove('is-end');
+  stage.classList.remove('is-end','is-intro');
+  delete document.body.dataset.end; delete document.body.dataset.peek;
+  document.body.classList.remove('is-judging');
   stage.innerHTML = content;
 }
 function on(id, fn) { $(id).onclick = fn; }
 function bind(attr, fn) {
-  stage.querySelectorAll('[data-'+attr+']').forEach(el => el.onclick = () => fn(Number(el.dataset[attr])));
+  stage.querySelectorAll('[data-'+attr+']').forEach(el => el.onclick = () => fn(Number(el.getAttribute('data-'+attr))));
 }
-function finish(summary, review) {
-  // 삼색 금고는 마지막 화면 자체가 순위 단상 페이지입니다. 단상은 바깥 화면이 이 위에 그리고, 모둠 점수가 없으면 점수만 보여 줍니다
-  if (meta.key === 'vault') {
-    board('<h2>'+summary.replace(meta.title+' · ','')+'</h2><button class="again" id="again">다시하기</button>', '');
-    document.body.classList.add('is-final');
-    on('again',() => { document.body.classList.remove('is-final'); ssam('start'); start(); });
-    ssam('finish', { podium: true });
-    return;
-  }
-  board('<h2>'+summary+'</h2><div class="notice">'+review+'</div><strong class="talk">함께 이야기해요</strong><p>'+meta.question+'</p><button class="primary" id="again">새 판 시작</button>', '활동 완료');
+// ---- 도입과 정리 ----
+let fromBook = false;  // 선생님이 교과서로 문제를 바꾸면 true. 기본 문제에 맞춘 개념과 정리 문제는 감춥니다
+let bookReview = [], showingBookReview = false, bookGameRound = 0;
+const played = [];     // 라운드마다 { verdict, answer, text }. 정리 화면에서 놓친 라운드를 다시 보여 줍니다
+function newGame() { played.length = 0; cued = 0; showingBookReview = false; bookGameRound = 0; ssam('start'); start(); }
+// '게임 방법' 창: 언제든 다시 볼 수 있는 순서와 점수, 이번 게임에서 쓰는 개념
+function manual() {
+  const { concepts } = meta.lesson, item = (tag, list) => '<' + tag + '>' + list.map(x => '<li>' + escapeText(x) + '</li>').join('') + '</' + tag + '>';
+  $('rules').innerHTML = '<h2>게임 방법</h2>' + (fromBook ? '<p>선생님이 고른 교과서 내용으로 진행합니다.</p>' : '') + item('ol', meta.steps) + '<p><b>점수</b> ' + escapeText(meta.score) + '</p>' +
+    (fromBook ? '' : '<h3>이번 게임에서 쓰는 개념</h3><dl>' + concepts.map(c => '<div><dt>' + escapeText(c.term) + '</dt><dd>' + escapeText(c.text) + '</dd></div>').join('') + '</dl>') +
+    '<button class="primary" type="button" popovertarget="rules" popovertargetaction="hide">닫기</button>';
+}
+// 게임의 첫 화면. 임무와 도입 질문을 보여 주고, 누르면 안내를 거쳐 1라운드가 시작됩니다. 표지·영상을 찍을 때는 건너뜁니다
+function enter() {
+  manual();
+  if (window.ssamSkipIntro) return newGame();
+  ssam('intro');
+  stage.classList.add('is-intro');
+  const guided = !!scene.guide;
+  stage.innerHTML = '<div class="in-story"><h2>' + escapeText(meta.title) + '</h2><p>' + escapeText(meta.story) + '</p>' +
+    '<div class="in-go"><button class="primary" id="enter" type="button">게임 시작</button>' + (guided ? '<button id="direct" type="button">안내 없이 바로 시작</button>' : '') + '</div></div>' +
+    '<div class="in-prop" aria-hidden="true">' + (scene.prop ? scene.prop() : '') + '</div>' +
+    '<div class="in-ask">' + (fromBook ? '<p>선생님이 고른 교과서 내용으로 진행합니다</p>' : bookReview.length ?
+      '<p>본편 뒤에 교과서 확인 문제 ' + bookReview.length + '개를 풉니다</p>' :
+      '<small>먼저 이야기해 봐요</small><p>' + escapeText(meta.lesson.warmup) + '</p>') + '</div>';
+  const go = next => { stage.querySelectorAll('button').forEach(b => b.disabled = true); sound((noise, tone) => { noise(0, .35, 'bandpass', 400, 2600, .12); chime(tone, .1); }); next(); };
+  on('enter', () => go(guided ? tour : newGame));
+  if (guided) on('direct', () => go(newGame));
+}
+// 첫 라운드의 놀이판을 그대로 띄우고, 누를 곳을 하나씩 비추며 말로 알려 줍니다. 끝나면 새 문제로 1라운드를 엽니다.
+//   scene.guide = [[비출 곳(선택자), 할 말(HTML)], …]   scene.demo() 가 있으면 안내에 쓸 화면을 직접 만듭니다
+function tour() {
+  touring = true;
+  scene.demo ? scene.demo() : start();
+  stage.inert = true;
+  const steps = scene.guide.filter(([where]) => stage.querySelector(where)), box = document.createElement('div');
+  let at = 0;
+  box.id = 'tour'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '게임 안내');
+  box.innerHTML = '<i></i><div class="t-say"><p role="status"></p><div><button class="primary" id="t-next" type="button"></button><span></span><button id="t-skip" type="button">그만 보기</button></div></div>';
+  document.body.append(box);
+  const [spot, say] = box.children, text = say.firstElementChild;
+  const place = () => {
+    const all = [...stage.querySelectorAll(steps[at][0])], u = (stage.querySelector('.play')?.offsetWidth || innerWidth) / 100, pad = Math.max(8, u * .9);
+    if (innerWidth <= 700) all[0].scrollIntoView({ block: 'center' });
+    const r = all.map(e => e.getBoundingClientRect()).filter(b => b.width), W = innerWidth, H = innerHeight;
+    const L = Math.max(6, Math.min(...r.map(b => b.left)) - pad), T = Math.max(6, Math.min(...r.map(b => b.top)) - pad), R = Math.min(W - 6, Math.max(...r.map(b => b.right)) + pad), B = Math.min(H - 6, Math.max(...r.map(b => b.bottom)) + pad);
+    Object.assign(spot.style, { left: L + 'px', top: T + 'px', width: R - L + 'px', height: B - T + 'px' });
+    // 말은 비춘 곳 옆에, 옆이 좁으면 위아래에, 거기도 좁으면 맨 아래에 한 줄로 길게 놓습니다
+    const gap = pad * 2, side = Math.max(W - R, L) - gap * 2, full = Math.min(W * .92, u * 46), fit = (a, b, size, max) => Math.max(gap, Math.min(max - size - gap, (a + b - size) / 2));
+    say.className = 't-say'; say.style.width = '';
+    if (side >= 360) say.style.width = Math.min(full, side) + 'px';
+    let w = say.offsetWidth, h = say.offsetHeight, x, y;
+    if (side >= w - 1) [x, y] = [W - R > L ? R + gap : L - w - gap, fit(T, B, h, H)];
+    else if (Math.max(H - B, T) > h + gap * 1.6) [x, y] = [fit(L, R, w, W), H - B > h + gap * 1.6 ? B + gap : T - h - gap];
+    else { say.className = 't-say is-long'; say.style.width = ''; h = say.offsetHeight; w = say.offsetWidth; [x, y] = [(W - w) / 2, H - h - pad]; }
+    Object.assign(say.style, { left: x + 'px', top: y + 'px' });
+  };
+  const show = () => {
+    text.innerHTML = steps[at][1]; text.className = ''; void text.offsetWidth; text.className = 'is-new';
+    $('t-next').textContent = at === steps.length - 1 ? '1라운드 시작' : '다음'; say.querySelector('span').textContent = steps.length > 1 ? (at + 1) + ' / ' + steps.length : '';
+    place(); $('t-next').focus({ preventScroll: true });
+  };
+  const end = () => { removeEventListener('resize', place); removeEventListener('keydown', key); box.remove(); stage.inert = false; touring = false; scrollTo(0, 0); newGame(); };
+  const next = () => ++at < steps.length ? (sound((noise, tone) => tone(0, .12, 'sine', 660, 880, .12)), show()) : end();
+  const key = e => { if (e.key === 'Escape') end(); if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft' && at) { at--; show(); } };
+  addEventListener('resize', place); addEventListener('keydown', key);
+  on('t-next', next); on('t-skip', end);
+  if (!steps.length) return end();
+  document.fonts.ready.then(show); show();
+}
+function recap(summary, review) {
+  const missed = played.map((r, i) => ({ ...r, n: i + 1 })).filter(r => r.verdict === 'wrong' || r.verdict === 'partial');
+  const judged = !scene.title && played.some(r => r.verdict); // 의견을 쓰는 게임에는 맞힌 라운드가 없습니다
+  const { check } = meta.lesson;
+  const again = '<h3>다시 볼 라운드</h3>' + (missed.length ? '<ol>' + missed.slice(0, 4).map(r => '<li><b>' + r.n + '라운드</b>' + escapeText(r.answer ? '정답은 ' + r.answer : r.text) + '</li>').join('') + '</ol>'
+    : '<p class="recap-q">모든 라운드를 맞혔습니다. 가장 어려웠던 라운드의 풀이를 짝에게 설명해 보세요.</p>');
+  const quiz = '<h3>정리 문제</h3><p class="recap-q">' + escapeText(check.q) + '</p><button class="reveal" id="reveal" type="button">답 보기</button><p class="recap-a" id="reveal-a" hidden>' + escapeText(check.a) + '</p>';
+  const talk = '<h3>함께 이야기해요</h3><p class="recap-q">' + escapeText(meta.question) + '</p>';
+  const parts = [judged ? again : talk, fromBook ? (judged ? talk : '') : quiz].filter(Boolean);
+  board('<div class="recap"><div class="recap-head"><h2>' + summary.replace(/ · ([^·]*점)$/, ' <span>$1</span>').replace(/ · /g, ', ') + '</h2>' + (review && review !== meta.guide ? '<div class="notice">' + review + '</div>' : '') +
+    (judged ? '<ol class="recap-marks">' + played.map((r, i) => '<li>' + mark(r.verdict) + (i + 1) + '라운드</li>').join('') + '</ol>' : '') + '</div>' +
+    parts.map(x => '<div class="recap-part">' + x + '</div>').join('') +
+    '<div class="recap-foot">' + (judged && !fromBook ? '<p><b>함께 이야기해요</b><br>' + escapeText(meta.question) + '</p>' : '<span></span>') + '<div class="recap-go">' + (parent === window ? '' : '<button id="list" type="button">게임 목록</button>' + (scene.title ? '' : '<button id="notes" type="button">학생 글 받기</button>')) + '<button class="primary" id="again" type="button">다시 하기</button></div></div></div>', '활동 완료');
   stage.classList.add('is-end');
-  on('again',() => { ssam('start'); start(); });
-  ssam('finish');
+  if ($('reveal')) on('reveal', () => { $('reveal').hidden = true; $('reveal-a').hidden = false; });
+  on('again', newGame);
+  if ($('list')) on('list', () => ssam('list'));
+  if ($('notes')) on('notes', () => ssam('notes'));
+}
+function finish(summary, review, after) {
+  const end = (note) => {
+    recap(summary, note);
+    after?.();
+    ssam('finish');
+  };
+  if (!bookReview.length) return end(review);
+  showingBookReview = true;
+  ssam('next');
+  let correctCount = 0;
+  const drawReview = index => {
+    const row = bookReview[index], last = index + 1 === bookReview.length;
+    const answer = escapeText(row.options[row.answer]);
+    board('<h2 class="ask">교과서 확인 문제 ' + (index + 1) + ' / ' + bookReview.length + '</h2>' +
+      '<div class="book-review"><small>PDF ' + row.page + '쪽</small><p>' + escapeText(row.prompt) + '</p>' +
+      '<div class="book-review__options">' + row.options.map((option, i) =>
+        '<button type="button" data-book-choice="' + i + '">' + escapeText(option) + '</button>').join('') +
+      '</div></div><div class="dock"><p class="tip">빈칸에 들어갈 보기를 하나 고르세요.</p></div>',
+    (bookGameRound + index + 1) + ' / ' + (bookGameRound + bookReview.length) + ' 라운드');
+    bind('book-choice', pick => {
+      stage.querySelectorAll('[data-book-choice]').forEach(button => { button.disabled = true; });
+      const right = pick === row.answer;
+      correctCount += Number(right);
+      verdict = right ? 'right' : 'wrong';
+      solution = { answer, steps: '' };
+      outcome(right ? 'PDF ' + row.page + '쪽 확인' : 'PDF ' + row.page + '쪽에서 다시 확인해 보세요.', last, () => {
+        if (last) end('<p>교과서 확인 문제 ' + correctCount + ' / ' + bookReview.length + '개 정답</p>' + (review === meta.guide ? '' : review || ''));
+        else drawReview(index + 1);
+      });
+    });
+    stage.querySelector('[data-book-choice]')?.focus({ preventScroll: true });
+  };
+  drawReview(0);
 }
 // ---- 게임마다 다른 무대(scenes/<게임>.js)에서 함께 쓰는 도구 ----
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // 움직임 줄이기 설정이면 연출을 건너뜁니다
 function css(text) { const tag = document.createElement('style'); tag.textContent = text; document.head.append(tag); }
-function backdrop(html) {
-  document.documentElement.classList.add('has-scene'); // 무대 밖으로 나간 그림이 가로 스크롤을 만들지 않도록 양쪽에 겁니다
-  document.body.classList.add('has-scene');
-  document.body.insertAdjacentHTML('afterbegin', '<div id="backdrop" aria-hidden="true">' + html + '</div>');
-  document.querySelectorAll('#backdrop>svg').forEach(el => el.setAttribute('preserveAspectRatio', 'xMidYMid slice')); // 창을 빈틈없이 채웁니다
-}
-const world = (name, html) => '<div class="world"><div class="scene ' + name + '">' + html + '</div></div>';
+// 한 라운드의 화면. ask 지금 할 일 한 줄 · html 놀이판(100u × 37u) · tip 아래 안내 · go 아래 오른쪽의 실행 버튼
+const playfield = (name, { ask, tip = '', go = '' }, html) => '<h2 class="ask">' + ask + '</h2><div class="play ' + name + '">' + html + '</div>' +
+  '<div class="dock"><p class="tip" id="tip" role="status">' + tip + '</p><div class="dock-go">' + go + '</div></div>';
+// need 를 주면, 아직 누를 수 없는 동안 단추에 그 말이 대신 보입니다 (예: 블록 세 개를 고르세요)
+const goButton = (label, id = 'commit', need = '') => '<button class="primary" id="' + id + '"' + (need ? ' data-need="' + need + '"' : '') + '>' + label + '</button>';
+// 받침에 맞는 조사: josa('26', '이', '가') → 26이
+const josa = (word, a, b) => { const c = String(word).trim().slice(-1), n = c.charCodeAt(0) - 0xAC00; return word + (n >= 0 && n < 11172 ? (n % 28 ? a : b) : '013678lmnrLMNR'.includes(c) ? a : b); };
+const tell = html => { if ($('tip') && $('tip').innerHTML !== html) $('tip').innerHTML = html; };
 const art = (w, h, body, name = '') => '<svg class="' + name + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + body + '</svg>';
-const freeze = () => stage.querySelectorAll('button').forEach(b => b.disabled = true);
+// 답을 확인하는 동안: 단추를 잠그고 둘레의 불을 낮춥니다. 결과가 나오거나 다시 고를 수 있게 되면(thaw) 불이 돌아옵니다
+let pressed = null; // 마지막으로 누른 단추
+stage.addEventListener('click', e => { pressed = e.target.closest('button'); }, true);
+const freeze = () => {
+  stage.querySelectorAll('button').forEach(b => b.disabled = true);
+  const lit = document.body, here = stage.querySelector('.play');
+  if (lit.classList.contains('is-judging')) return;
+  // 고른 것이 있으면 조명을 거기로 모읍니다. 고르자마자 판정하는 게임은 방금 누른 것이 고른 것입니다
+  const own = pressed && here && here.contains(pressed) ? [pressed] : [], picked = here ? [...here.querySelectorAll('button.active')] : [];
+  const box = (own.length ? own : picked).map(b => b.getBoundingClientRect()).filter(b => b.width), W = innerWidth, H = innerHeight;
+  const L = Math.min(...box.map(b => b.left)), R = Math.max(...box.map(b => b.right)), T = Math.min(...box.map(b => b.top)), B = Math.max(...box.map(b => b.bottom)), near = box.length > 0 && R - L < W * .95 && B - T < H * .6;
+  const wide = Math.max(H * .26, (R - L) * .82), tall = Math.max(H * .26, (B - T) * .82);
+  lit.classList.toggle('has-pick', near);
+  for (const [k, v] of near ? [['--sx', (L + R) / 2 + 'px'], ['--sy', (T + B) / 2 + 'px'], ['--s0', wide + 'px'], ['--q0', tall / wide]] : []) lit.style.setProperty(k, v);
+  if (!near) ['--sx', '--sy'].forEach(k => lit.style.removeProperty(k));
+  sound((noise, tone) => { tone(0, .34, 'sine', 74, 38, .55); tone(.24, .5, 'sine', 62, 30, .42); }); // 쿵, 쿵
+  lit.classList.remove('is-hurry'); lit.classList.add('is-judging');
+};
+const thaw = () => document.body.classList.remove('is-judging');
 const after = (ms, fn) => setTimeout(fn, calm ? 0 : ms); // 연출이 끝난 뒤에. 빠른 것부터 차례로 부르세요
 const scatter = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }; // 별·눈처럼 흩뿌릴 때 쓰는, 늘 같은 0~1 값
 // 조각(el)을 target 한가운데로 날려 보냅니다
@@ -108,12 +305,14 @@ function flyTo(el, target, { ms = 700, delay = 0, scale = 1, turn = 0, lift = 40
 }
 // 소리는 파일 없이 바로 합성합니다. play(시작 시각, 잡음, 음)
 let audio;
+let grain = 7; // 잡음용 난수. 문제를 섞는 Math.random 과 따로 둡니다
 function sound(play) {
+  if (touring) return;
   try {
     const A = audio = audio || new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime + .02;
     const noise = (at, len, type, from, to, volume) => {
       const buffer = A.createBuffer(1, A.sampleRate * len, A.sampleRate), data = buffer.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      for (let i = 0; i < data.length; i++) data[i] = (grain = grain * 48271 % 2147483647) / 1073741823.5 - 1;
       const source = A.createBufferSource(), filter = A.createBiquadFilter(), gain = A.createGain();
       source.buffer = buffer; filter.type = type; filter.Q.value = 1.2;
       filter.frequency.setValueAtTime(from, t + at); filter.frequency.exponentialRampToValueAtTime(to, t + at + len);
@@ -129,39 +328,111 @@ function sound(play) {
     play(noise, tone);
   } catch (e) { /* 소리를 못 내는 환경 */ }
 }
+// 교실 타이머가 알려 주는 마지막 10초. 1초마다 심장 소리가 나고 둘레가 붉어집니다. 0이면 종을 치고, null 이면 멈춥니다
+function hurry(left) {
+  const on = left > 0 && !document.body.classList.contains('is-judging'); // 답을 확인하는 동안에는 재촉하지 않습니다
+  document.body.classList.toggle('is-hurry', on);
+  if (on) sound((noise, tone) => { tone(0, .16, 'sine', 88, 44, .5); if (left <= 5) tone(.02, .05, 'triangle', 1250, 1100, .07); });
+  if (left === 0) sound((noise, tone) => { tone(0, 1.8, 'sine', 196, 194, .3); tone(0, 1.2, 'sine', 392, 389, .14); noise(0, .1, 'lowpass', 900, 200, .3); });
+}
 const chime = (tone, at = 0) => [[0, 1047], [.1, 1319], [.2, 1568]].forEach(([d, f]) => tone(at + d, .8, 'sine', f, f, .16)); // 띠링
 const buzz = (tone, at = 0) => [0, .2].forEach(d => tone(at + d, .16, 'square', 140, 110, .1)); // 삐빅
-// 표지에 나오는 네모난 아이. 폭 60, 높이 100 (발끝이 y). face 를 비우면 그림자처럼 얼굴 없이 그립니다
-function kid(x, y, size, shirt, hair, { skin = '#f3c9a5', up = false, face = 'smile' } = {}) {
-  const arm = side => up ? '<rect x="' + (side ? 47 : 3) + '" y="24" width="10" height="30" rx="5" fill="' + shirt + '"/><circle cx="' + (side ? 52 : 8) + '" cy="24" r="5.5" fill="' + skin + '"/>'
-    : '<rect x="' + (side ? 47 : 3) + '" y="50" width="10" height="26" rx="5" fill="' + shirt + '"/><circle cx="' + (side ? 52 : 8) + '" cy="77" r="5" fill="' + skin + '"/>';
-  const mouth = { smile: '<path d="M23 37q7 7 14 0z" fill="#7a2b22"/>', oh: '<ellipse cx="30" cy="39" rx="4" ry="5" fill="#7a2b22"/>', sad: '<path d="M23 41q7-6 14 0" fill="none" stroke="#7a2b22" stroke-width="2.4" stroke-linecap="round"/>' }[face];
-  return '<g transform="translate(' + (x - 30 * size / 100) + ' ' + (y - size) + ') scale(' + size / 100 + ')">' + arm(0) + arm(1) +
-    '<rect x="15" y="76" width="12" height="20" fill="#2a2e44"/><rect x="33" y="76" width="12" height="20" fill="#2a2e44"/><rect x="13" y="94" width="15" height="6" rx="2" fill="#14151b"/><rect x="32" y="94" width="15" height="6" rx="2" fill="#14151b"/>' +
-    '<rect x="11" y="46" width="38" height="36" rx="7" fill="' + shirt + '"/><rect x="9" y="8" width="42" height="40" rx="9" fill="' + skin + '"/>' +
-    '<path d="M7 24V15A11 11 0 0 1 18 4H42A11 11 0 0 1 53 15V24H47V17H13V24Z" fill="' + hair + '"/>' +
-    (mouth ? '<circle cx="21" cy="29" r="3.2" fill="#1b1d22"/><circle cx="39" cy="29" r="3.2" fill="#1b1d22"/>' + mouth : '') + '</g>';
-}
 function progress(i,total,points) {return (i+1)+' / '+total+' 라운드  ·  '+points+'점';}
+// ---- 판정: 화면 가운데에 뜨는 결과 ----
+// 채점할 때 쓰는 ○ △ ✕. 획을 긋는 순서대로 그려집니다
+const MARKS = { right: 'M50 8C24 8 8 27 8 51s18 41 42 41 42-18 42-42S75 8 47 9', partial: 'M50 10 92 86H8L50 10', wrong: 'M13 13 87 87M87 13 13 87' };
+const TONE = { right: '#5fdc9b', partial: '#ffc65c', wrong: '#ff7a66' };
+const mark = v => MARKS[v] ? '<svg viewBox="0 0 100 100" stroke="' + TONE[v] + '" aria-hidden="true"><path class="oc-track" d="' + MARKS[v] + '"/><path class="oc-line" d="' + MARKS[v] + '" pathLength="100"/></svg>' : '<svg viewBox="0 0 100 100" stroke="#ffffff59" aria-hidden="true"><path d="M20 50H80"/></svg>';
+// 교실 화면에서 점수를 받을 모둠이나 학생. classroomFrame.js 가 넣어 줍니다: { who, players: [{ name, color }] }
+const classRoll = window.ssamClass || { players: [] };
+// 점수판(ScreenScore.jsx)의 주자와 같은 도트 그림
+const sprite = color => '<svg viewBox="0 0 8 9" shape-rendering="crispEdges" aria-hidden="true">' + ['..CCCC..', '.CCCCCC.', '.CWCCWC.', '.CCCCCC.', '..CCCC..', '.CCCCCC.', 'C.CCCC.C', '.CC..CC.', 'CC....CC'].map((row, y) => [...row].map((c, x) => c === '.' ? '' : '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + (c === 'W' ? '#fff' : color) + '"/>').join('')).join('') + '</svg>';
+// 맞혔을 때 양옆에서 쏘아 올리는 은박 조각. 돌면서 조명을 받아 밝아졌다 어두워집니다
+function foil(canvas) {
+  if (calm) return;
+  const W = canvas.width = canvas.offsetWidth, H = canvas.height = canvas.offsetHeight, g = canvas.getContext('2d'), key = getComputedStyle(document.body).getPropertyValue('--key').trim() || '#f0c061';
+  const hue = [key, key, '#f7f2e6', TONE.right], bits = Array.from({ length: 150 }, (_, i) => {
+    const side = i % 2, a = scatter(i), b = scatter(i + 400), c = scatter(i + 800);
+    return { x: side ? W + 10 : -10, y: H * (.72 + .2 * a), vx: (side ? -1 : 1) * W * (.25 + .75 * b), vy: -H * (.75 + .85 * c), w: W * (.004 + .005 * a), h: W * (.009 + .008 * b), turn: c * 6, spin: 5 + 9 * a, tilt: b * 6, color: hue[i % 4] };
+  });
+  const t0 = performance.now() + 520; let last = t0;
+  (function draw() {
+    const now = performance.now(), dt = Math.min(.05, Math.max(0, (now - last) / 1000)), age = (now - t0) / 1000; last = Math.max(now, t0);
+    if (!canvas.isConnected || age > 4) return g.clearRect(0, 0, W, H);
+    g.clearRect(0, 0, W, H);
+    if (age > 0) for (const p of bits) {
+      p.vx *= 1 - 1.7 * dt; p.vy += (H * 1.5 - p.vy * 2.1) * dt; p.x += (p.vx + Math.sin(age * p.spin * .6 + p.tilt) * W * .03) * dt; p.y += p.vy * dt; p.turn += p.spin * dt;
+      const face = Math.cos(p.turn);
+      g.save(); g.translate(p.x, p.y); g.rotate(p.tilt + age * p.spin * .15); g.globalAlpha = Math.min(1, 4 - age); g.fillStyle = p.color; g.fillRect(-p.w / 2, -p.h * Math.abs(face) / 2, p.w, p.h * Math.abs(face) + 1);
+      g.fillStyle = face > 0 ? 'rgba(255,255,255,' + face * .45 + ')' : 'rgba(0,0,0,' + -face * .35 + ')'; g.fillRect(-p.w / 2, -p.h * Math.abs(face) / 2, p.w, p.h * Math.abs(face) + 1); g.restore();
+    }
+    requestAnimationFrame(draw);
+  })();
+}
+// 아직 기회가 남은 오답: ✕ 와 까닭이 가운데에 떴다가 사라지고, 까닭은 아래에 남아 다시 읽을 수 있습니다
+function nope(text) { $('status').textContent = text; flash('wrong', '다시 한번', text); }
+// 가운데에 잠깐 떴다가 사라지는 판정. 게임은 멈추지 않습니다
+function flash(kind, title, text, ms = 2600) {
+  stage.querySelector('.flash')?.remove();
+  stage.insertAdjacentHTML('beforeend', '<div class="flash is-' + kind + '" style="animation-duration:' + ms + 'ms" aria-hidden="true">' + mark(kind) + '<b>' + escapeText(title) + '</b><p>' + escapeText(text).replace(/\n/g, '<br>') + '</p></div>');
+  const box = stage.lastElementChild;
+  setTimeout(() => box.remove(), ms);
+}
+const plain = html => {
+  const box = document.createElement('div');
+  box.innerHTML = String(html).replace(/<br\s*\/?>/gi, '\n');
+  return box.textContent.slice(0, 400);
+};
+// 결과가 정해지면 세트가 어두워지고 가운데에 판정이 뜹니다. 놀이판의 답은 '게임판 보기'로 다시 볼 수 있습니다.
+// 정답·오답이 없는 결과(어획량, 손님 나누기)는 놀이판이 곧 결과라서 가리지 않고 아래 안내 자리에 적습니다
 function outcome(text, last, next, label) {
-  // 결과 줄: 화면 아래에 붙어 있어, 게임판이 길어도 결과와 다음 버튼이 늘 보입니다
-  const [tone, word] = { right: ['is-right', '정답!'], partial: ['is-partial', '아깝다!'], wrong: ['is-wrong', '오답'] }[verdict] || ['', ''];
-  stage.insertAdjacentHTML('beforeend','<div class="outcome '+tone+'">'+(word&&hudSkin?'<strong class="outcome-word">'+word+'</strong>':'')+'<div class="notice" role="status">'+text+'</div><button id="next" class="primary">'+(label||(last?'활동 정리':'다음 라운드'))+'</button></div>');
-  on('next',() => { if (!last) ssam('next'); next(); });
-  const plain = html => {
-    const box = document.createElement('div');
-    box.innerHTML = String(html).replace(/<br\s*\/?>/gi, '\n');
-    return box.textContent.slice(0, 400);
-  };
+  if (last && bookReview.length && !showingBookReview) label = '교과서 확인 문제로';
+  const word = { right: '정답!', partial: '아쉬워요', wrong: '오답' }[verdict], scoring = classRoll.players.length > 0, title = !word && scene.title || ''; // title: 맞고 틀림이 없어도 가운데에 띄우는 게임의 제목
+  // 얻은 점수는 문장에서 떼어 판정 옆에 크게 적습니다
+  let gain = '';
+  const body = text.replace(/(^| · )(\+?-?\d+점)( · |\. |<br>|$)/, (_, before, points, rest) => { gain = points.replace(/^\+0점$/, '0점'); return before && rest === ' · ' ? ', ' : rest === '<br>' && before ? '<br>' : before ? '. ' : ''; }).replace(/ · /g, ', ').replace(/(^|<br>)\. /g, '$1').replace(/\.\. /g, '. ');
+  const answer = word && verdict !== 'right' && solution ? String(solution.answer) : '', steps = solution ? String(solution.steps) : '', flat = html => plain(html).replace(/[\s,·.]/g, '');
+  const more = steps && !flat(body).includes(flat(steps)) && !flat(steps).includes(flat(body));
+  stage.insertAdjacentHTML('beforeend', '<div class="outcome is-' + (verdict || 'none') + (word || title || scoring ? ' is-pop' : '') + (scoring ? ' is-scoring' : '') + '" data-mat="' + (scene.mat || 'steel') + '" role="' + (word || title || scoring ? 'dialog' : 'group') + '" aria-label="결과">' +
+    (word ? '<canvas aria-hidden="true"></canvas>' : '') + '<div class="oc-box"><div class="oc-in"><div class="oc-said">' +
+    (word ? '<div class="oc-head">' + mark(verdict) + '<strong class="outcome-word">' + word + '</strong></div>' : title ? '<h3 class="oc-title">' + title + '</h3>' : '') + (gain ? '<b class="oc-gain">' + gain + '</b>' : '') +
+    (answer ? '<p class="oc-answer"><span>' + (solution.label || '정답은') + '</span> <b>' + escapeText(plain(answer)) + '</b></p>' : '') +
+    '<div class="notice" role="status">' + body + '</div>' + (more ? '<details><summary>풀이 보기</summary><div>' + steps + '</div></details>' : '') + '</div>' +
+    (scoring ? '<div class="oc-pick" role="group" aria-label="점수를 받을 ' + (classRoll.who === 'team' ? '모둠' : '사람') + ' (여러 명 가능)"><p>' + (word ? '맞힌 ' : '점수를 받을 ') + (classRoll.who === 'team' ? '모둠을' : '사람을') + ' 모두 누르세요</p><div>' +
+      classRoll.players.map((p, i) => '<button type="button" data-won="' + i + '" aria-pressed="false">' + sprite(p.color) + escapeText(p.name) + '</button>').join('') + '<button type="button" data-won="-1" aria-pressed="false">' + (word ? '아무도 못 맞혔어요' : '아무도 없어요') + '</button></div></div>' : '') +
+    '<div class="oc-go">' + (word || title || scoring ? '<button id="peek" type="button">게임판 보기</button>' : '') + '<button id="next" class="primary"' + (scoring ? ' data-need="' + (classRoll.who === 'team' ? '모둠을' : '사람을') + ' 골라 주세요" disabled' : '') + '>' + (label || (last ? scoring ? '최종 순위 보기' : '활동 정리' : '다음 라운드')) + '</button></div></div></div></div>');
+  const box = stage.lastElementChild;
+  on('next', () => { if (!last) ssam('next'); next(); });
+  const peek = up => { box.classList.toggle('is-peek', up); $('peek').textContent = !up ? '게임판 보기' : word || title ? '결과 다시 보기' : '점수 받을 ' + (classRoll.who === 'team' ? '모둠' : '사람') + ' 고르기'; if (up) document.body.dataset.peek = ''; else delete document.body.dataset.peek; };
+  if ($('peek')) on('peek', () => peek(!box.classList.contains('is-peek')));
+  if (!word && !title && scoring) peek(true); // 놀이판이 곧 결과인 게임은 판부터 보여 주고, 점수는 눌러서 매깁니다
+  // 점수를 받을 모둠: 여러 모둠을 고를 수 있고, '아무도'는 나머지를 지웁니다
+  const won = new Set();
+  box.querySelectorAll('[data-won]').forEach(b => b.onclick = () => {
+    const i = Number(b.dataset.won), had = won.has(i);
+    if (i < 0) won.clear(); else won.delete(-1);
+    if (had) won.delete(i); else won.add(i);
+    box.querySelectorAll('[data-won]').forEach(x => x.setAttribute('aria-pressed', won.has(Number(x.dataset.won))));
+    $('next').disabled = !won.size;
+    ssam('pick', { who: [...won].filter(k => k >= 0).map(k => classRoll.players[k].name) });
+  });
+  thaw();
+  if (verdict) document.body.dataset.end = verdict;
+  if (verdict === 'right') foil(box.querySelector('canvas'));
+  if (word) sound((noise, tone) => {
+    tone(.42, .5, 'sine', 130, 36, .6); noise(.42, .16, 'lowpass', 1400, 200, .4); // 판정이 내려앉는 소리
+    if (verdict === 'right') for (let k = 0; k < 46; k++) noise(.7 + scatter(k) * 1.7, .04, 'bandpass', 900 + 900 * scatter(k + 60), 1500, .1 * (1 - k / 60)); // 박수
+    if (verdict === 'wrong') tone(.5, 1.1, 'sawtooth', 92, 41, .07);
+  });
+  played.push({ verdict, answer: solution ? plain(solution.answer).slice(0, 120) : '', text: plain(text).slice(0, 140) });
+  document.querySelector('.pips .is-now')?.setAttribute('class', 'is-past is-' + verdict);
   ssam('result', { last: !!last, verdict: verdict, text: plain(text),
     answer: solution ? String(solution.answer).slice(0, 200) : '', steps: solution ? plain(solution.steps) : '' });
   verdict = solution = null;
-  $('next').focus({preventScroll:true});
-  $('next').scrollIntoView({block:'nearest'});
+  (!scoring ? $('next') : word || title ? box.querySelector('[data-won]') : $('peek')).focus({ preventScroll: true });
 }
 /*GAME*/
-ssam('start');
-start();
+enter();
 </script>
 </body>
 </html>
