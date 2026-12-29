@@ -101,17 +101,24 @@ input::placeholder { color: var(--muted); }
 .logo::after { content: '.'; color: var(--accent); }
 .gnb { display: flex; gap: 44px; font-size: 16px; font-weight: 600; }
 .gnb a { text-decoration: none; white-space: nowrap; }
-@media (max-width: 520px) { .gnb { gap: 18px; font-size: 15px; } }
 .gnb a:hover { color: var(--muted); }
 .gnb a[aria-current="page"] { color: var(--accent); }
+.gnb__class { position: relative; }
+.gnb__trigger { display: inline-flex; align-items: center; gap: 8px; border: 0; padding: 0; background: none; color: var(--ink); font: inherit; white-space: nowrap; cursor: pointer; }
+.gnb__trigger:is(:hover, [aria-expanded="true"], [data-current]) { color: var(--accent); }
+.gnb__chevron { width: 7px; height: 7px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: translateY(-2px) rotate(45deg); }
+.gnb__trigger[aria-expanded="true"] .gnb__chevron { transform: translateY(2px) rotate(225deg); }
+.gnb__panel { position: absolute; z-index: 5; top: 100%; inset-inline-start: 0; min-width: 156px; margin: 0; padding: 6px; list-style: none; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 32px rgba(15, 37, 64, .14); }
+.gnb__panel a { display: block; padding: 10px 12px; border-radius: 6px; }
+.gnb__panel a:is(:hover, :focus-visible, [aria-current="page"]) { background: var(--bg-soft); color: var(--accent); }
 .header__actions { display: flex; align-items: center; gap: 6px; }
 .header__login { font-size: 14px; color: var(--body); text-decoration: none; padding: 10px 12px; background: none; border: 0; cursor: pointer; }
-/* 안쪽 화면은 메뉴가 다섯 개: 좁아지면 간격을 줄이고, 더 좁으면 둘째 줄에 한 줄로 펼칩니다 */
-@media (max-width: 860px) { .gnb--all { gap: 22px; } }
+/* 좁아지면 메뉴 간격을 줄이고, 더 좁으면 둘째 줄에 한 줄로 펼칩니다. */
+@media (max-width: 860px) { .gnb { gap: 22px; } }
 @media (max-width: 720px) {
-  .header .header__inner--all { row-gap: 0; padding-top: 10px; }
-  .gnb--all { order: 3; width: 100%; gap: 4px; justify-content: space-between; font-size: clamp(14px, 4vw, 16px); letter-spacing: -.03em; }
-  .gnb--all a { padding: 8px 0 12px; }
+  .header .header__inner { row-gap: 0; padding-top: 10px; }
+  .gnb { order: 3; width: 100%; gap: 4px; justify-content: space-between; font-size: clamp(14px, 4vw, 16px); letter-spacing: -.03em; }
+  .gnb > a, .gnb__trigger { padding: 8px 0 12px; }
 }
 /* 로그인 · 계정 메뉴 (Account.jsx) */
 .account { position: relative; }
