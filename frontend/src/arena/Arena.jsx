@@ -271,6 +271,8 @@ function ArenaSession({host,game,code}){
   ));
   const tip = state?.quiz ? '빈칸에 들어갈 보기를 하나 고르세요. 정답은 10점입니다.' : info?.[3];
   const match=state&&state.phase!=='lobby';
+  // 라운드 결과 팝업. 닫으면 '결과 다시 보기' 버튼이 되므로 진행 화면에서는 '다음 라운드' 옆에 둡니다
+  const verdict = match && !active && <Verdict {...{state,player,host,busy}} onNext={()=>control('next')}/>;
   return <main className={'arena '+(host?'ar-host':'ar-player')+(match?' is-match':'')} data-game={state?.game||game} ref={screen}>
     <div className="ar-shell">
       <header className="ar-row ar-nav">
@@ -314,14 +316,14 @@ function ArenaSession({host,game,code}){
              <h2 className="ar-ask">{state.quiz ? '교과서 확인 문제' : info[2]}</h2>
              <Board {...{state,picks,toggle,busy}} ask={control} locked={!active||locked}/>
              {!active && <div className="ar-answer">{state.feedback}</div>}
-             {!active && <Verdict {...{state,player,host,busy}} onNext={()=>control('next')}/>}
+             {!host && verdict}
              {host?<div className="ar-controls">
                {active?<><p className="ar-tip">{tip}</p>{state.problem.clues && <button disabled={busy||state.problem.clues.length===3} onClick={()=>control('hint')}>다음 단서</button>}
                  <button disabled={busy} onClick={()=>control('extend')}>+30초</button>
                  <button className="ar-go" disabled={busy} onClick={()=>{
                    if (!time || state.players.every(p=>p.submitted) || confirm('아직 제출하지 않은 참가자가 있습니다. 제출을 마감하고 공개할까요?')) control('reveal');
                  }}>결과 공개</button>
-               </>:<button className="ar-go" disabled={busy} onClick={()=>control('next')}>{state.index===state.total?'최종 결과':'다음 라운드'}</button>}
+               </>:<>{verdict}<button className="ar-go" disabled={busy} onClick={()=>control('next')}>{state.index===state.total?'최종 결과':'다음 라운드'}</button></>}
              </div>:active?<><button className="ar-go ar-send" disabled={locked||!readyToSend} onClick={()=>send('answer',{picks})}>
                {player?.submitted?'제출했습니다':!time?'시간이 끝났습니다':busy?'제출 중':'제출하기'}
              </button><p className="ar-tip">{tip}</p></>:<p className="ar-tip">{player?.submitted?'내 선택은 '+player.choice+', '+(player.gain>0?'+':'')+player.gain+'점입니다':'제출하지 않았습니다'}. 다음 화면을 기다려 주세요.</p>}
