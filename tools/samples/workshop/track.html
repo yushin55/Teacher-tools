@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정수 말판 놀이</title>
+<!-- 게임 공방 4강의 게임. 두 카드를 더해 도착할 칸을 누르면 말이 움직입니다. ?endless 는 고치기 전(+10에 닿아야만 끝남) -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; height: 100vh; padding: 2.6vh 1.2vw 2.6vh; display: grid; grid-template-rows: 11vh 34vh 1fr; gap: 1.6vh; overflow: hidden; letter-spacing: -.04em; color: #eef2ff; background: #17264f; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 0 1.4vw; font-size: 6.4vh; font-weight: 750; } header em { font-style: normal; color: #ffd257; }
+  #cards { display: flex; justify-content: center; align-items: center; gap: 1.6vw; font-size: 14vh; font-weight: 850; font-variant-numeric: tabular-nums; }
+  .num { width: 15vw; height: 30vh; display: grid; place-items: center; border-radius: 1.8vh; background: #fdfbf4; color: #1f62c4; box-shadow: 0 1vh 0 #0005; animation: deal .3s cubic-bezier(.2, 1.3, .4, 1); } .num.minus { color: #d23b2c; } .num.off { background: #2b3d70; color: #6f82b8; box-shadow: none; animation: none; } @keyframes deal { from { transform: translateY(-30vh) rotate(-12deg); } }
+  #cards button { height: 18vh; padding: 0 2.6vw; border: 0; border-radius: 1.4vh; font: inherit; font-size: 7.4vh; color: #17264f; background: #ffd257; }
+  #board { position: relative; display: grid; grid-template: 9.6vh repeat(4, 1fr) / repeat(21, 1fr); border-radius: 1.2vh; overflow: hidden; background: #f3ead2; }
+  .cell { grid-row: 1 / -1; padding: 1.4vh 0 0; border: 0; border-left: 1px solid #cdbf9c; background: none; font: 800 5vh Pretendard, 'Malgun Gothic', sans-serif; letter-spacing: -.06em; color: #8a5a2c; display: flex; justify-content: center; align-items: flex-start; line-height: 1.2; box-shadow: inset 0 -.2vh 0 #cdbf9c; }
+  .cell.zero { background: #e2d3aa; color: #17264f; } .cell.goal { background: #ffd257; color: #17264f; } .cell.neg { color: #b23a2e; } .cell.pos { color: #1f62c4; } .cell.hit { background: #ffb59f; } .cell.goal.pos { color: #17264f; }
+  .piece { position: absolute; width: calc(100% / 21); height: calc((100% - 9.6vh) / 4); display: flex; align-items: center; justify-content: center; pointer-events: none; transition: left .24s linear; } .piece svg { height: 96%; overflow: visible; } .piece.hop svg { animation: hop .24s; } @keyframes hop { 50% { transform: translateY(-32%); } } .piece.on svg { filter: drop-shadow(0 0 5px #000a); }
+  #win { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17vh; font-weight: 850; color: #ffd257; background: #17264fe8; }
+</style>
+</head>
+<body>
+<header><span id="turn"></span><span id="round"></span></header>
+<div id="cards"></div>
+<div id="board"></div>
+<script>
+  const $ = (q) => document.querySelector(q), endless = location.search.includes('endless'), LIMIT = 5, COLORS = ['#e2483a', '#2a86d8', '#2b9a5f', '#8b52c9'], sign = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+  const game = window.game = { at: [0, 0, 0, 0], turn: 0, times: 0, hand: null, set(o) { Object.assign(game, o); draw(); }, cell: (n) => cells[n + 10], deal, go };
+  const cells = Array.from({ length: 21 }, (_, i) => { const n = i - 10, b = document.createElement('button'); b.className = `cell ${n ? (n < 0 ? 'neg' : 'pos') : 'zero'}${n === 10 ? ' goal' : ''}`; b.style.gridColumn = i + 1; b.textContent = sign(n) || 0; b.onclick = () => go(n); $('#board').append(b); return b; });
+  const pieces = COLORS.map((c, i) => { const d = document.createElement('div'); d.className = 'piece'; d.style.top = `calc(9.6vh + (100% - 9.6vh) / 4 * ${i})`; d.innerHTML = `<svg viewBox="0 0 40 44"><path d="M8 41c0-9 6-10 7-19h10c1 9 7 10 7 19z" fill="${c}" stroke="#2a1c12" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="13" r="10" fill="${c}" stroke="#2a1c12" stroke-width="3"/><text x="20" y="19" text-anchor="middle" font-size="15" font-weight="850" fill="#fff">${i + 1}</text></svg>`; $('#board').append(d); return d; });
+  function draw() {
+    pieces.forEach((p, i) => { p.style.left = `${(game.at[i] + 10) / 21 * 100}%`; p.classList.toggle('on', i === game.turn); });
+    $('#turn').innerHTML = `<em>${game.turn + 1}모둠</em> 차례`; $('#round').textContent = endless ? `${game.times + 1}번째` : `${Math.floor(game.times / 4) + 1} / ${LIMIT}번`;
+    $('#cards').innerHTML = game.hand ? game.hand.map((n) => `<div class="num ${n < 0 ? 'minus' : ''}">${sign(n)}</div>`).join('<span>+</span>') + '<span>=</span><span>?</span>' : '<div class="num off">?</div><span>+</span><div class="num off">?</div><button>두 장 뽑기</button>';
+    const b = $('#cards button'); if (b) b.onclick = () => deal();
+  }
+  function deal(a, b) { const one = () => (Math.random() < .55 ? 1 : -1) * (1 + Math.floor(Math.random() * 5)); game.hand = [a ?? one(), b ?? one()]; draw(); }
+  // 도착할 칸을 맞게 눌러야 한 칸씩 움직입니다
+  function go(n) {
+    if (!game.hand || game.busy) return; const sum = game.hand[0] + game.hand[1], from = game.at[game.turn], to = Math.max(-10, Math.min(10, from + sum));
+    if (n !== to) { cells[n + 10].classList.add('hit'); setTimeout(() => cells[n + 10].classList.remove('hit'), 700); return; }
+    game.busy = true; $('#cards').lastChild.textContent = sign(sum) || 0; const p = pieces[game.turn], step = Math.sign(to - from);
+    (function walk() {
+      if (game.at[game.turn] !== to) { game.at[game.turn] += step; p.style.left = `${(game.at[game.turn] + 10) / 21 * 100}%`; p.classList.remove('hop'); void p.offsetWidth; p.classList.add('hop'); setTimeout(walk, 260); return; }
+      setTimeout(() => { game.busy = false; game.hand = null; game.times++; const over = to === 10 || (!endless && game.times === LIMIT * 4); if (over) { finish(); return; } game.turn = (game.turn + 1) % 4; draw(); }, 900);
+    })();
+  }
+  function finish() { const top = Math.max(...game.at); draw(); $('#cards').innerHTML = ''; $('#turn').textContent = '끝!'; $('#round').textContent = ''; $('#cards').innerHTML = `<span style="color:#ffd257">${game.at.map((n, i) => (n === top ? `${i + 1}모둠` : '')).filter(Boolean).join(', ')} 승리!</span>`; }
+  game.finish = finish; draw();
+</script>
+</body>
+</html>
