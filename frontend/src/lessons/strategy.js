@@ -1,4 +1,5 @@
 import { fractions } from './math.js';
+import gameCards from '../constants/gameCards.json' with { type: 'json' };
 
 // 교과서 내용으로 문제를 바꿀 수 있는 게임.
 //   형식 검사와 출제는 서버(textbook.py)가 하고, 여기서는 안내 문구와
@@ -46,7 +47,7 @@ export const books = {
   },
 };
 const key = (id) => id.replace(/^studio-/, '');
-export const supportsBook = (id) => id.startsWith('studio-') && Object.hasOwn(books, key(id));
+export const supportsBook = (id) => id.startsWith('studio-') && Object.hasOwn(gameCards, id);
 
 function sentences(text) {
   const lines = text.replace(/\s+/g, ' ').split(/(?<=[.!?。！？])\s+/u)
@@ -99,8 +100,11 @@ export function fromPage(id, text) {
 // 교실 화면 HTML 의 기본 문제를 교과서 문제로 바꿉니다.
 export function adaptStrategy(html, id, book) {
   if (!supportsBook(id) || !book?.rounds?.length) return html;
-  const list = { press: 'stories', orbit: 'missions', case: 'rounds', riddle: 'rounds', choice: 'rounds' }[key(id)] || 'pools';
   const json = JSON.stringify(book.rounds).replaceAll('<', '\\u003c');
-  return html.replace(/\nstart\(\);\s*<\/script>/, () =>
-    '\n' + list + '.splice(0,' + list + '.length,...' + json + ');\nstart();\n</script>');
+  if (book.quiz) return html.replace(/\nenter\(\);\s*<\/script>/, () =>
+    '\nbookReview = ' + json + ';\nenter();\n</script>');
+  if (!Object.hasOwn(books, key(id))) return html;
+  const list = { press: 'stories', orbit: 'missions', case: 'rounds', riddle: 'rounds', choice: 'rounds' }[key(id)] || 'pools';
+  return html.replace(/\nenter\(\);\s*<\/script>/, () =>
+    '\nfromBook = true;\n' + list + '.splice(0,' + list + '.length,...' + json + ');\nenter();\n</script>');
 }
