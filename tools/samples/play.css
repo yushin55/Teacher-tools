@@ -6,7 +6,7 @@ body{width:1280px;height:720px;overflow:hidden;font-family:Pretendard,sans-serif
 #steps b{color:#1262c4;font-weight:800}
 #view{position:absolute;inset:58px 0 104px}
 #cap{position:absolute;inset:auto 0 0;height:104px;padding:0 330px 0 40px;display:flex;align-items:center;font-size:29px;font-weight:600;line-height:1.36;color:#fff;background:#17233a;text-wrap:balance}
-#cat{position:absolute;right:0;bottom:84px;width:300px}#cat svg{display:block;overflow:visible}
+#cat{position:absolute;right:16px;bottom:84px;width:300px}#cat svg{display:block;overflow:visible}
 .plain #steps{display:none}.plain #view{top:0}.plain #cat{width:440px;right:40px}
 /* 창 */
 .win{position:absolute;left:40px;top:22px;width:890px;height:514px;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:2px solid #93a6bf}
