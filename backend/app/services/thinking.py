@@ -49,7 +49,7 @@ def drawer(index):
             break
     answer = [i for i, ok in enumerate(labels) if ok]
     problem = dict(options=options, inside=inside, outside=outside, rules=[text for text, _ in RULES])
-    return problem, answer, [], f"서랍의 기준은 ‘{RULES[rule][0]}’ · " + ", ".join(options[i] for i in answer)
+    return problem, answer, [], f"서랍의 기준은 ‘{RULES[rule][0]}’입니다. 맞는 카드는 " + ", ".join(options[i] for i in answer) + "입니다."
 
 
 # ---- 사라진 낱말 카드 ---------------------------------------------------
@@ -73,7 +73,7 @@ def words(index):
     prompt = f"‘{groups[0]}’을 나타내는 낱말 카드 세 장은 어디에 있었나요?" if index < 2 else f"Find three words for {english}."
     if index < 2 and groups[0] in ("장소", "날씨"):
         prompt = prompt.replace("을 나타내는", "를 나타내는")
-    note = f"{groups[0]}({english})  " + " · ".join(options[i] for i in answer)
+    note = f"{groups[0]}({english}) 카드는 " + ", ".join(options[i] for i in answer) + "입니다."
     return dict(options=options, prompt=prompt), answer, [], note
 
 
@@ -104,7 +104,7 @@ def forge(index):
             break
     options = [str(n) for n in numbers] + OPS
     answer = [options.index(str(t)) for t in (a, first, b, second, c)]
-    note = f"예시 답  {a} {first} {b} {second} {c} = {target}  ({b} {second} {c} 먼저)"
+    note = f"예시 답은 {a} {first} {b} {second} {c} = {target}입니다. {b} {second} {c}를 먼저 계산합니다."
     return dict(options=options, target=int(target)), answer, [], note
 
 
@@ -154,7 +154,7 @@ def robot(index):
         if best and hurry and hurry >= best[0]+2:
             break
     problem = dict(options=costs, cols=COLS, start=START, goal=GOAL)
-    return problem, best[1], [], f"가장 빠른 길 {best[0]}분 · 눈앞의 작은 수만 따라가면 {hurry}분"
+    return problem, best[1], [], f"가장 빠른 길은 {best[0]}분입니다. 눈앞의 작은 수만 따라가면 {hurry}분이 걸립니다."
 
 
 # ---- 좌표 섬 탐사대 -----------------------------------------------------
@@ -177,7 +177,7 @@ def atoll(index):
             break
     hints = [f"{point(b)}에서 {gap(goal, b)}칸" for b in beacons]
     problem = dict(options=[point(p) for p in POINTS], beacons=[POINTS.index(b) for b in beacons])
-    return problem, [POINTS.index(goal)], hints, f"보물의 좌표는 {point(goal)}"
+    return problem, [POINTS.index(goal)], hints, f"보물의 좌표는 {point(goal)}입니다."
 
 
 # ---- 축제 거리의 빈자리 -------------------------------------------------
@@ -215,7 +215,7 @@ def marble(index):
                 and overall[best] < max(overall)):
             break
     problem = dict(options=options, marbles=marbles, prompt=f"꺼낸 구슬은 {given.replace('이다','입니다').replace('수다','수입니다').replace('하다','하입니다')}. 가장 그럴듯한 설명은?")
-    note = f"조건에 맞는 구슬 {len(known)}개 중 {inside[best]}개 · ‘{options[best]}’"
+    note = f"조건에 맞는 구슬 {len(known)}개 가운데 {inside[best]}개가 ‘{options[best]}’에 해당합니다."
     return problem, [best], [f"{n}/{len(known)}" for n in inside], note
 
 
@@ -238,7 +238,7 @@ def check(game, problem, picks):
         return "카드 세 장을 선택하세요."
     if game == "forge":
         if len(picks) != 5 or any((i >= 5) != (turn % 2 == 1) for turn, i in enumerate(picks)):
-            return "수 · 기호 · 수 · 기호 · 수 순서로 식을 완성하세요."
+            return "수, 기호, 수, 기호, 수 순서로 식을 완성하세요."
     if game == "robot":
         path = [START, *picks]
         if picks[-1] != GOAL or len(picks) > MAX_STEPS or START in picks or any(
@@ -284,7 +284,7 @@ def settle(game, round_, everyone):
     counts = [sum(p == [i] for p in everyone) for i in range(5)]
     split = [f"{name} {n}명 ÷ {c} = {n//c}점" for name, n, c in zip(BOOTHS, problem["crowd"], counts) if c]
     empty = [name for name, c in zip(BOOTHS, counts) if not c]
-    return {"counts": counts}, " · ".join(split) + ("  |  빈자리 " + ", ".join(empty) if empty else "")
+    return {"counts": counts}, ". ".join(([", ".join(split)] if split else []) + (["아무도 고르지 않은 부스는 " + ", ".join(empty)+"입니다."] if empty else []))
 
 
 def flat(r):
