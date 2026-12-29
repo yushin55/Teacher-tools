@@ -1,0 +1,120 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>바이브코딩 첫 수업 지도안과 활동지</title>
+<style>
+@font-face{font-family:Pretendard;src:url(/fonts/PretendardVariable.woff2) format('woff2');font-weight:45 920}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:210mm;font-family:Pretendard,sans-serif;font-size:10.5pt;line-height:1.55;color:#17202e;background:#fff;word-break:keep-all;letter-spacing:-.01em;-webkit-print-color-adjust:exact}
+.page{position:relative;width:210mm;height:297mm;padding:17mm 17mm 15mm;overflow:hidden;break-after:page;display:flex;flex-direction:column}
+.page:last-child{break-after:auto}
+h1{font-size:23pt;line-height:1.25;font-weight:800;letter-spacing:-.045em}
+h2{margin:6.5mm 0 2.2mm;font-size:13pt;font-weight:750;letter-spacing:-.03em}
+.lead{margin-top:2mm;color:#3d4a5e}
+.name{display:flex;gap:8mm;margin-top:4mm;font-size:11pt}.name span{flex:1;border-bottom:.3mm solid #17202e;padding-bottom:1mm}
+table{width:100%;border-collapse:collapse;border-top:.5mm solid #17202e;border-bottom:.5mm solid #17202e}
+th,td{padding:2mm 2.6mm;border-bottom:.2mm solid #aab4c2;text-align:left;vertical-align:top;font-weight:400}
+tr:last-child>*{border-bottom:0}thead th{font-weight:700;background:#edf2f8}tbody th{font-weight:700;white-space:nowrap}
+.info th{width:25mm}.flow{table-layout:fixed}.flow th:nth-child(1){width:14mm}.flow th:nth-child(2){width:28mm}.flow th:nth-child(4){width:59mm}.flow td:last-child{color:#3d4a5e}
+.time{white-space:nowrap}
+.tight :is(th,td){padding:2.1mm 2.6mm}
+ul{padding-left:4.6mm}li{margin-bottom:.7mm}
+.ask td{height:18.2mm;width:auto}.ask th{width:62mm;white-space:normal;font-size:11pt}.ask small{display:block;margin-top:.5mm;font-size:9pt;font-weight:400;color:#4b586c}
+.write{flex:1;border:.35mm solid #17202e;background:repeating-linear-gradient(#0000 0 10.6mm,#b4bfcd 10.6mm 10.95mm)}
+.eg{margin:0 0 3mm;padding:3mm 4mm;background:#edf2f8;font-size:10pt}.eg b{font-weight:750}
+.try td{height:15.5mm}.try th:first-child,.try td:first-child{width:9mm;text-align:center}
+.say td{width:50%}.say td:first-child{color:#5a6779}
+.list td:first-child,.list th:first-child{width:15mm;text-align:center}.list td{padding:2.6mm}.list b{font-weight:750}
+.box{display:inline-block;width:4.6mm;height:4.6mm;border:.35mm solid #17202e;vertical-align:-1mm}
+.foot{position:absolute;left:17mm;right:17mm;bottom:8mm;display:flex;justify-content:space-between;font-size:8.5pt;color:#5a6779}
+</style>
+<body>
+<section class="page tight">
+  <h1>바이브코딩 첫 수업 지도안</h1>
+  <p class="lead">학생이 게임을 설계하고, AI에게 말로 부탁해 만들고, 친구의 의견을 들어 고치는 45분 수업입니다.</p>
+  <h2>수업 정보</h2>
+  <table class="info"><tbody>
+    <tr><th>대상</th><td>초등 5학년 이상, 중학교 동아리, 교사 연수</td></tr>
+    <tr><th>목표</th><td>만들고 싶은 게임의 조건을 다른 사람이 알아듣게 문장으로 쓸 수 있다.<br>결과를 써 보고, 고칠 점을 구체적인 말로 다시 부탁할 수 있다.</td></tr>
+    <tr><th>준비물</th><td>선생님 컴퓨터와 큰 화면, 대화형 AI 서비스 하나, 활동지 ①·②(한 사람 1장), 점검표(모둠 1장)</td></tr>
+    <tr><th>모둠</th><td>3~4명. 기기가 부족하면 모둠이 쓴 문장을 선생님 컴퓨터에 차례로 넣습니다.</td></tr>
+  </tbody></table>
+  <h2>수업 흐름</h2>
+  <table class="flow"><thead><tr><th class="time">시간</th><th>단계</th><th>활동</th><th>선생님이 볼 것</th></tr></thead><tbody>
+    <tr><td class="time">5분</td><th>열기</th><td>강의 영상 ‘쌤냥이의 바이브코딩 첫걸음’을 보거나 선생님이 만든 게임을 한 판 합니다.</td><td>코드가 아니라 부탁하는 말을 배우는 수업임을 알려 줍니다.</td></tr>
+    <tr><td class="time">10분</td><th>정하기</th><td>활동지 ①의 물음에 답하고, 답을 이어 AI에게 할 말로 옮깁니다.</td><td>‘재미있게’처럼 막연한 말은 어떤 모습인지 되묻습니다.</td></tr>
+    <tr><td class="time">10분</td><th>부탁하기</th><td>쓴 문장을 AI에 넣고, 받은 코드를 .html 파일로 저장해 엽니다.</td><td>이름, 학교, 연락처를 AI에 쓰지 않게 합니다.</td></tr>
+    <tr><td class="time">12분</td><th>해 보고 고치기</th><td>다른 모둠이 게임을 해 봅니다. 만든 모둠은 지켜본 뒤 활동지 ②에 적어 다시 부탁합니다.</td><td>한 번에 하나씩 고치게 합니다.</td></tr>
+    <tr><td class="time">5분</td><th>확인하기</th><td>점검표로 서로의 게임을 확인합니다.</td><td>틀린 정답을 찾아낸 학생을 칭찬합니다.</td></tr>
+    <tr><td class="time">3분</td><th>돌아보기</th><td>처음 말과 고친 말이 어떻게 달랐는지 한 문장으로 적습니다.</td><td>활동지 ② 아래쪽에 씁니다.</td></tr>
+  </tbody></table>
+  <h2>미리 확인하기</h2>
+  <ul>
+    <li>생성형 AI는 서비스마다 쓸 수 있는 나이와 보호자 동의 조건이 다릅니다. 학생이 직접 쓴다면 약관과 학교 지침을 먼저 확인하고, 어렵다면 선생님 화면 하나로 함께 만듭니다.</li>
+    <li>학교 컴퓨터에서 AI 서비스가 열리는지, 저장한 .html 파일이 브라우저에서 열리는지 전날 확인합니다.</li>
+    <li>AI가 느리거나 막힐 때를 대비해 미리 만든 게임 파일을 하나 준비합니다.</li>
+  </ul>
+  <p class="foot"><span>바이브코딩 첫 수업</span><span>1 / 4</span></p>
+</section>
+
+<section class="page">
+  <h1>활동지 ① 어떤 게임을 만들까?</h1>
+  <p class="name"><span>모둠</span><span>번호 또는 별명</span></p>
+  <h2>1. 여섯 가지를 정해 보세요</h2>
+  <table class="ask"><tbody>
+    <tr><th>누가 하나요?<small>예: 우리 반 친구, 3학년 동생</small></th><td></td></tr>
+    <tr><th>무엇을 연습하나요?<small>예: 구구단 7단과 8단, 나라와 수도</small></th><td></td></tr>
+    <tr><th>어디에서 하나요?<small>예: 전자칠판, 태블릿, 휴대전화</small></th><td></td></tr>
+    <tr><th>화면에 무엇이 보이나요?<small>예: 문제 하나와 보기 네 개</small></th><td></td></tr>
+    <tr><th>맞히거나 틀리면 어떻게 되나요?<small>예: 틀리면 정답을 2초 동안 보여 준다</small></th><td></td></tr>
+    <tr><th>언제 끝나나요?<small>예: 열 문제를 풀면 맞힌 개수가 나온다</small></th><td></td></tr>
+  </tbody></table>
+  <h2>2. 위의 답을 이어서 AI에게 할 말을 써 보세요</h2>
+  <p class="eg"><b>쓰는 법</b> “(누가)가 (어디에서) 하는 (무엇) 게임을 만들어 줘.”로 시작하고, 나머지 답을 한 문장씩 이어 적습니다. 마지막 문장은 <b>“HTML 파일 하나로 만들어 줘.”</b>입니다.</p>
+  <div class="write"></div>
+  <p class="foot" style="position:static;margin-top:5mm"><span>바이브코딩 첫 수업</span><span>2 / 4</span></p>
+</section>
+
+<section class="page">
+  <h1>활동지 ② 해 보고, 다시 말하기</h1>
+  <p class="name"><span>모둠</span><span>번호 또는 별명</span></p>
+  <h2>1. 친구가 게임하는 모습을 지켜보세요</h2>
+  <p class="eg">설명하지 않고 보기만 합니다. 친구가 멈칫하거나 물어보는 곳이 바로 고칠 곳입니다.</p>
+  <table class="try"><thead><tr><th></th><th style="width:78mm">무슨 일이 있었나요? (본 그대로)</th><th>AI에게 할 말</th></tr></thead><tbody>
+    <tr><td>예</td><td>틀렸는데 왜 틀렸는지 몰라서 그냥 넘어갔다.</td><td>틀리면 정답을 2초 동안 보여 주고 다음 문제로 넘어가 줘.</td></tr>
+    <tr><td>1</td><td></td><td></td></tr><tr><td>2</td><td></td><td></td></tr><tr><td>3</td><td></td><td></td></tr>
+  </tbody></table>
+  <h2>2. 막연한 말을 또렷한 말로 바꿔 보세요</h2>
+  <table class="say"><thead><tr><th>막연한 말</th><th>또렷한 말</th></tr></thead><tbody>
+    <tr><td>글씨를 잘 보이게 해 줘.</td><td>교실 맨 뒤에서도 읽을 수 있게 문제 글자를 화면 높이의 4분의 1 크기로 해 줘.</td></tr>
+    <tr><td>더 재미있게 해 줘.</td><td>세 문제를 연달아 맞히면 “3연속!”이라고 크게 보여 줘.</td></tr>
+    <tr><td>버튼이 이상해.</td><td style="height:12mm"></td></tr>
+    <tr><td>너무 어려워.</td><td style="height:12mm"></td></tr>
+  </tbody></table>
+  <h2>3. 돌아보기: 처음 말과 고친 말은 무엇이 달랐나요?</h2>
+  <div class="write"></div>
+  <p class="foot" style="position:static;margin-top:5mm"><span>바이브코딩 첫 수업</span><span>3 / 4</span></p>
+</section>
+
+<section class="page">
+  <h1>나누기 전 점검표</h1>
+  <p class="lead">다른 반이나 다른 선생님에게 나누기 전에, 만든 사람이 아닌 친구가 확인해 주세요.</p>
+  <p class="name"><span>게임 이름</span><span>확인한 사람</span></p>
+  <h2>하나씩 해 보고 표시하세요</h2>
+  <table class="list"><thead><tr><th>확인</th><th>확인할 것</th><th style="width:92mm">확인하는 방법</th></tr></thead><tbody>
+    <tr><td><i class="box"></i></td><td><b>이름, 학번, 연락처를 묻지 않는다</b></td><td>처음부터 끝까지 하면서 입력칸을 찾아봅니다. 별명은 괜찮습니다.</td></tr>
+    <tr><td><i class="box"></i></td><td><b>인터넷을 끊어도 된다</b></td><td>와이파이를 끄고 파일을 다시 열어 봅니다.</td></tr>
+    <tr><td><i class="box"></i></td><td><b>문제와 정답이 맞다</b></td><td>답을 직접 풀거나 교과서와 견줍니다. AI도 틀립니다.</td></tr>
+    <tr><td><i class="box"></i></td><td><b>일부러 틀려도 멈추지 않는다</b></td><td>오답만 골라 끝까지 해 봅니다.</td></tr>
+    <tr><td><i class="box"></i></td><td><b>처음 보는 사람도 할 수 있다</b></td><td>설명 없이 친구에게 시켜 봅니다.</td></tr>
+    <tr><td><i class="box"></i></td><td><b>교실 뒷자리에서 보인다</b></td><td>큰 화면에 띄우고 맨 뒤에서 읽어 봅니다.</td></tr>
+    <tr><td><i class="box"></i></td><td><b>색만으로 정답을 알리지 않는다</b></td><td>색을 구별하기 어려운 친구도 알 수 있게 글자나 모양이 함께 있는지 봅니다.</td></tr>
+    <tr><td><i class="box"></i></td><td><b>가져온 글과 그림의 출처를 적었다</b></td><td>내가 만들지 않은 것이 있는지 떠올려 봅니다.</td></tr>
+  </tbody></table>
+  <h2>막혔을 때</h2>
+  <table class="say"><thead><tr><th>이런 일이 생기면</th><th>이렇게 해 보세요</th></tr></thead><tbody>
+    <tr><td>파일을 열었더니 글자만 보여요.</td><td>파일 이름이 .txt로 끝나는지 보고, 끝을 .html로 바꿔 저장합니다.</td></tr>
+    <tr><td>버튼을 눌러도 아무 일이 없어요.</td><td>“○○ 버튼을 눌러도 아무 일도 일어나지 않아. 고쳐서 전체 코드를 다시 줘.”라고 말합니다.</td></tr>
+    <tr><td>고쳤더니 되던 것이 안 돼요.</td><td>되던 파일로 돌아가 한 가지만 다시 부탁합니다. 고칠 때마다 다른 이름으로 저장해 두세요.</td></tr>
+  </tbody></table>
+  <p class="foot"><span>바이브코딩 첫 수업</span><span>4 / 4</span></p>
+</section>
+</body></html>
