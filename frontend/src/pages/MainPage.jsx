@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MarqueeGame, shelfIds } from '../components/GameArt';
 import GameIntro from '../components/GameIntro';
@@ -16,6 +16,22 @@ const gradeLevels = {
   '초1-2': '초등', '초3-4': '초등', '초5-6': '초등', '중1-3': '중학교',
   '고공통': '고등학교', '고선택': '고등학교',
 };
+
+// 주소에 적힌 검색어는 한 박자 늦게 돌아옵니다. 그 값을 입력창에 바로 묶으면 조합 중인 한글이 옛 글자로 되돌아가
+// '빛'이 '비빛비'처럼 겹칩니다. 그래서 친 글자는 여기서 들고, 쓰고 있지 않을 때만 주소의 검색어에 맞춥니다.
+function GameSearch({ query, onSearch }) {
+  const input = useRef(null);
+  const [text, setText] = useState(query);
+  useEffect(() => { if (document.activeElement !== input.current) setText(query); }, [query]);
+  return <label className="search">
+    <span className="search__field"><SearchIcon />
+      <input ref={input} type="search" aria-label="게임 검색" placeholder="게임명, 단원, 성취기준" value={text}
+        onChange={e => {
+          setText(e.target.value);
+          onSearch(e.target.value.replace(/[ㄱ-ㅎㅏ-ㅣ]+$/, '')); // 아직 글자가 안 된 자음·모음은 찾지 않습니다
+        }} /></span>
+  </label>;
+}
 
 export default function MainPage() {
   const tools = useApiData(api.getTools);
@@ -65,11 +81,7 @@ export default function MainPage() {
     <div id="archive" className="container shelf-body">
       <div className="shelf-heading">
         <h2>교실 게임 <span>{results.length}</span></h2>
-        <label className="search">
-          <span className="search__field"><SearchIcon />
-            <input type="search" aria-label="게임 검색" placeholder="게임명, 단원, 성취기준" value={filters.query}
-              onChange={e=>change('query',e.target.value)} /></span>
-        </label>
+        <GameSearch query={filters.query} onSearch={value=>change('query',value)} />
         <Link to="/upload" className="btn btn--dark shelf-upload">게임 올리기</Link>
       </div>
       <div className="shelf-filter">
