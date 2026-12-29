@@ -87,7 +87,7 @@ const acts = {
   },
   async play2() { await at(0, 500); await choose('play2', true); await at(0, span(0) * .55); await choose('play2', false); await at(1, span(1) * .35); await choose('play2', true); await sleep(900); away(); },
   async upload() {
-    const s = screen('upload'); s.show('site-main'); await at(0, span(0) * .3); s.ring('menu', 7); await s.tap('menu'); await at(0, span(0) * .62); s.show('site-register'); await sleep(350); s.ring('go', 5); await s.tap('go');
+    const s = screen('upload'); s.show('site-main'); await at(0, span(0) * .3); s.ring('menu', 7); await s.tap('menu'); await at(0, span(0) * .62); s.show('site-shelf'); await sleep(350); s.ring('go', 5); await s.tap('go');
     await at(1, -100); s.show('site-file'); s.zoom([0, 90, 640, 330], 1.35); await sleep(800); s.ring('drop', 4); await s.tap('drop'); await at(1, span(1) * .62); s.show('site-picked'); s.ring('drop', 4);
     await at(2, -100); s.away(); s.show('site-info'); s.zoom([0, 120, 640, 330], 1.35); await at(2, 250); s.ring('title', 3); await at(2, span(2) * .36); s.ring('desc', 3); await at(2, span(2) * .68); s.ring([24, 373, 385, 48], 3);
     await at(3, -100); s.show('site-subject'); s.zoom([0, 150, 640, 330], 1.35); await at(3, 200); s.ring('level', 4); await at(3, span(3) * .45); s.ring('subject', 4);
