@@ -1,112 +1,61 @@
-// 안개섬 연구소: 거대한 수조에 시료를 떨어뜨려 뜨는지 가라앉는지 봅니다. 넣은 시료는 수조에 그대로 남습니다.
+// 안개섬 연구소: 불 꺼진 연구소에서 화면 폭을 다 채운 수조만 빛납니다. 위쪽의 시료를 넣으면 뜨거나 가라앉고, 오른쪽 유리 눈금판에서 액체의 밀도를 짚습니다.
 css(`
-.lb{grid-template-columns:38fr 34fr 25fr;gap:calc(var(--u)*1.8);align-items:stretch}
-.lb h2{color:#dffcf4}
-.lb-left{display:grid;align-content:start;gap:calc(var(--u)*.9)}
-.lb-left p{color:#d9f2ec;font-size:max(16px,calc(var(--u)*1.65))}
-.lb-shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*1.1) calc(var(--u)*.8);padding:calc(var(--u)*.8);border-radius:12px;background:#04201f;box-shadow:inset 0 0 0 2px #3f8d82}
-button.lb-cube{position:relative;display:grid;justify-items:center;align-content:end;gap:.25em;height:calc(var(--u)*15.2);padding:.3em .1em .45em;border:0;border-radius:8px;background:linear-gradient(#0000 72%,#2b6f68 72% 75%,#0b3a37 75%);color:#e8fffa;box-shadow:none;font-size:max(16px,calc(var(--u)*1.65));line-height:1.2;font-weight:800}
-button.lb-cube:hover:not(:disabled){border:0;box-shadow:0 0 0 2px #7df5dc;background:linear-gradient(#0f4d48 72%,#2b6f68 72% 75%,#0b3a37 75%);transform:none}
-button.lb-cube:active:not(:disabled){transform:none;box-shadow:0 0 0 2px #7df5dc}
-button.lb-cube:hover:not(:disabled) svg{transform:translateY(-6px) rotate(-4deg)}
-button.lb-cube:disabled{opacity:.42}button.lb-cube.is-in:disabled{opacity:1}
-.lb-cube svg{transition:transform .25s;filter:none}
-.lb-cube.is-in svg{opacity:.18}
-.lb-cube small{display:block;color:#d9f2ec;font-size:.95em}
-.lb-note{position:absolute;inset:17% -3% auto;padding:.35em 0;font-size:max(13px,calc(var(--u)*1.35));white-space:nowrap;z-index:1;border-radius:7px;background:#f4fffb;color:#0b3a37;font-weight:900;line-height:1.25;box-shadow:none;text-align:center}
-.lb-note::before{content:attr(data-name);position:absolute;left:50%;top:-1.2em;translate:-50% 0;width:1.5em;line-height:1.5em;border-radius:50%;background:var(--c);color:#062b29;box-shadow:0 0 0 2px #062b29}
-.lb-note b{display:block;font-size:1.05em}.lb-note.is-up b{color:#0a7f6c}.lb-note.is-down b{color:#a8452b}
-.lb-left-tests{display:grid;place-items:center;align-content:center;gap:.35em;color:#a9d3cb;font-weight:800;font-size:max(16px,calc(var(--u)*1.65));text-align:center}
-.lb-drops{display:flex;gap:.3em}.lb-drops svg{width:calc(var(--u)*2.5)}.lb-drops .is-out{opacity:.2;filter:grayscale(1)}
-/* 수조 */
-.lb-tank{position:relative;height:calc(var(--u)*41.5)}
-.lb-tank>svg{position:absolute;inset:0;width:100%;height:100%}
-.lb-water{position:absolute;left:9.5%;right:9.5%;top:21%;bottom:12%;border-radius:0 0 46% 46%/0 0 9% 9%;overflow:hidden;background:#1a8f97cc;transition:filter .8s}
-.lb-water::before{content:'';position:absolute;left:-60%;right:-60%;top:-2.2%;height:5%;background:radial-gradient(ellipse at 50% 0,#d8fff8 0 40%,#d8fff800 72%) 0 0/16% 100%;animation:lb-wave 5s linear infinite}
-@keyframes lb-wave{to{transform:translateX(16%)}}
-.lb-bubble{position:absolute;bottom:-6%;width:var(--s);aspect-ratio:1;border-radius:50%;border:2px solid #d8fff899;background:#d8fff826;animation:lb-rise var(--t) var(--d) linear infinite}
-@keyframes lb-rise{to{transform:translate(8px,calc(var(--u)*-31))}}
-.lb-in{position:absolute;left:var(--x);translate:-50% 0;z-index:1;pointer-events:none}
-.lb-in.is-up{top:16.5%;animation:lb-up 1.5s cubic-bezier(.4,0,.4,1)}
-.lb-in.is-down{top:auto;bottom:14%;animation:lb-down 1.5s cubic-bezier(.35,0,.7,1)}
-@keyframes lb-up{0%{transform:translateY(calc(var(--u)*-13))}38%{transform:translateY(calc(var(--u)*13))}66%{transform:translateY(calc(var(--u)*-1.8))}84%{transform:translateY(calc(var(--u)*.9))}100%{transform:none}}
-@keyframes lb-down{0%{transform:translateY(calc(var(--u)*-34))}26%{transform:translateY(calc(var(--u)*-22))}88%{transform:none}94%{transform:translateY(calc(var(--u)*-.7))}100%{transform:none}}
-.lb-in.is-up svg{animation:lb-bob 2.2s 1.5s ease-in-out infinite alternate}@keyframes lb-bob{to{transform:translateY(5px) rotate(4deg)}}
-.lb-splash{position:absolute;left:var(--x);top:20%;width:calc(var(--u)*10);height:calc(var(--u)*5);translate:-50% -90%;pointer-events:none}
-.lb-splash i{position:absolute;left:50%;bottom:0;width:calc(var(--u)*.9);aspect-ratio:1;border-radius:50%;background:#c9fff6;opacity:0;animation:lb-splash .6s .32s ease-out}
-@keyframes lb-splash{0%{opacity:1;transform:none}60%{opacity:1;transform:translate(calc(var(--dx)*.7),var(--dy))}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy)*.3))}}
-.lb-truth{position:absolute;left:50%;top:44%;translate:-50% -50%;z-index:2;padding:.25em .8em;border-radius:12px;text-align:center;white-space:nowrap;background:#042524e6;color:#c9fff0;box-shadow:0 0 0 3px currentColor;font-weight:800;opacity:0;transform:scale(.6);transition:.45s cubic-bezier(.3,1.5,.5,1)}
-.lb-truth b{display:block;font:900 calc(var(--u)*4.6)/1.05 var(--serif)}
-.lb.is-right .lb-truth{opacity:1;transform:none;color:#9dffc4}.lb.is-wrong .lb-truth{opacity:1;transform:none;color:#ffc2a6}
-.lb.is-right .lb-water{filter:hue-rotate(-24deg) saturate(1.5) brightness(1.3)}.lb.is-wrong .lb-water{filter:hue-rotate(120deg) saturate(.55) brightness(.75)}
-.lb-lamp{fill:#2f5a55;transition:fill .4s}.lb.is-right .lb-lamp{fill:#7dff9d}.lb.is-wrong .lb-lamp{fill:#ff5a3c}
-/* 비중계 눈금: 위가 가볍고 아래가 무겁습니다 */
-.lb-scale{display:grid;grid-template-rows:auto 1fr auto;gap:calc(var(--u)*.6)}
-.lb-scale strong{color:#dffcf4;font-size:max(16px,calc(var(--u)*1.7));line-height:1.3}
-.lb-scale strong small{display:block;color:#c9ece4;font-weight:600;font-size:.82em}
-.lb-rod{position:relative;display:grid;grid-auto-rows:1fr;padding-left:calc(var(--u)*4.4)}
-.lb-rod::before{content:'';position:absolute;left:calc(var(--u)*.6);top:0;bottom:0;width:calc(var(--u)*2.3);border-radius:99px;background:#2fb3ae;box-shadow:inset 0 0 0 2px #d8fff8aa}
-button.lb-mark{position:relative;padding:0 .8em;min-height:calc(var(--u)*3.9);border:0;border-radius:8px;background:none;box-shadow:none;text-align:left;color:#e8fffa;font:900 max(17px,calc(var(--u)*2.3))/1 Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-button.lb-mark::before{content:'';position:absolute;right:100%;top:50%;width:calc(var(--u)*2.9);height:3px;background:#d8fff8}
-button.lb-mark:hover:not(:disabled){border:0;background:#0f4d48;box-shadow:0 0 0 2px #7df5dc;transform:none}
-button.lb-mark:active:not(:disabled){transform:none}
-button.lb-mark:disabled{opacity:.7}
-button.lb-mark.is-mine:disabled{opacity:1;background:#5a2c22;box-shadow:0 0 0 2px #ff8a6a}
-button.lb-mark.active:disabled{opacity:1;background:#14694f;box-shadow:0 0 0 3px #7dffb0}
-@media(max-width:700px){.lb{grid-template-columns:1fr}.lb-tank{height:calc(var(--u)*46);max-width:320px;width:100%;margin:auto}button.lb-cube{height:112px}.lb-rod{grid-template-columns:1fr 1fr;padding:0;gap:4px 16px}.lb-rod::before,button.lb-mark::before{display:none}button.lb-mark{background:#0f4d48;padding:.5em .8em}}
+:root{--bg:#03090c;--light:#17434d;--lx:44%;--ly:12%;--key:#5fe3d6;--light-ok:#1f6a58}
+/* 불 꺼진 연구소. 화면 폭을 다 채운 수조만 안에서 빛납니다 */
+.lb-water{position:absolute;left:-50vw;right:-50vw;top:calc(var(--u)*15);bottom:-70vh;z-index:-1;overflow:hidden;background:radial-gradient(ellipse 62vw calc(var(--u)*20) at 42% 0,#5ff0e2a6,#0000 100%),linear-gradient(#13a3ab,#0a5f78 calc(var(--u)*13),#032b3d calc(var(--u)*27));border-top:calc(var(--u)*.4) solid #b8fff5}
+.lb-water::before{content:"";position:absolute;inset:0 0 -400px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='400' fill='none' stroke='%23fff'%3E%3Ccircle cx='60' cy='70' r='5' opacity='.3'/%3E%3Ccircle cx='190' cy='210' r='3' opacity='.35'/%3E%3Ccircle cx='330' cy='120' r='7' opacity='.2'/%3E%3Ccircle cx='452' cy='300' r='4' opacity='.3'/%3E%3Ccircle cx='120' cy='340' r='6' opacity='.18'/%3E%3Ccircle cx='388' cy='30' r='3' opacity='.35'/%3E%3C/svg%3E");animation:lb-rise 16s linear infinite}@keyframes lb-rise{to{transform:translateY(-400px)}}
+.lb-shelf{position:absolute;left:0;top:calc(var(--u)*-.4);width:calc(var(--u)*79);height:calc(var(--u)*13.4);display:grid;grid-template-columns:repeat(7,1fr);align-items:end}
+.lb-cube{display:grid;justify-items:center;align-content:end;gap:calc(var(--u)*.5);height:100%;padding:0;border:0;font-weight:700;line-height:1.2}
+.lb-cube i,.lb-block{color:#0c1d22;background:linear-gradient(145deg,#f3fbfd,#a9c0c7 45%,#6f8790);box-shadow:inset calc(var(--u)*-.35) calc(var(--u)*-.35) 0 #3f565e,inset calc(var(--u)*.25) calc(var(--u)*.25) 0 #ffffffb3}
+.lb-cube i{display:grid;place-items:center;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));font:800 calc(var(--u)*2.6)/1 var(--sign);transition:transform .15s}
+.lb-cube:hover:not(:disabled){background:none}.lb-cube:hover:not(:disabled) i{transform:translateY(calc(var(--u)*-.6))}.lb-cube:disabled{opacity:.4}.lb-cube.is-in{opacity:1}.lb-cube.is-in i{visibility:hidden}
+.lb-cube b{font-size:calc(var(--u)*2.2)}.lb-cube small{font-size:calc(var(--u)*1.7);font-weight:500;color:var(--sub)}
+.lb-block{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*15);display:grid;place-items:center;width:calc(var(--u)*var(--s)*1.35);height:calc(var(--u)*var(--s)*1.35);margin-left:calc(var(--u)*var(--s)*-.675);font:800 calc(var(--u)*3)/1 var(--sign);animation:lb-sink 1.3s cubic-bezier(.3,.6,.4,1) both}
+.lb-block.is-up{--end:calc(var(--u)*var(--s)*-.2);--deep:calc(var(--u)*7)}.lb-block.is-down{--end:calc(var(--u)*(21.6 - var(--s)*1.35));--deep:var(--end)}
+@keyframes lb-sink{0%{transform:translateY(calc(var(--u)*-16))}30%{transform:translateY(0)}65%{transform:translateY(var(--deep))}100%{transform:translateY(var(--end))}}
+.lb-note{position:absolute;left:calc(100% + var(--u)*.9);top:50%;transform:translateY(-50%);color:#fff;font:700 calc(var(--u)*2)/1.25 var(--sans);white-space:nowrap;text-shadow:0 0 calc(var(--u)*.6) #02222e}.lb-block.is-up .lb-note{transform:translateY(calc(var(--u)*1.4))}
+/* 뒤에서 불이 들어오는 유리 눈금판 */
+.lb-rule{position:absolute;right:0;top:calc(var(--u)*-1.4);width:calc(var(--u)*17);height:calc(var(--u)*38);display:grid;grid-template-rows:auto repeat(8,1fr);color:#06252d;background:linear-gradient(90deg,#c5f3ec,#f4fffd 30%,#bfe9e6);box-shadow:0 calc(var(--u)*.6) calc(var(--u)*1.8) #0008;border:calc(var(--u)*.3) solid #0a2229}
+.lb-rule strong{padding:calc(var(--u)*.7) calc(var(--u)*1.2);font-size:calc(var(--u)*1.7);line-height:1.3}
+.lb-mark{min-height:0;padding:calc(var(--u)*.3) 0 0 calc(var(--u)*6);border:0;border-radius:0;font:800 calc(var(--u)*3.1)/1 var(--sign);font-variant-numeric:tabular-nums;text-align:left;background:linear-gradient(#06252d,#06252d) 0 50%/calc(var(--u)*4) calc(var(--u)*.35) no-repeat,linear-gradient(#06252d,#06252d) 0 0/calc(var(--u)*2) calc(var(--u)*.2) no-repeat}
+.lb-mark:hover:not(:disabled){background-color:#06252d24}.lb-mark:disabled{color:#3c5b61}
+.lb-mark.is-true{color:#fff;background-color:#17653b}.lb-mark.is-mine:not(.is-true){color:#fff;background-color:#b5241a}
+@media(max-width:700px){#stage .play .lb-water{display:none}#stage .play .lb-shelf{grid-template-columns:repeat(4,1fr);gap:14px 0}.lb-cube{height:112px}.lb-cube b{font-size:18px}.lb-cube small{font-size:15px}#stage .play .lb-tank{height:180px;margin:0 -14px 14px;width:auto;background:linear-gradient(#0000 30%,#b8fff5 30% 31%,#13a3ab 31%,#063f55);overflow:hidden}.lb-block{top:54px}.lb-block.is-down{--end:calc(120px - var(--u)*var(--s)*1.35)}.lb-block.is-up{--deep:60px}.lb-note{font-size:15px}#stage .play .lb-rule{grid-template:auto/repeat(4,1fr)}.lb-rule strong{grid-column:1/-1;font-size:17px;padding:8px}.lb-mark{height:54px;padding:4px 0 0 30px;font-size:21px;background-size:20px 3px,10px 2px}}
 `);
-backdrop(art(1600,900,`
-<rect width="1600" height="900" fill="#125049"/>
-<g stroke="#ffffff" stroke-opacity=".045" stroke-width="3">${Array.from({length:9},(_,i)=>`<path d="M${i*200} 0V780"/>`).join('')}<path d="M0 260H1600M0 520H1600"/></g>
-<path d="M0 46H1600" stroke="#9a6a2b" stroke-width="22"/><path d="M0 40H1600" stroke="#ffe2ab" stroke-opacity=".5" stroke-width="3"/>
-<path d="M1500 46V210a40 40 0 0 0 40 40H1600" stroke="#9a6a2b" stroke-width="18" fill="none"/>${[1500].map(x=>`<rect x="${x-17}" y="60" width="34" height="14" rx="4" fill="#e2b267"/>`).join('')}
-<g transform="translate(1424 330)"><rect width="160" height="250" rx="12" fill="#0a2c2a" stroke="#3f8d82" stroke-width="4"/>${[[42,54],[118,54]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="29" fill="#eafff9" stroke="#e2b267" stroke-width="5"/><path class="lb-needle" style="animation-delay:-${i*.8}s" d="M${x} ${y}V${y-20}" stroke="#d0523c" stroke-width="4" stroke-linecap="round"/>`).join('')}<path d="M16 134h128" stroke="#3f8d82" stroke-width="3"/><path class="lb-graph" d="M16 170l16-14 14 20 18-32 16 26 16-16 18 12 30-22" fill="none" stroke="#7df5dc" stroke-width="4"/>${['#ff7a5c','#ffd45e','#7dff9d','#6cc7ff'].map((c,i)=>`<circle cx="${32+i*32}" cy="222" r="9" fill="${c}" opacity="${i%2?.95:.55}"/>`).join('')}</g>
-<path d="M0 770H1600V900H0Z" fill="#061b1a"/><path d="M0 770H1600" stroke="#3f8d82" stroke-width="5"/>`));
-css(`.lb-needle{transform-box:fill-box;transform-origin:50% 100%;animation:lb-needle 1.7s ease-in-out infinite alternate}@keyframes lb-needle{from{transform:rotate(-50deg)}to{transform:rotate(34deg)}}`);
-
-// 부피가 클수록 큰 시료. 색은 이름표일 뿐 밀도와는 관계없습니다
-const LB_COLOR=['#ff8f6b','#ffc857','#7fd66a','#57c7e8','#7f9bff','#c58bff','#ff86b8'];
-const lbCube=(i,k=1)=>{
-  const side=({10:5.3,20:6.6,30:7.9})[samples[i].volume]*k, c=LB_COLOR[i], name='ABCDEFG'[i];
-  return `<svg viewBox="0 0 80 80" style="width:calc(var(--u)*${side});height:calc(var(--u)*${side})" aria-hidden="true"><path d="M8 24 24 8H74L58 24Z" fill="${c}" stroke="#062b29" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 24 24 8H74L58 24Z" fill="#fff" opacity=".45"/><path d="M58 24 74 8V58L58 74Z" fill="${c}" stroke="#062b29" stroke-width="2.5" stroke-linejoin="round"/><path d="M58 24 74 8V58L58 74Z" opacity=".32"/><rect x="8" y="24" width="50" height="50" fill="${c}" stroke="#062b29" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 30H28" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/><text x="33" y="61" text-anchor="middle" style="font:900 32px Pretendard,system-ui,sans-serif" fill="#062b29">${name}</text></svg>`;
-};
-const LB_TANK=art(340,415,`<ellipse cx="170" cy="392" rx="150" ry="20" fill="#021110" opacity=".6"/><path d="M22 372H318V392Q170 418 22 392Z" fill="#8fb0aa" stroke="#0a1f1d" stroke-width="3"/><ellipse cx="170" cy="372" rx="148" ry="15" fill="#5f827d" stroke="#0a1f1d" stroke-width="2"/>
-  <path d="M30 44V366Q170 396 310 366V44" fill="#bff8ee" fill-opacity=".07" stroke="#c9fff2" stroke-opacity=".65" stroke-width="5"/><ellipse cx="170" cy="44" rx="140" ry="15" fill="#062b29" fill-opacity=".5" stroke="#e2b267" stroke-width="9"/>
-  <circle class="lb-lamp" cx="40" cy="389" r="6"/><circle class="lb-lamp" cx="300" cy="389" r="6"/>`);
-const LB_GLASS=art(340,415,`<path d="M50 70V340" stroke="#fff" stroke-opacity=".5" stroke-width="9" stroke-linecap="round"/><path d="M68 78V210" stroke="#fff" stroke-opacity=".3" stroke-width="4" stroke-linecap="round"/><path d="M288 90V330" stroke="#fff" stroke-opacity=".2" stroke-width="6" stroke-linecap="round"/><g stroke="#d8fff8" stroke-opacity=".7" stroke-width="3">${[130,180,230,280,330].map(y=>`<path d="M296 ${y}h12"/>`).join('')}</g>`);
-const LB_DROP=art(40,56,'<path d="M20 3Q36 26 36 37A16 16 0 0 1 4 37Q4 26 20 3Z" fill="#7df5dc" stroke="#062b29" stroke-width="2.5"/><path d="M11 38q0 7 7 9" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>');
+const lbSize=v=>({10:3.6,20:4.6,30:5.3})[v]||4.6; // 부피가 클수록 크게
 const scene={
+  // 처음 하는 사람에게 비춰 줄 곳과 할 말 (board.html 의 tour)
+  guide:[
+    ['.lb-shelf','시료를 눌러 <mark>액체에 넣어</mark> 보세요. 세 번까지 할 수 있습니다'],
+    ['.lb-water','<mark>가라앉으면</mark> 액체의 밀도가 시료보다 작고, <mark>뜨면</mark> 더 큽니다'],
+    ['.lb-rule','알아낸 <mark>액체의 밀도</mark>를 이 눈금에서 누르세요. 적게 넣어 보고 맞힐수록 점수가 높습니다'],
+  ],
+  mat:'screen',
+  prop:()=>art(240,190,'<defs><linearGradient id="lbp" y2="1" x2="0"><stop stop-color="#7ff5e8"/><stop offset=".3" stop-color="#13a3ab"/><stop offset="1" stop-color="#043347"/></linearGradient><linearGradient id="lbc" x2="1" y2="1"><stop stop-color="#f3fbfd"/><stop offset="1" stop-color="#6f8790"/></linearGradient></defs><path d="M42 66h156v112H42z" fill="url(#lbp)"/><path d="M42 66h156" stroke="#d8fffa" stroke-width="4"/><path d="M36 12v170h168V12" fill="none" stroke="#cfeef0" stroke-opacity=".7" stroke-width="6"/><path d="M66 48h42v42H66z" fill="url(#lbc)" stroke="#3f565e" stroke-width="3"/><path d="M132 126h52v52h-52z" fill="url(#lbc)" stroke="#3f565e" stroke-width="3"/><g fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"><circle cx="146" cy="104" r="5"/><circle cx="168" cy="90" r="3.500"/><circle cx="92" cy="138" r="4"/></g>'),
   view(){
-    return world('lb',`<div class="lb-left"><h2>미지의 액체 밀도는 얼마일까요?</h2><p>시료의 밀도(질량 ÷ 부피)가 액체보다 작으면 뜨고, 크면 가라앉습니다.</p>
-      <div class="lb-shelf" role="group" aria-label="시료">${samples.map((s,i)=>`<button class="lb-cube" data-test="${i}">${lbCube(i)}<span>${s.mass} g<small>${s.volume} mL</small></span></button>`).join('')}
-      <div class="lb-left-tests"><div class="lb-drops" aria-hidden="true">${LB_DROP.repeat(3)}</div><span id="lb-left"></span><span id="lb-worth"></span></div></div></div>
-      <div class="lb-tank">${LB_TANK}<div class="lb-water">${Array.from({length:12},(_,i)=>`<i class="lb-bubble" style="left:${6+scatter(i)*88}%;--s:calc(var(--u)*${(.5+scatter(i+9)*1).toFixed(2)});--t:${(4+scatter(i+20)*5).toFixed(1)}s;--d:-${(scatter(i+40)*8).toFixed(1)}s"></i>`).join('')}</div>
-      <div class="lb-tested"></div>${LB_GLASS}<div class="lb-truth" role="status"></div></div>
-      <div class="lb-scale"><strong>액체의 밀도는? <small>g/mL · 시료를 넣어 본 뒤 고르세요</small></strong><div class="lb-rod">${liquids.map((n,i)=>`<button class="lb-mark" data-answer="${i}">${n.toFixed(1)}</button>`).join('')}</div></div>`);
+    return playfield('lb',{ask:'시료를 넣어 보고 <mark>액체의 밀도</mark>를 맞히세요',go:'<div class="worth"><span>지금 맞히면</span><b id="lb-worth"></b></div>'},
+      `<div class="lb-water" aria-hidden="true"></div><div class="lb-shelf" role="group" aria-label="시료">${samples.map((s,i)=>`<button class="lb-cube" data-test="${i}" style="--s:${lbSize(s.volume)}" aria-label="시료 ${'ABCDEFG'[i]}, ${s.mass} g, ${s.volume} mL"><i>${'ABCDEFG'[i]}</i><span><b>${s.mass} g</b><br><small>${s.volume} mL</small></span></button>`).join('')}</div>
+      <div class="lb-tank"></div>
+      <div class="lb-rule"><strong>액체의 밀도<br>(g/mL)</strong>${liquids.map((n,i)=>`<button class="lb-mark" data-answer="${i}">${n.toFixed(1)}</button>`).join('')}</div>`);
   },
   sync(){
     stage.querySelectorAll('[data-test]').forEach((b,i)=>{b.disabled=tests.includes(i)||tests.length===3;b.classList.toggle('is-in',tests.includes(i));});
     stage.querySelectorAll('[data-answer]').forEach(b=>b.disabled=!tests.length);
-    stage.querySelectorAll('.lb-drops svg').forEach((s,i)=>s.classList.toggle('is-out',i>=3-tests.length));
-    $('lb-left').textContent='남은 실험 '+(3-tests.length)+'번';$('lb-worth').textContent='맞히면 +'+Math.min(3,4-tests.length)+'점';
+    $('lb-worth').textContent=Math.min(3,4-tests.length)+'점';
+    tell(!tests.length?'밀도 = 질량 ÷ 부피. 시료를 하나 골라 액체에 넣으세요. 세 번까지 넣을 수 있습니다':tests.length<3?'시료를 더 넣거나, 오른쪽 눈금에서 밀도를 고르세요':'실험이 끝났습니다. 오른쪽 눈금에서 밀도를 고르세요');
   },
-  // 시료가 떨어져 첨벙, 뜨거나 가라앉은 뒤에 결과표가 붙습니다
   test(i){
-    const s=samples[i], up=s.density<secret, x=[27,50,73][tests.length-1];
-    stage.querySelector('.lb-tested').insertAdjacentHTML('beforeend',`<div class="lb-splash" style="--x:${x}%">${[-4,-2.4,-.8,.8,2.4,4].map((dx,k)=>`<i style="--dx:calc(var(--u)*${dx});--dy:calc(var(--u)*${-(3+k%3*1.5)})"></i>`).join('')}</div><div class="lb-in ${up?'is-up':'is-down'}" style="--x:${x}%">${lbCube(i,.92)}</div>`);
-    sound((noise,tone)=>{noise(.32,.5,'lowpass',2400,300,.5);[.5,.62,.76,.9].forEach((d,k)=>tone(d,.09,'sine',300+k*90,620+k*90,.07));if(up)tone(1.25,.18,'sine',420,620,.12);else tone(1.3,.16,'sine',130,60,.5);});
-    const card=stage.querySelector(`[data-test="${i}"]`);
-    after(1450,()=>card.insertAdjacentHTML('beforeend',`<span class="lb-note ${up?'is-up':'is-down'}" data-name="${'ABCDEFG'[i]}" style="--c:${LB_COLOR[i]}"><b>${up?'↑ 뜸':'↓ 가라앉음'}</b>${s.density} g/mL</span>`));
+    const s=samples[i], up=s.density<secret;
+    stage.querySelector('.lb-tank').insertAdjacentHTML('beforeend',`<div class="lb-block ${up?'is-up':'is-down'}" style="--s:${lbSize(s.volume)};--x:${[9,36,62][tests.length-1]}">${'ABCDEFG'[i]}<span class="lb-note" hidden>${s.density}<br>${up?'뜸':'가라앉음'}</span></div>`);
+    const note=stage.querySelector('.lb-tank').lastElementChild.firstElementChild;
+    sound((noise,tone)=>{noise(.32,.5,'lowpass',2400,300,.5);[.5,.62,.76,.9].forEach((d,k)=>tone(d,.09,'sine',300+k*90,620+k*90,.07));if(up)tone(1.15,.18,'sine',420,620,.12);else tone(1.15,.16,'sine',130,60,.5);});
+    after(1350,()=>{note.hidden=false;tell('밀도 '+s.density+'인 시료가 '+(up?'떴습니다. 액체의 밀도는 이보다 큽니다':'가라앉았습니다. 액체의 밀도는 이보다 작습니다'));});
   },
   play(i,gain,done){
-    const lab=stage.querySelector('.lb');
     stage.querySelector(`[data-answer="${i}"]`).classList.add('is-mine');
-    sound((noise,tone)=>{tone(0,.9,'triangle',220,gain>0?520:180,.12);noise(0,.9,'bandpass',400,1400,.12);gain>0?chime(tone,1):buzz(tone,1);});
-    after(950,()=>{
-      stage.querySelector('.lb-truth').innerHTML='실제 밀도<b>'+secret.toFixed(1)+'</b>g/mL';
-      lab.classList.add(gain>0?'is-right':'is-wrong');
-      stage.querySelector(`[data-answer="${liquids.indexOf(secret)}"]`).classList.add('active');
-    });
-    after(1900,done);
+    tell('비중계로 재는 중');
+    sound((noise,tone)=>{noise(0,.7,'bandpass',400,1400,.12);gain>0?chime(tone,.8):buzz(tone,.8);});
+    after(800,()=>{stage.querySelector(`[data-answer="${liquids.indexOf(secret)}"]`).classList.add('is-true');tell('실제 밀도는 '+secret.toFixed(1)+' g/mL입니다');});
+    after(1500,done);
   },
 };
