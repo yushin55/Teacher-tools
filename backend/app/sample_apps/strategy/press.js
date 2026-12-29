@@ -23,7 +23,7 @@ function draw(){
     if(wrong!==-1){
       attempts++;
       scene.wrong(wrong);
-      $('status').textContent=(wrong+1)+'번째 문장부터 원래 순서와 달라요. 앞 문장과 이어지는 표현을 찾아보세요.';
+      nope((wrong+1)+'번째 문장부터 원래 순서와 달라요. 앞 문장과 이어지는 표현을 찾아보세요.');
       $('check').disabled=true;
       return;
     }
@@ -33,7 +33,7 @@ function draw(){
       score+=gain;
       hud(progress(round,stories.length,score));
       verdict='right';
-      outcome('기사 복원 성공 · +'+gain+'점. 앞 문장과 다음 문장을 이어 주는 단어를 말해 보세요.',round===stories.length-1,()=>{
+      outcome('+'+gain+'점 · 앞 문장과 다음 문장을 이어 주는 낱말을 찾아 말해 보세요.',round===stories.length-1,()=>{
         if(++round===stories.length) finish('호외 발행 · '+score+'점','사건의 원인과 결과, 앞 문장의 내용을 대신하는 말, 시간을 나타내는 표현을 살펴보세요.');
         else begin();
       });
