@@ -1,11 +1,42 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { KINDS } from '../aiclass/media';
 import ReviewBox from '../components/ReviewBox';
 import { STATUS_LABEL } from '../constants/filters';
 import { api } from '../lib/api';
 import { getAdminKey, setAdminKey } from '../lib/storage';
 
 const TABS = ['pending', 'rejected', 'published'];
+const when = (iso) => (iso ? new Date(iso).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }) : '');
+
+// 도입 안내에서 받은 문의와 첫 화면의 베타 신청
+function Contacts({ contacts }) {
+  return (
+    <>
+      <h2 className="admin-sub">도입 문의 {contacts.inquiries.length}건</h2>
+      {contacts.inquiries.length === 0 && <p className="note">아직 들어온 문의가 없습니다.</p>}
+      <ul className="admin-list">
+        {contacts.inquiries.map((q) => (
+          <li key={q.createdAt + q.email} className="admin-item">
+            <div className="admin-item__head">
+              <div>
+                <strong>{q.school}, {q.name}</strong>
+                <span className="muted">{when(q.createdAt)}{q.size && `, 학급 수: ${q.size}`}</span>
+              </div>
+              <a className="btn btn--line btn--sm" href={`mailto:${q.email}?subject=${encodeURIComponent('쌤메이드 도입 문의 답변')}`}>{q.email}</a>
+            </div>
+            {q.message && <p className="admin-item__desc">{q.message}</p>}
+          </li>
+        ))}
+      </ul>
+      <h2 className="admin-sub">베타 신청 {contacts.beta.length}건</h2>
+      {contacts.beta.length === 0 && <p className="note">아직 베타 신청이 없습니다.</p>}
+      <ul className="admin-emails">
+        {contacts.beta.map((b) => <li key={b.email}><a href={`mailto:${b.email}`}>{b.email}</a><span className="muted">{when(b.createdAt)}</span></li>)}
+      </ul>
+    </>
+  );
+}
 
 // 운영자 확인 페이지 (/admin). 메뉴에는 없고, backend/.env 의 ADMIN_KEY 를 입력해야 씁니다.
 export default function AdminPage() {
@@ -13,13 +44,18 @@ export default function AdminPage() {
   const [input, setInput] = useState('');
   const [tab, setTab] = useState('pending');
   const [tools, setTools] = useState([]);
+  const [contacts, setContacts] = useState({ inquiries: [], beta: [] });
   const [state, setState] = useState({ loading: false, error: '' });
 
   const load = useCallback(async () => {
     if (!key) return;
     setState({ loading: true, error: '' });
     try {
-      setTools(await api.adminList(tab, key));
+      if (tab === 'contacts') setContacts(await api.adminContacts(key));
+      else {
+        const [games, posts] = await Promise.all([api.adminList(tab, key), api.adminList(tab, key, 'posts')]);
+        setTools([...posts.map((post) => ({ ...post, isPost: true })), ...games]);
+      }
       setState({ loading: false, error: '' });
     } catch (err) {
       if (err.status === 401) {
@@ -44,7 +80,7 @@ export default function AdminPage() {
   const act = async (fn, tool, confirmText) => {
     if (confirmText && !window.confirm(confirmText)) return;
     try {
-      await fn(tool.id, key);
+      await fn(tool.id, key, tool.isPost ? 'posts' : 'tools');
       load();
     } catch (err) {
       setState({ loading: false, error: err.message });
@@ -55,9 +91,8 @@ export default function AdminPage() {
     return (
       <div className="container page">
         <div className="page-head">
-          <span className="eyebrow">ADMIN</span>
           <h1>운영자 확인</h1>
-          <p>공개 전 점검에서 확인이 필요하다고 나온 자료를 보고 공개하거나 반려합니다.</p>
+          <p>공개 전 점검에서 확인이 필요하다고 나온 자료를 살피고, 도입 문의에 답합니다.</p>
         </div>
         <form className="admin-login" onSubmit={login}>
           <label className="field">
@@ -78,7 +113,6 @@ export default function AdminPage() {
     <div className="container page">
       <div className="page-head page-head--row">
         <div>
-          <span className="eyebrow">ADMIN</span>
           <h1>운영자 확인</h1>
         </div>
         <button
@@ -93,32 +127,34 @@ export default function AdminPage() {
         </button>
       </div>
 
-      <div className="level-tabs level-tabs--3" role="group" aria-label="상태">
+      <div className="level-tabs level-tabs--4" role="group" aria-label="볼 내용">
         {TABS.map((t) => (
           <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>
             {STATUS_LABEL[t]}
           </button>
         ))}
+        <button type="button" aria-pressed={tab === 'contacts'} onClick={() => setTab('contacts')}>문의·신청</button>
       </div>
 
       {state.error && <p className="status status--error">{state.error}</p>}
-      {state.loading && <p className="note detail__empty">불러오는 중입니다…</p>}
-      {!state.loading && tools.length === 0 && <p className="note detail__empty">해당하는 자료가 없습니다.</p>}
+      {state.loading && <p className="note detail__empty">불러오는 중입니다</p>}
+      {!state.loading && tab === 'contacts' && <Contacts contacts={contacts} />}
+      {!state.loading && tab !== 'contacts' && tools.length === 0 && <p className="note detail__empty">해당하는 자료가 없습니다.</p>}
 
-      <ul className="admin-list">
+      {tab !== 'contacts' && <ul className="admin-list">
         {tools.map((tool) => (
           <li key={tool.id} className="admin-item">
             <div className="admin-item__head">
               <div>
                 <strong>{tool.title}</strong>
                 <span className="muted">
-                  {tool.author} · {tool.level} {tool.subject} · {tool.createdAt.slice(0, 10)} ·{' '}
-                  {tool.hasHtml ? 'HTML' : <a href={tool.url} target="_blank" rel="noopener noreferrer">링크 ↗</a>}
-                  {tool.original && ` · 원작: ${tool.original.title}`}
+                  {tool.author}, {tool.isPost ? `AI 교육의 ${KINDS[tool.kind]}` : `${tool.level} ${tool.subject}`}, {tool.createdAt.slice(0, 10)},{' '}
+                  {tool.hasHtml ? 'HTML' : !tool.url ? '본문만 있음' : <a href={tool.url} target="_blank" rel="noopener noreferrer">링크 열기</a>}
+                  {tool.original && `, 원작: ${tool.original.title}`}
                 </span>
               </div>
               <div className="admin-item__actions">
-                <Link to={`/tools/${tool.id}`} className="btn btn--line btn--sm">
+                <Link to={tool.isPost ? `/ai/${tool.id}` : `/tools/${tool.id}`} className="btn btn--line btn--sm">
                   보기
                 </Link>
                 {tool.hasHtml && (
@@ -149,7 +185,7 @@ export default function AdminPage() {
             {tool.review && <ReviewBox review={tool.review} title="자동 점검 결과" />}
           </li>
         ))}
-      </ul>
+      </ul>}
     </div>
   );
 }
