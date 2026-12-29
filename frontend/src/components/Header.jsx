@@ -16,7 +16,9 @@ export default function Header() {
               <Link to="/main#archive" aria-current={pathname === '/main' ? 'page' : undefined}>게임 수업</Link>
               <NavLink to="/kit">수업 도구</NavLink>
               <NavLink to="/register">게임 등록</NavLink>
+              <NavLink to="/ai">AI 교육</NavLink>
               <NavLink to="/guide">이용 방법</NavLink>
+              <NavLink to="/plans">도입 안내</NavLink>
             </>
           )}
           <Link to="/#info">고객 지원</Link>
