@@ -1,10 +1,12 @@
 """대전이 끝난 뒤 진행자의 평가표에 남길 라운드 기록. 무엇을 물었고 답이 무엇이었는지 글로 적는다."""
 
+from app.services.inquiry_cases import CASES
+
 SHAPES = "가나다"
 
 # 점수의 뜻. AI 가 점수만 보고 잘못 짐작하지 않게 함께 보낸다.
 SCORING = {
-    "vault": "세 조건에 모두 맞는 카드 세 장이면 10점, 아니면 0점.",
+    "vault": "세 조건에 모두 맞는 블록 세 개면 10점, 아니면 0점.",
     "case": "맞는 설명을 고르면 10점, 아니면 0점.",
     "market": "고른 종목의 가격 변화만큼 얻거나 잃는다. 현금은 0점. 가장 많이 오른 종목이 가장 좋은 선택이다.",
     "relay": "맞으면 10점, 아니면 0점.",
@@ -26,10 +28,14 @@ SCORING = {
 }
 
 
+# 기록이 남는 탐구 게임은 점수 규칙이 모두 같다
+SCORING |= dict.fromkeys(CASES, "의견에는 점수가 없다. 고른 의견을 뒷받침하는 자료 한 장에 3점, 관계없는 자료 한 장에 1점을 뺀다.")
+
+
 def options(game, p):
     rows = p["options"]
     if game == "vault":
-        return " / ".join(f"{i+1}번 카드: 수 {n}, 색 {'ABC'[c]}, 도형 {SHAPES[s]}" for i, (n, c, s) in enumerate(rows))
+        return " / ".join(f"{i+1}번 블록: 수 {n}, 색 {'ABC'[c]}, 도형 {SHAPES[s]}" for i, (n, c, s) in enumerate(rows))
     if game == "orbit":
         return " / ".join(f"{'ABC'[i]}: 성공 확률 {a}/{b}, 보상 {r}, 연료비 {c}" for i, (a, b, r, c) in enumerate(rows))
     if game == "council":
@@ -48,7 +54,9 @@ def options(game, p):
 def describe(game, p, feedback):
     """결과를 공개한 라운드 하나. {question, result}"""
     lines = [("주제: " if game == "riddle" else "") + p.get("prompt", "")]
-    if game == "council":
+    if game == "quiz":
+        lines.insert(0, f"교과서 확인 문제 (PDF {p['page']}쪽, 정답이면 10점)")
+    elif game == "council":
         lines.append("목표: 교통 {}, 환경 {}, 복지 {} 이상, 예산 12칸 이하".format(*p["needs"]))
     elif game == "coast":
         lines.append(f"물고기 {p['stock']}마리에서 1~5마리 중 잡을 수를 정한다. 끝까지 남겨야 할 공동 목표 {p['goal']}마리")
@@ -61,7 +69,7 @@ def describe(game, p, feedback):
     if p.get("clues"):
         lines.append("단서(공개 순서대로): " + " / ".join(p["clues"]))
     if p.get("opened"):
-        lines.append("확인한 질문: " + " / ".join(f"{p['questions'][int(k)]} → {v}" for k, v in p["opened"].items()))
+        lines.append("확인한 질문: " + " / ".join(f"{p['questions'][int(k)]} {v}" for k, v in p["opened"].items()))
     shown = options(game, p)
     if shown:
         lines.append("보기: " + shown)
