@@ -128,23 +128,12 @@
 .game-facts--compact b{color:inherit;font-weight:600}
 .show-card{display:flex;flex-direction:column;overflow-wrap:anywhere}
 .game-standard{font-size:13px;color:var(--accent);font-weight:700}
-.ar-prompt{font-size:1.18em;font-weight:750;line-height:1.5;color:#f3eee3;padding:.8em 1em;border-left:4px solid var(--beam);background:#0d1613;border-radius:0 10px 10px 0}
-.ar-questions{display:flex;flex-wrap:wrap;gap:8px}
-.ar-questions button{flex:1 1 130px;font-size:.9em;padding:10px}
-.ar-questions button:disabled{opacity:1}
-.ar-questions strong{display:block}
-.ar-vault .ar-options{grid-template-columns:repeat(6,minmax(0,1fr))}
-.ar-vault .ar-options>*{gap:2px;padding:.65em .25em}
-.ar-vault .ar-options span{font-size:2em;line-height:1.2}
-.ar-market .ar-options,.ar-relay .ar-options,.ar-case .ar-options{grid-template-columns:repeat(4,minmax(0,1fr))}
-.challenge .ar-options>*{font-weight:750}
 @media(max-width:1100px){.game-shelf .card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.shelf-row__track{--cols:3}}
 @media(max-width:960px){
   .game-shelf .card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .shelf-row__track{--cols:2.3}
   .bill-main{grid-template-columns:minmax(0,1fr)}
   .bill-art{order:-1;max-width:560px}
-  .ar-vault .ar-options{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:640px){
   .game-shelf .card-grid{grid-template-columns:minmax(0,1fr)}
@@ -166,8 +155,6 @@
   .shelf-levels button{flex:1;padding:0 4px;white-space:nowrap}
   .shelf-subjects{gap:0 20px;padding:0 14px}
   .shelf-subjects button{min-height:44px;font-size:15px}
-  .ar-market .ar-options,.ar-relay .ar-options,.ar-case .ar-options{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .ar-vault .ar-options>*{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.bill-copy.is-on,.bill-art__in,.bill-switch i{animation:none}.bill-stop{display:none}.game-art__scene,.show-cover .cover img{transition:none}}
 .standard-choice { padding:14px; border:1px solid var(--line-strong); color:var(--body); background:var(--surface); border-radius:12px; font:inherit; line-height:1.55; text-align:left; cursor:pointer; }
