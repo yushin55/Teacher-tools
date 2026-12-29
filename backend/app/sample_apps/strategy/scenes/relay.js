@@ -1,112 +1,64 @@
-// 두 개의 열쇠: 횃불이 타는 성문. 빨간 열쇠는 이미 꽂혀 있고, 알맞은 파란 열쇠를 골라 함께 돌립니다.
+// 두 개의 열쇠: 횃불이 비추는 돌벽과 참나무 문. 쇠막대에 걸린 파란 열쇠 여덟 개 가운데 단서에 맞는 하나를 빨간 열쇠 옆에 꽂고 함께 돌립니다.
 css(`
-.rl{grid-template-columns:41fr 57fr;align-items:center;gap:calc(var(--u)*2)}
-.rl-door{position:relative;height:calc(var(--u)*41);perspective:calc(var(--u)*110)}
-.rl-door>svg{position:absolute;inset:0;width:100%;height:100%}
-.rl-leaf{transition:transform 1.3s cubic-bezier(.5,0,.2,1)}
-.rl-leaf.is-left{transform-origin:11.4% 50%}.rl-leaf.is-right{transform-origin:88.6% 50%}
-.rl-door.is-open .is-left{transform:rotateY(66deg)}.rl-door.is-open .is-right{transform:rotateY(-66deg)}
-.rl-light svg{position:absolute;inset:0;width:100%;height:100%}
-.rl-light{opacity:.0;transition:opacity 1s .15s}
-.rl-door.is-open .rl-light{opacity:1}
-.rl-beam{position:absolute;left:50%;top:52%;width:150%;aspect-ratio:1;translate:-50% -56%;border-radius:50%;opacity:0;transition:opacity 1s .4s;pointer-events:none;
-  background:repeating-conic-gradient(#ffe9a82e 0 8deg,#0000 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 12%,transparent 60%);mask:radial-gradient(circle,#000 12%,transparent 60%);animation:rl-spin 26s linear infinite}
-.rl-door.is-open .rl-beam{opacity:1}
-@keyframes rl-spin{to{rotate:360deg}}
-.rl-disc{transform-box:fill-box;transform-origin:center;transition:transform .5s cubic-bezier(.5,0,.3,1.3)}
-.rl-door.is-turning .rl-disc{transform:rotate(90deg)}
-.rl-in{opacity:0}.rl-door.is-filled .rl-in{opacity:1}
-.rl-wait{animation:rl-wait 1.6s ease-in-out infinite alternate}
-@keyframes rl-wait{from{opacity:.25}to{opacity:1}}
-.rl-door.is-filled .rl-wait{display:none}
-.rl-door.is-locked{animation:rl-shake .5s}
-.rl-door.is-locked .rl-ring{stroke:#ff4a3a}
-.rl-door.is-locked .rl-disc{transform:none}
-@keyframes rl-shake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
-.rl-side{display:grid;gap:calc(var(--u)*1.5)}
-.rl-side h2{text-align:center}
-.rl-side h2 b{color:#8cc4ff}
-/* 벽에 못 박은 양피지 단서 */
-.rl-clues{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.2)}
-.rl-clue{position:relative;display:grid;place-items:center;text-align:center;min-height:calc(var(--u)*7);padding:calc(var(--u)*.9);color:#3a2412;font-weight:800;font-size:max(16px,calc(var(--u)*1.75));line-height:1.3;
-  background:#e2c893;border-radius:3px;box-shadow:none;clip-path:polygon(1% 4%,8% 0,30% 3%,55% 0,80% 3%,99% 1%,98% 30%,100% 62%,98% 97%,72% 100%,45% 97%,20% 100%,1% 98%,2% 60%,0 34%)}
-.rl-clue b{color:#a3271a;font:900 1.6em/1.1 var(--serif)}
-.rl-clue::before{content:'';position:absolute;top:.4em;left:50%;width:.55em;height:.55em;margin-left:-.27em;border-radius:50%;background:#a7a7a7;box-shadow:none}
-/* 열쇠 걸이 */
-.rl-rack{display:grid;grid-template-columns:repeat(4,1fr);row-gap:calc(var(--u)*.8);padding:0 calc(var(--u)*1)}
-.rl-key{position:relative;height:calc(var(--u)*12.6);display:grid;justify-items:center;align-items:end}
-.rl-key::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--u)*1.5);background:#6d431f;box-shadow:inset 0 1px 0 #ffffff33}
-.rl-key svg{height:calc(var(--u)*11.8);transform-origin:50% 0;transition:transform .25s,filter .25s;filter:none}
-.rl-key text{font:900 25px Pretendard,system-ui,sans-serif;fill:#12233f}
-.rl-key:hover:not(:disabled) svg{animation:rl-swing .9s ease-in-out infinite alternate}
-@keyframes rl-swing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
-.rl-key.active svg{transform:translateY(calc(var(--u)*.5)) scale(1.08);filter:none}
-.rl-key.active,.rl-key.active:disabled{background:none;box-shadow:none}
-.rl-key.correct:not(.active) svg{filter:none}
-.rl-key.correct:not(.active)::after{content:'정답';position:absolute;bottom:0;left:62%;padding:.1em .6em;border-radius:99px;background:var(--gold);color:#1b1408;font-size:.85em;font-weight:900}
-.rl-go{justify-self:center;min-width:46%}
-@media(max-width:700px){.rl-clue::before{display:none}.rl{grid-template-columns:1fr}.rl-light svg{overflow:hidden}}
+:root{--bg:#0b0806;--light:#633a17;--lx:24%;--ly:30%;--key:#ffb457;--strip:#1c1712;--go:#ffcf87;--go-ink:#2a1604;--light-ok:#7a5a1c}
+/* 횃불이 비추는 돌벽 */
+.rl::before{content:"";position:absolute;inset:-60vh -50vw;z-index:-2;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Cpath d='M0 2h240M0 82h240M60 2v80M190 2v80M0 82v80M126 82v80' stroke='%23000' stroke-width='7'/%3E%3Cpath d='M0 7h240M0 87h240' stroke='%23fff' stroke-opacity='.1' stroke-width='2'/%3E%3C/svg%3E") 50% 0/calc(var(--u)*22)}
+.rl-clues{position:absolute;left:0;top:calc(var(--u)*.6);width:calc(var(--u)*49);height:calc(var(--u)*17.6);padding:0 calc(var(--u)*2);background:linear-gradient(150deg,#2e2620f2,#1a1511f2);border:calc(var(--u)*.3) solid;border-color:#7a6048 #2a2019 #15100c #5c4836}
+.rl-clues div{display:flex;align-items:center;justify-content:space-between;height:33.3%;font-size:calc(var(--u)*2.4)}.rl-clues div+div{border-top:1px solid #ffffff24}.rl-clues b{font:800 calc(var(--u)*4.8)/1 var(--sign);padding-top:.16em;font-variant-numeric:tabular-nums;color:var(--key)}
+/* 쇠띠를 두른 참나무 문. 열리면 두 짝이 양옆으로 물러나고 안쪽 불빛이 보입니다 */
+.rl-door{position:absolute;left:calc(var(--u)*54);top:-60vh;right:-50vw;height:calc(60vh + var(--u)*19.4);z-index:-1;overflow:hidden;background:radial-gradient(ellipse calc(var(--u)*30) calc(var(--u)*26) at calc(var(--u)*23) 100%,#fff1c4,#ffb648 34%,#6b3408 72%,#170b03);border-left:calc(var(--u)*1.6) solid #2b2520;border-bottom:calc(var(--u)*.9) solid #2b2520}
+.rl-leaf{position:absolute;inset:0}
+.rl-leaf::before,.rl-leaf::after{content:"";position:absolute;top:0;bottom:0;transition:transform 1.2s cubic-bezier(.5,0,.3,1);
+  background:linear-gradient(#0000 calc(100% - var(--u)*17.2),#15110e 0 calc(100% - var(--u)*15),#0000 0 calc(100% - var(--u)*4.4),#15110e 0 calc(100% - var(--u)*2.2),#0000 0),linear-gradient(90deg,#0000,#0007),repeating-linear-gradient(90deg,#120a04 0 calc(var(--u)*.22),#6a4120 calc(var(--u)*.3) calc(var(--u)*1),#4b2c13 calc(var(--u)*3.6),#573517 calc(var(--u)*4.4))}
+.rl-leaf::before{left:0;width:calc(var(--u)*21.6)}.rl-leaf::after{left:calc(var(--u)*21.6);right:0;box-shadow:calc(var(--u)*-.3) 0 0 #0a0603}
+.is-open .rl-leaf::before{transform:translateX(-101%)}.is-open .rl-leaf::after{transform:translateX(calc(var(--u)*21.6))}
+.rl-in{position:absolute;left:0;width:calc(var(--u)*43);bottom:calc(var(--u)*5.4);font:700 calc(var(--u)*4.6)/1.2 var(--myung);text-align:center;color:#3a1a02}
+.rl-two{position:absolute;left:calc(var(--u)*61);top:calc(var(--u)*.6);display:flex;gap:calc(var(--u)*5.4)}
+.rl-lock{width:calc(var(--u)*13);transition:transform .5s cubic-bezier(.4,0,.3,1)}.rl-lock text{font:800 34px var(--sign);fill:#fff;text-anchor:middle}
+.is-turning .rl-two .rl-lock{transform:rotate(90deg)}.is-turning .rl-two text{opacity:0}
+.is-open .rl-two{opacity:0;transition:opacity .3s}
+.is-locked .rl-two{animation:rl-stuck .12s 4 alternate}@keyframes rl-stuck{to{transform:translateX(calc(var(--u)*.6))}}
+.rl-rail{position:absolute;left:-50vw;right:-50vw;top:calc(var(--u)*21.4);height:calc(var(--u)*1);background:linear-gradient(#8d8174,#3c342d 45%,#15110e);box-shadow:0 calc(var(--u)*.6) calc(var(--u)*1.2) #000a}
+.rl-rack{position:absolute;left:0;right:0;top:calc(var(--u)*20.7);height:calc(var(--u)*16);display:grid;grid-template-columns:repeat(8,1fr)}
+.rl-key{display:block;justify-self:center;width:calc(var(--u)*10.4)}.rl-key text{font:800 34px var(--sign);fill:#fff;text-anchor:middle}
+.rl-key svg{transform-origin:50% 8%;transition:transform .2s}.rl-key:hover:not(:disabled) svg{transform:rotate(-4deg)}
+.rl-key.active .rl-tag{fill:#fff3d6}.rl-key.active text{fill:#10264f}.rl-key.active svg{transform:translateY(8%)}
+.rl-key.correct .rl-tag{fill:#fff}.rl-key.correct text{fill:#17653b}
+@media(max-width:700px){#stage .play .rl-clues{padding:0 14px}.rl-clues div{height:56px;font-size:18px}.rl-clues b{font-size:30px}#stage .play .rl-door{display:none}#stage .play .rl-two{display:flex;justify-content:center;gap:40px}.rl-lock{width:76px}#stage .play .rl-rail{display:none}#stage .play .rl-rack{grid-template-columns:repeat(4,1fr);gap:8px 0}.rl-key{width:76px}}
 `);
-backdrop(art(1600,900,`
-<defs>
-  <pattern id="rlBrick" width="176" height="88" patternUnits="userSpaceOnUse"><rect width="176" height="88" fill="#15102a"/>
-    <rect x="3" y="3" width="170" height="38" rx="5" fill="#2b2147"/><rect x="-85" y="47" width="170" height="38" rx="5" fill="#241b3e"/><rect x="91" y="47" width="170" height="38" rx="5" fill="#302552"/>
-    <path d="M6 5h164" stroke="#fff" stroke-opacity=".07" stroke-width="2"/></pattern>
-
-
-
-
-
-  <radialGradient id="rlLight" cx=".5" cy=".6" r=".7"><stop offset="0" stop-color="#fffbe6"/><stop offset="0.225" stop-color="#fffbe6"/><stop offset="0.225" stop-color="#ffdf8c"/><stop offset="0.725" stop-color="#ffdf8c"/><stop offset="0.725" stop-color="#e08c2c"/><stop offset="1" stop-color="#e08c2c"/></radialGradient>
-</defs>
-<rect width="1600" height="900" fill="url(#rlBrick)"/>
-<path d="M0 760H1600V900H0Z" fill="#120d22"/><path d="M0 760H1600M0 800H1600M0 850H1600M300 760 180 900M600 760 530 900M1000 760 1070 900M1300 760 1420 900" stroke="#3a2f5c" stroke-width="3"/>`));
-
-const rlDisc=(x,color,label,name)=>`<g class="rl-disc ${name}"><circle cx="${x}" cy="292" r="36" fill="url(#${color})" stroke="#0006" stroke-width="2"/><circle cx="${x}" cy="292" r="25" fill="#fbf3df" stroke="#0004" stroke-width="2"/><text x="${x}" y="303" text-anchor="middle" style="font:900 30px Pretendard,system-ui,sans-serif" fill="#1b1f2e">${label}</text></g>`;
-const rlLeaf=(right)=>{
-  const at=x=>right?420-x:x, d=right?'M210 400V56A162 126 0 0 1 372 182V400Z':'M48 400V182A162 126 0 0 1 210 56V400Z';
-  const planks=[88,129,170].map(x=>`M${at(x)} ${182-126*Math.sqrt(1-((x-210)/162)**2)}V400`).join('');
-  const band=y=>`<rect x="${right?210:48}" y="${y}" width="162" height="17" fill="#e9b84d"/>`+[62,96,163,196].map(x=>`<circle cx="${at(x)}" cy="${y+8.5}" r="4" fill="#fff3c4" stroke="#7a4c0c"/>`).join('');
-  const lock=at(129), color=right?'#4f9bff':'#ff6a5a';
-  return art(420,400,`<path d="${d}" fill="#6f4122" stroke="#2a1407" stroke-width="3"/><path d="${planks}" stroke="#2a1407" stroke-opacity=".55" stroke-width="3" fill="none"/>${band(204)}${band(362)}
-    <path d="M${at(208)} 60V400" stroke="#ffdca0" stroke-opacity=".25" stroke-width="3"/>
-    <circle cx="${lock}" cy="292" r="52" fill="#e9b84d" stroke="#5e3c0c" stroke-width="2"/><circle class="rl-ring" cx="${lock}" cy="292" r="43" fill="#1a1210" stroke="${color}" stroke-width="7"/>
-    ${right?`<g class="rl-wait"><circle cx="${lock}" cy="292" r="34" fill="#2f7ce0" opacity=".35"/><path d="M${lock} 272a11 11 0 1 0 .01 0Zm-6 18h12l5 24h-22Z" fill="#a9d6ff"/></g>`:''}
-    ${right?rlDisc(lock,'rlBlue','','rl-in'):rlDisc(lock,'rlRed','?','')}`,'rl-leaf '+(right?'is-right':'is-left'));
-};
-const rlArch=()=>{
-  const joints=Array.from({length:11},(_,i)=>{const a=(15+i*15)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return `M${210+163*c} ${182-127*s}L${210+204*c} ${176-168*s}`;}).join('')+[232,290,348].map(y=>`M6 ${y}H48M372 ${y}H414`).join('');
-  return art(420,400,`<path fill-rule="evenodd" d="M4 400V176A206 170 0 0 1 416 176V400H372V182A162 126 0 0 0 48 182V400Z" fill="#83789e" stroke="#1a1330" stroke-width="3"/><path d="${joints}" stroke="#2c2346" stroke-width="3" fill="none"/>
-    <path d="M182 2H238L228 60H192Z" fill="#b9aed4" stroke="#2c2346" stroke-width="3"/><path d="M210 14 222 30 210 48 198 30Z" fill="#f3c552" stroke="#7a4c0c" stroke-width="2"/>`);
-};
-const rlKey=n=>art(64,128,`<rect x="27" y="58" width="10" height="66" rx="3" fill="#3f8ff0" stroke="#0d2a5c" stroke-width="1.5"/><rect x="21" y="60" width="22" height="7" rx="2" fill="#bfe0ff" stroke="#0d2a5c" stroke-width="1.5"/>
-  <path d="M37 96h14v9H37zM37 111h18v10H37z" fill="#3f8ff0" stroke="#0d2a5c" stroke-width="1.5"/><circle cx="32" cy="32" r="30" fill="#3f8ff0" stroke="#0d2a5c" stroke-width="2"/><circle cx="32" cy="32" r="21" fill="#fbf3df" stroke="#0d2a5c" stroke-opacity=".5" stroke-width="2"/>
-  <path d="M12 22a22 22 0 0 1 16-14" stroke="#fff" stroke-opacity=".8" stroke-width="3" fill="none" stroke-linecap="round"/><text x="32" y="41" text-anchor="middle">${n}</text>`);
-
+// 번호표가 달린 열쇠. 표의 구멍이 못에 걸립니다
+const RL_KEY='<defs><linearGradient id="rlb"><stop stop-color="#7a4d14"/><stop offset=".4" stop-color="#ffe09a"/><stop offset="1" stop-color="#a06a1e"/></linearGradient></defs><g fill="none" stroke-width="10" stroke="#120a04"><path d="M40 74v36M40 90h16M40 103h20"/><circle cx="40" cy="64" r="14"/></g><g fill="none" stroke="#dba543"><path d="M37.500 74h5v35h-5z" fill="url(#rlb)" stroke="none"/><path d="M42 90h14M42 103h18" stroke-width="7"/><circle cx="40" cy="64" r="14" stroke-width="6.500"/></g>';
+const rlKey=(color,text)=>art(80,120,RL_KEY+`<path d="M14 9H70V60H14Z" opacity=".5"/><path class="rl-tag" d="M18 4H62L68 11V56H12V11Z" fill="${color}" stroke="#fff" stroke-opacity=".35" stroke-width="1.500"/><circle cx="40" cy="12" r="4" fill="#0d0805"/><text x="40" y="47">${text}</text>`);
 const scene={
+  // 처음 하는 사람에게 비춰 줄 곳과 할 말 (board.html 의 tour)
+  guide:[
+    ['.rl-two','두 열쇠에는 <mark>수가 하나씩</mark> 숨어 있습니다'],
+    ['.rl-clues','이 <mark>단서</mark>를 모두 만족하는 두 수를 찾으세요'],
+    ['.rl-rack','두 수 가운데 <mark>파란 열쇠의 수</mark>를 고르세요. 맞으면 문이 열립니다'],
+  ],
+  prop:()=>art(230,150,`<svg x="0" y="0" width="100" height="150">${rlKey('#b8291c','?')}</svg><svg x="124" y="0" width="100" height="150">${rlKey('#2458b8','?')}</svg>`),
   view(r){
-    // "파란 열쇠의 수를 찾으세요. 단서 · 단서 · 단서"
-    const [ask,clues]=r.prompt.split(/\.\s+/);
-    return world('rl',`<div class="rl-door">${art(420,400,'<path d="M48 400V182A162 126 0 0 1 372 182V400Z" fill="#0a0612"/>')}<div class="rl-light" style="position:absolute;inset:0">${art(420,400,'<path d="M48 400V182A162 126 0 0 1 372 182V400Z" fill="url(#rlLight)"/><path d="M130 400 190 250H230L290 400Z" fill="#fff" opacity=".45"/>')}</div>
-      ${rlLeaf(false)}${rlLeaf(true)}<div class="rl-beam"></div>${rlArch()}</div>
-      <div class="rl-side"><h2>${escapeText(ask).replace('파란 열쇠','<b>파란 열쇠</b>')}</h2>
-      <div class="rl-clues">${clues.split(/\s*·\s*/).map(c=>`<div class="rl-clue"><span>${escapeText(c).replace(/(\d+)(?!.*\d)/,'<b>$1</b>')}</span></div>`).join('')}</div>
-      <div class="rl-rack">${r.options.map((n,i)=>`<button data-option="${i}" class="bare rl-key" aria-label="파란 열쇠 ${n}">${rlKey(n)}</button>`).join('')}</div>
-      <button class="primary rl-go" id="commit">두 열쇠 함께 돌리기</button></div>`);
+    const [ask,clues]=r.prompt.split(/\.\s+/); // "파란 열쇠의 수를 찾으세요. 단서 · 단서 · 단서"
+    return playfield('rl',{ask:escapeText(ask).replace(/^(\S+ 열쇠의 수)/,'<mark>$1</mark>'),go:goButton('두 열쇠 함께 돌리기','commit','열쇠 하나를 골라 주세요')},
+      `<div class="rl-door" aria-hidden="true"><div class="rl-in">열렸습니다</div><div class="rl-leaf"></div></div>
+      <div class="rl-clues">${clues.split(/\s*·\s*/).map(c=>{const m=/^(.*?)(?:은|는) (\d+)$/.exec(c);return m?`<div><span>${escapeText(m[1])}</span><b>${m[2]}</b></div>`:`<div><span>${escapeText(c)}</span></div>`;}).join('')}</div>
+      <div class="rl-two"><div class="rl-lock" aria-label="빨간 열쇠">${rlKey('#b8291c','?')}</div><div class="rl-lock" id="rl-set">${rlKey('#2458b8','?')}</div></div>
+      <div class="rl-rail" aria-hidden="true"></div><div class="rl-rack">${r.options.map((n,i)=>`<button data-option="${i}" class="bare rl-key" aria-label="파란 열쇠 ${n}">${rlKey('#2458b8',n)}</button>`).join('')}</div>`);
+  },
+  sync(){
+    const n=picks.length?rounds[index].options[picks[0]]:null;
+    $('rl-set').querySelector('text').textContent=n===null?'?':n;
+    tell(n===null?'빨간 열쇠와 파란 열쇠의 수는 단서 세 개를 모두 만족합니다':'파란 열쇠가 '+n+'이면 빨간 열쇠는 얼마일까요? 단서에 넣어 확인하세요');
   },
   play(r,pick,gain,done){
-    const door=stage.querySelector('.rl-door'), key=stage.querySelector(`[data-option="${pick}"] svg`), hole=stage.querySelector('.is-right .rl-ring');
-    door.querySelector('.is-right .rl-in text').textContent=r.options[pick];
-    flyTo(key,hole,{ms:750,scale:.62,lift:60});
+    const door=stage.querySelector('.rl');
+    tell('두 열쇠를 함께 돌립니다');
     sound((noise,tone)=>{
-      noise(0,.5,'bandpass',500,2600,.25);
-      tone(.75,.05,'square',1800,1400,.07);
-      [1.0,1.2].forEach(d=>{tone(d,.14,'sine',150,55,.6);noise(d,.08,'lowpass',900,300,.35);});
-      if(gain>0){noise(1.55,1.1,'lowpass',160,420,.5);tone(1.55,1,'sawtooth',60,95,.05);chime(tone,2.1);}else buzz(tone,1.5);
+      [.1,.35,.6].forEach(d=>{tone(d,.1,'sine',150,55,.5);noise(d,.07,'lowpass',900,300,.35);});
+      if(gain>0){noise(.95,1,'lowpass',160,420,.5);tone(.95,.9,'sawtooth',60,95,.05);chime(tone,1.4);}else buzz(tone,.85);
     });
-    after(740,()=>{door.classList.add('is-filled');key.style.visibility='hidden';});
-    after(950,()=>door.classList.add('is-turning'));
-    after(1550,()=>door.classList.add(gain>0?'is-open':'is-locked'));
-    after(gain>0?3000:2200,done);
+    after(80,()=>door.classList.add('is-turning'));
+    after(800,()=>{door.classList.add(gain>0?'is-open':'is-locked');tell(gain>0?'문이 열렸습니다':'두 열쇠가 맞물리지 않아 문이 꿈쩍하지 않습니다');});
+    after(gain>0?2100:1700,done);
   },
 };
