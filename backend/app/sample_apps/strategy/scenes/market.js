@@ -1,104 +1,63 @@
-// 마지막 종가: 거래소의 큰 전광판. 속보를 읽고 한 종목을 고른 뒤 장 마감 종을 치면 종가까지 선이 그려집니다.
+// 마지막 종가: 불 꺼진 거래소의 전광판. 왼쪽에 세 종목을 견주는 꺾은선그래프, 오른쪽에 시세판이 켜져 있고, 장을 마감하면 선이 오늘 종가까지 이어집니다.
 css(`
-.mk{gap:calc(var(--u)*1.5)}
-.mk-news{display:grid;grid-template-columns:auto 1fr;align-items:center;min-height:calc(var(--u)*8.6);border-radius:8px;overflow:hidden;background:#223c80;}
-.mk-live{align-self:stretch;display:grid;place-content:center;justify-items:center;gap:.2em;padding:0 calc(var(--u)*2.2);background:#cd2921;color:#fff;font:900 max(20px,calc(var(--u)*3))/1 var(--serif)}
-.mk-live small{display:flex;align-items:center;gap:.4em;font:800 max(16px,calc(var(--u)*1.65))/1 Pretendard,sans-serif;color:#ffe1dd;letter-spacing:.12em}
-.mk-live small::before{content:'';width:.7em;height:.7em;border-radius:50%;background:#fff;animation:mk-blink 1.1s steps(1) infinite}
-@keyframes mk-blink{50%{opacity:.15}}
-.mk-news h2{padding:.5em 1em;font-size:max(18px,calc(var(--u)*2.55));color:#fff;}
-.mk-wall{display:grid;grid-template-columns:repeat(3,1fr) .72fr;gap:calc(var(--u)*1.4)}
-/* 종목 전광판 */
-.mk-card{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:calc(var(--u)*.7);min-height:calc(var(--u)*25);padding:calc(var(--u)*1.3);text-align:left;color:#dfeaff;border-radius:12px}
-.mk-card,.mk-card:hover:not(:disabled),.mk-card:active:not(:disabled){background:#0a1328;box-shadow:inset 0 0 0 2px #29457f}
-.mk-card:hover:not(:disabled){box-shadow:inset 0 0 0 2px #6ea2ff;transform:translateY(-4px)}
-.mk-card.active,.mk-card.active:hover:not(:disabled),button.mk-card.active:disabled{box-shadow:inset 0 0 0 3px var(--gold);background:#151c36}
-.mk-card.active::after{content:'매수';position:absolute;top:-.7em;right:1em;padding:.1em .8em;border-radius:99px;background:#ffd02e;color:#1b1408;font-weight:900;box-shadow:none}
-.mk-card.is-cash.active::after{content:'보유'}
-.mk-name{display:flex;align-items:center;gap:.6em;font-weight:900;font-size:max(16px,calc(var(--u)*2.05))}
-.mk-name svg{width:calc(var(--u)*4.4);flex:none}
-.mk-chart{width:100%;height:auto;align-self:center}
-.mk-price{display:flex;align-items:baseline;justify-content:space-between;gap:.4em}
-.mk-price b{font:900 max(26px,calc(var(--u)*4.1))/1 Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
-.mk-price b small{font-size:.42em;color:#c8d6f2;margin-left:.25em}
-.mk-move{font:900 max(18px,calc(var(--u)*2.5))/1 Pretendard,sans-serif;opacity:0;transform:translateY(.6em);transition:.4s}
-.mk-wall.is-closed .mk-move{opacity:1;transform:none}
-.is-up{color:#ff6257}.is-down{color:#5b9bff}.is-flat{color:#b9c3d6}
-.mk-next{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s cubic-bezier(.3,.1,.3,1)}
-.mk-wall.is-closed .mk-next{stroke-dashoffset:0}
-.mk-tip{opacity:0;transition:opacity .3s 1s}.mk-wall.is-closed .mk-tip{opacity:1}
-.mk-card.correct,button.mk-card.correct:disabled{box-shadow:inset 0 0 0 3px var(--gold)}
-.mk-card:disabled{opacity:1}
-.mk-cash{align-self:center;justify-self:center;width:min(100%,calc(var(--u)*13))}
-/* 장 마감 종 */
-.mk-bell{justify-self:center;display:flex;align-items:center;gap:1em;padding:.1em 1.6em .1em .8em;border-radius:99px;font:900 max(17px,calc(var(--u)*2.1))/1.2 Pretendard,sans-serif;color:#fff3cf}
-.mk-bell svg{height:calc(var(--u)*7.4);transform-origin:50% 8%;filter:none}
-.mk-bell:disabled{opacity:.42}
-.mk-bell:not(:disabled) svg{animation:mk-hum 1.5s ease-in-out infinite alternate}
-@keyframes mk-hum{to{filter:none;transform:rotate(5deg)}}
-.mk-bell.is-ringing{opacity:1}.mk-bell.is-ringing svg{animation:mk-ring .32s ease-in-out 5 alternate}
-@keyframes mk-ring{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
-.mk-coin{position:absolute;left:50%;top:60%;width:calc(var(--u)*2.4);z-index:4;pointer-events:none}
-@media(max-width:700px){.mk-wall{grid-template-columns:1fr 1fr}.mk-news{grid-template-columns:1fr}.mk-live{padding:.6em}}
+:root{--bg:#04070c;--light:#12304a;--lx:50%;--ly:60%;--key:#ffb02e;--pick:#ffb02e;--pick-ink:#1a1002;--go:#ffb02e;--go-ink:#1a1002}
+/* 불 꺼진 거래소. 벽 전체가 전광판입니다 */
+.mk::before{content:"";position:absolute;inset:-60vh -50vw;z-index:-2;background:radial-gradient(circle,#7fb6ff24 0 1px,#0000 1.4px) 0 0/calc(var(--u)*.9) calc(var(--u)*.9)}
+.mk-flash{margin-right:.5em;padding:.02em .4em;font:800 .82em/1.4 var(--sans);color:#fff;background:#d3221c;animation:mk-on .5s steps(2) 2}@keyframes mk-on{from{opacity:.2}}
+.mk-graph{position:absolute;left:0;top:calc(var(--u)*1.6);width:calc(var(--u)*58);height:calc(var(--u)*34);background:#060c14e6;outline:calc(var(--u)*.25) solid #26384d;outline-offset:calc(var(--u)*.4)}
+.mk-graph text{font:600 17px var(--sans);fill:#9fb4cb}.mk-graph .is-now{font-weight:800;fill:#ffb02e}
+.mk-next{stroke-dasharray:1;stroke-dashoffset:1}.is-closed .mk-next{stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+.mk-end{opacity:0}.is-closed .mk-end{opacity:1;transition:opacity .1s 1s}
+.mk-table{position:absolute;right:0;top:calc(var(--u)*1.3);width:calc(var(--u)*38.6);height:calc(var(--u)*34.4);display:grid;grid-template-rows:repeat(4,1fr);gap:calc(var(--u)*.7)}
+.mk-row{display:grid;grid-template-columns:calc(var(--u)*5) minmax(0,1fr) auto calc(var(--u)*7);align-items:center;padding:0 calc(var(--u)*1.4);border:calc(var(--u)*.16) solid #26384d;background:repeating-linear-gradient(#0000 0 3px,#0000004d 3px 4px),#0a131e;font-size:calc(var(--u)*2.4);font-weight:700;text-align:left}
+.mk-row:hover:not(:disabled){background:#10202f}
+.mk-row.active,.mk-row.active:hover:not(:disabled){color:#fff;border-color:var(--key);background:repeating-linear-gradient(#0000 0 3px,#00000040 3px 4px),#4a3003}
+.mk-row svg{width:calc(var(--u)*3.2)}
+.mk-row b{font:800 calc(var(--u)*4.5)/1 var(--sign);position:relative;top:.09em;font-variant-numeric:tabular-nums;color:#ffc65c}.mk-row small{margin-left:.2em;font-size:calc(var(--u)*1.7);font-weight:500;color:var(--sub)}
+.mk-move{font-size:calc(var(--u)*2.8);font-weight:800;text-align:right;visibility:hidden}.is-closed .mk-move{visibility:visible;transition:visibility 0s 1s}
+.is-up{color:#ff6a61}.is-down{color:#6cb0ff}
+.mk-row.correct{border-color:var(--ok)}
+@media(max-width:700px){.mk-graph text{font-size:22px}#stage .play .mk-table{grid-auto-rows:66px;grid-template-rows:none;gap:8px}.mk-row{grid-template-columns:38px 1fr auto 62px;padding:0 10px;font-size:18px}.mk-row svg{width:26px}.mk-row b{font-size:30px}.mk-row small{font-size:15px}.mk-move{font-size:20px}}
 `);
-backdrop(art(1600,900,`
-<defs>
-  <linearGradient id="mkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101b3d"/><stop offset="0.35" stop-color="#101b3d"/><stop offset="0.35" stop-color="#0a1128"/><stop offset="0.85" stop-color="#0a1128"/><stop offset="0.85" stop-color="#05081a"/><stop offset="1" stop-color="#05081a"/></linearGradient>
-</defs>
-<rect width="1600" height="900" fill="url(#mkSky)"/><path d="${Array.from({length:21},(_,i)=>`M${i*80} 0V760`).join('')}${Array.from({length:10},(_,i)=>`M0 ${i*80}H1600`).join('')}" stroke="#3a5cb0" stroke-opacity=".16" stroke-width="2"/>
-${Array.from({length:40},(_,i)=>{const up=scatter(i)>.42,y=470-Math.sin(i/6)*110-i*4+scatter(i+7)*50,h=30+scatter(i+3)*90;return `<path d="M${22+i*40} ${y-26}V${y+h+26}" stroke="${up?'#ff6257':'#5b9bff'}" stroke-width="3" opacity=".22"/><rect x="${12+i*40}" y="${y}" width="20" height="${h}" fill="${up?'#ff6257':'#5b9bff'}" opacity=".2"/>`;}).join('')}
-<path d="M0 742H1600V900H0Z" fill="#070b1c"/><path d="M0 742H1600" stroke="#e6b85c" stroke-opacity=".5" stroke-width="4"/>
-<g opacity=".5">${Array.from({length:15},(_,i)=>kid(40+i*108,872+scatter(i)*18,128,['#1c2b52','#232f5a','#182447'][i%3],'#0b1022',{skin:'#26345f',up:i%2===0,face:''})).join('')}</g>`));
-
-const MK_ICON=[ // 바람 자전거, 별빛 극장, 새봄 과일
-  art(60,60,`<circle cx="30" cy="30" r="29" fill="#153a5c"/><g fill="none" stroke="#7fe0ff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="37" r="9"/><circle cx="43" cy="37" r="9"/><path d="M17 37 25 22H39L43 37M25 22 31 37H17M31 37 39 22M22 19h7M39 22l3-5h4"/></g>`),
-  art(60,60,`<circle cx="30" cy="30" r="29" fill="#3b1c4e"/><path d="M11 14H49V20Q46 34 40 44V20H20V44Q14 34 11 20Z" fill="#e2506a"/><path d="M8 46H52V50H8Z" fill="#c98f52"/><path d="M30 22l3 6.4 7 .9-5.1 4.8 1.3 7L30 37.7 23.8 41l1.3-6.900-5.100-4.800 7-.9z" fill="#ffd66e"/>`),
-  art(60,60,`<circle cx="30" cy="30" r="29" fill="#1d4a2c"/><path d="M30 20q-6-5-13 0t-5 16 12 15q3 1 6-1 3 2 6 1 9-3 12-15t-5-16-13 0z" fill="#ff6a5a"/><path d="M30 20q-1-7 3-11" stroke="#7a4a24" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M33 13q8-7 15-2-6 8-15 2z" fill="#8be06f"/><path d="M18 27q2-4 6-4" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/>`),
-];
-const MK_CASH=art(120,110,`<ellipse cx="60" cy="100" rx="52" ry="8" fill="#0007"/>${[[22,88],[22,78],[22,68],[60,92],[60,82],[60,72],[60,62],[60,52],[98,88],[98,78]].map(([x,y])=>`<path d="M${x-19} ${y}v7a19 7 0 0 0 38 0v-7z" fill="#a8741d"/><ellipse cx="${x}" cy="${y}" rx="19" ry="7" fill="#e9b43e" stroke="#7a4c0c"/>`).join('')}<path d="M60 8 84 17V34Q84 46 60 54 36 46 36 34V17Z" fill="#2f5fb8" stroke="#a9c8ff" stroke-width="3" transform="translate(0 -8)"/><path d="M49 22l8 8 14-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`);
-const MK_BELL=art(90,100,`<path d="M10 6H80V14H10Z" fill="#7a4a24"/><circle cx="45" cy="17" r="7" fill="none" stroke="#e9b43e" stroke-width="5"/><circle cx="45" cy="86" r="8" fill="#8d5c14"/><path d="M45 22C66 22 70 40 71 56 72 68 76 73 82 78V84H8V78C14 73 18 68 19 56 20 40 24 22 45 22Z" fill="#e9b43e" stroke="#6d430c" stroke-width="2"/><path d="M29 38Q26 50 26 66" stroke="#fff" stroke-opacity=".75" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M12 77H78" stroke="#6d430c" stroke-opacity=".6" stroke-width="3"/>`);
-const mkMark=d=>d>0?['is-up','▲ '+d]:d<0?['is-down','▼ '+-d]:['is-flat','0'];
-// 첫날부터 오늘까지의 가격과, 종을 치면 이어질 오늘의 선
-function mkChart(prices,change){
-  const x=i=>18+i*(264/rounds.length), all=[...prices,prices[prices.length-1]+change], y=v=>158-(v-10)*7.4, last=prices.length-1, color=mkMark(change)[0]==='is-up'?'#ff6257':mkMark(change)[0]==='is-down'?'#5b9bff':'#b9c3d6';
-  return art(300,172,`${[0,1,2,3,4].map(i=>`<path d="M8 ${14+i*36}H292" stroke="#7da2ff" stroke-opacity=".16" stroke-width="2"/>`).join('')}<path d="M${x(last)} 8V166" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-dasharray="4 6"/>
-    <path d="M${prices.map((v,i)=>x(i)+' '+y(v)).join('L')}" fill="none" stroke="#8fb6ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${prices.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="#dfeaff"/>`).join('')}
-    <path class="mk-next" pathLength="1" d="M${x(last)} ${y(all[last])}L${x(last+1)} ${y(all[last+1])}" stroke="${color}"/><circle class="mk-tip" cx="${x(last+1)}" cy="${y(all[last+1])}" r="8" fill="${color}" stroke="#fff" stroke-width="3"/>`,'mk-chart');
+// 종목마다 선의 색과 점의 모양이 함께 달라, 색을 구별하기 어려워도 읽을 수 있습니다
+const MK_INK=['#46dccb','#ff9a3c','#c893ff'];
+const mkDot=(i,x,y,s=9)=>[`<circle cx="${x}" cy="${y}" r="${s}" fill="${MK_INK[0]}"/>`,`<rect x="${x-s}" y="${y-s}" width="${s*2}" height="${s*2}" fill="${MK_INK[1]}"/>`,`<path d="M${x} ${y-s*1.25}L${x+s*1.2} ${y+s}H${x-s*1.2}Z" fill="${MK_INK[2]}"/>`][i];
+const mkMark=d=>d>0?['is-up','▲ '+d]:d<0?['is-down','▼ '+-d]:['','0'];
+// 가로축은 닷새 전체입니다. 날이 갈수록 선이 오른쪽으로 자라고, 오늘 칸은 희게 비워 둡니다
+function mkGraph(lines,delta){
+  const n=lines[0].length, days=rounds.length, start=lines.map(l=>l[0]), all=start.flatMap((v,i)=>rounds.reduce((list,r)=>[...list,list.at(-1)+r.delta[i]],[v]));
+  const low=Math.floor((Math.min(...all)-1)/5)*5, high=Math.ceil((Math.max(...all)+1)/5)*5;
+  const x=i=>62+i*(500/days), y=v=>286-(v-low)/(high-low)*262, marks=[];
+  for(let v=low;v<=high;v+=5)marks.push(v);
+  return art(580,340,`<rect x="${x(n-1)}" y="8" width="${500/days}" height="310" fill="#ffb02e" opacity=".12"/>${marks.map(v=>`<path d="M62 ${y(v)}H562" stroke="#22354a" stroke-width="1.5"/><text x="50" y="${y(v)+6}" text-anchor="end">${v}</text>`).join('')}
+    ${Array.from({length:days},(_,i)=>`<text x="${(x(i)+x(i+1))/2}" y="310" text-anchor="middle"${i===n-1?' class="is-now"':''}>${i===n-1?'오늘':i+1+'일'}</text>`).join('')}${Array.from({length:days+1},(_,i)=>`<path d="M${x(i)} 16V292" stroke="#22354a" stroke-width="1.5"/>`).join('')}
+    ${lines.map((l,i)=>`<path d="M${l.map((v,k)=>x(k)+' '+y(v)).join('L')}" fill="none" stroke="${MK_INK[i]}" stroke-opacity=".22" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><path d="M${l.map((v,k)=>x(k)+' '+y(v)).join('L')}" fill="none" stroke="${MK_INK[i]}" stroke-width="4.500" stroke-linejoin="round"/><path class="mk-next" pathLength="1" d="M${x(n-1)} ${y(l[n-1])}L${x(n)} ${y(l[n-1]+delta[i])}" stroke="${MK_INK[i]}" stroke-width="4.500"/>${l.map((v,k)=>mkDot(i,x(k),y(v))).join('')}<g class="mk-end">${mkDot(i,x(n),y(l[n-1]+delta[i]),11)}</g>`).join('')}`,'mk-graph');
 }
 const scene={
+  // 처음 하는 사람에게 비춰 줄 곳과 할 말 (board.html 의 tour)
+  guide:[
+    ['.ask','오늘의 <mark>속보</mark>입니다. 어느 가게에 좋은 소식일지 생각하세요'],
+    ['.mk-table','가격이 <mark>오를 것 같은 곳</mark>을 하나 고르세요. 모두 내릴 것 같으면 현금으로 둡니다'],
+    ['.mk-graph','장을 마감하면 <mark>가격</mark>이 움직입니다. 오른 만큼 점수를 얻고, 내린 만큼 잃습니다'],
+  ],
+  mat:'screen',
+  prop:()=>art(300,170,'<path d="M4 4h292v162H4z" fill="#060c14" stroke="#2f4660" stroke-width="5"/><path d="M4 46h292M4 86h292M4 126h292M78 4v162M152 4v162M226 4v162" stroke="#1b2b3d" stroke-width="2"/>'+[['46dccb','20 118L78 100 152 112 226 84 280 90'],['ff9a3c','20 126L78 108 152 72 226 58 280 24'],['c893ff','20 70L78 84 152 60 226 104 280 134']].map(([c,d])=>'<path d="M'+d+'" fill="none" stroke="#'+c+'" stroke-opacity=".25" stroke-width="14" stroke-linejoin="round"/><path d="M'+d+'" fill="none" stroke="#'+c+'" stroke-width="5" stroke-linejoin="round"/>').join('')),
   view(r){
     const today=r.options.slice(0,3).map(o=>{const m=/^(.*) · (\d+)칩$/.exec(o);return [m[1],Number(m[2])];});
+    this.names=[...today.map(([name])=>name),'현금 보유'];
     const past=i=>{let v=today[i][1];const list=[v];for(let k=index-1;k>=0;k--)list.unshift(v-=rounds[k].delta[i]);return list;};
-    return world('mk',`<div class="mk-news"><div class="mk-live">속보<small>LIVE</small></div><h2>${escapeText(r.prompt)}</h2></div>
-      <div class="mk-wall">${today.map(([name,price],i)=>{const [tone,text]=mkMark(r.delta[i]);return `<button class="bare mk-card" data-option="${i}" aria-label="${escapeText(name)}, 지금 ${price}칩"><span class="mk-name">${MK_ICON[i]}${escapeText(name)}</span>${mkChart(past(i),r.delta[i])}
-        <span class="mk-price"><b data-price="${price}">${price}<small>칩</small></b><span class="mk-move ${tone}">${text}</span></span></button>`;}).join('')}
-      <button class="bare mk-card is-cash" data-option="3"><span class="mk-name">현금 보유</span><span class="mk-cash">${MK_CASH}</span><span class="mk-price"><span style="color:#c8d6f2;font-weight:700">오르지도<br>내리지도 않음</span></span></button></div>
-      <button class="bare mk-bell" id="commit">${MK_BELL}<span>종을 쳐서 장 마감</span></button>`);
+    return playfield('mk',{ask:'<b class="mk-flash">속보</b>'+escapeText(r.prompt)+'<small>이 뉴스가 나온 날, 어느 가격이 오를까요?</small>',go:goButton('장 마감하기','commit','오를 곳을 골라 주세요')},
+      `${mkGraph(today.map((_,i)=>past(i)),r.delta)}
+      <div class="mk-table">${today.map(([name,price],i)=>{const [tone,text]=mkMark(r.delta[i]);return `<button class="mk-row" data-option="${i}" aria-label="${escapeText(name)}, 지금 ${price}칩">${art(24,24,mkDot(i,12,12,10))}<span>${escapeText(name)}</span><span><b data-price="${price}">${price}</b><small>칩</small></span><span class="mk-move ${tone}" aria-hidden="true">${text}</span></button>`;}).join('')}
+      <button class="mk-row" data-option="3"><span></span><span>사지 않고 현금으로 두기</span><span></span><span class="mk-move" aria-hidden="true">0</span></button></div>`);
   },
+  sync(){ tell(picks.length?escapeText(josa(this.names[picks[0]],'을','를'))+' 고른 까닭을 한 문장으로 말해 보세요':'뉴스 때문에 찾는 사람이나 드는 돈이 달라지는 곳을 찾으세요. 오른 만큼 점수를 얻습니다'); },
   play(r,pick,gain,done){
-    const bell=$('commit'), wall=stage.querySelector('.mk-wall');
-    bell.classList.add('is-ringing');
-    sound((noise,tone)=>{
-      [0,.34,.68].forEach(d=>{tone(d,1,'sine',1175,1170,.2);tone(d,.7,'triangle',2350,2340,.07);tone(d,.4,'sine',590,585,.12);});
-      noise(1.15,1,'bandpass',900,2200,.05);
-      if(gain>0)chime(tone,2.2);else if(gain<0)tone(2.2,.6,'triangle',320,140,.18);
-    });
-    after(1150,()=>{
-      wall.classList.add('is-closed');
-      stage.querySelectorAll('[data-price]').forEach((el,i)=>{
-        const from=Number(el.dataset.price), steps=Math.abs(r.delta[i]), way=Math.sign(r.delta[i]);
-        for(let k=1;k<=steps;k++)after(1000*k/steps,()=>{el.firstChild.data=from+way*k;});
-      });
-    });
-    after(2250,()=>{
-      if(gain<=0||calm)return;
-      const card=stage.querySelector(`[data-option="${pick}"]`);
-      for(let k=0;k<12;k++){
-        card.insertAdjacentHTML('beforeend',`<span class="mk-coin">${art(24,24,'<circle cx="12" cy="12" r="11" fill="#e9b43e" stroke="#7a4c0c" stroke-width="1.5"/><path d="M12 6v12M8 9h8" stroke="#7a4c0c" stroke-width="2"/>')}</span>`);
-        const x=(scatter(k)-.5)*260, y=-90-scatter(k+30)*110;
-        card.lastElementChild.animate([{transform:'none',opacity:1},{transform:`translate(${x*.6}px,${y}px) rotate(200deg)`,offset:.45},{transform:`translate(${x}px,90px) rotate(520deg)`,opacity:0}],{duration:1100,delay:k*35,easing:'cubic-bezier(.2,.6,.4,1)',fill:'both'});
-      }
-    });
-    after(gain>0?3100:2500,done);
+    stage.querySelector('.mk').classList.add('is-closed');
+    tell('장을 마감했습니다');
+    sound((noise,tone)=>{[0,.34,.68].forEach(d=>{tone(d,1,'sine',1175,1170,.2);tone(d,.7,'triangle',2350,2340,.07);});if(gain>0)chime(tone,1.3);else if(gain<0)tone(1.3,.6,'triangle',320,140,.18);});
+    const cells=stage.querySelectorAll('[data-price]'), steps=Math.max(...r.delta.map(Math.abs),1);
+    for(let k=1;k<=steps;k++)after(1000*k/steps,()=>cells.forEach((el,i)=>{el.textContent=Number(el.dataset.price)+Math.sign(r.delta[i])*Math.min(k,Math.abs(r.delta[i]));}));
+    after(1500,done);
   },
 };
