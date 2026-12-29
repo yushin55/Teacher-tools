@@ -33,13 +33,13 @@ class ToolError(Exception):
         self.message = message
 
 
-def _hash(token: str) -> str:
+def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
 def token_matches(tool: dict, token: Optional[str]) -> bool:
     stored = tool.get("editTokenHash")
-    return bool(token and stored and hmac.compare_digest(stored, _hash(token)))
+    return bool(token and stored and hmac.compare_digest(stored, hash_token(token)))
 
 
 def can_edit(tool: dict, token: Optional[str], owner: Optional[str]) -> bool:
@@ -90,7 +90,7 @@ def create_tool(repo: Repository, data: ToolInput, owner: Optional[str] = None) 
         "remixOf": data.remixOf,
         "original": original,
         "review": review.model_dump(),
-        "editTokenHash": _hash(token),
+        "editTokenHash": hash_token(token),
         "ownerId": owner or "",
     }
     repo.save_tool(tool, data.html.strip() or None)
