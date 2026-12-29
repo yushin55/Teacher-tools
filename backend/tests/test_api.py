@@ -66,6 +66,25 @@ def test_beta_signup_validates_email(client):
     assert client.post("/api/beta", json={"email": "not-an-email"}).status_code == 422
 
 
+def test_school_inquiry_is_checked_and_only_admin_reads_it(client):
+    body = {"name": "김하늘", "school": " 새봄중학교 ", "email": "teacher@school.kr", "size": "3학급", "message": "2학기에 쓰고 싶습니다."}
+    assert client.post("/api/inquiries", json=body).status_code == 201
+    for bad in ({"school": "  "}, {"email": "x"}, {"message": "가" * 1001}):
+        assert client.post("/api/inquiries", json={**body, **bad}).status_code == 422
+    assert client.get("/api/admin/contacts").status_code in (401, 503)
+
+
+def test_local_storage_keeps_contacts_after_restart(tmp_path):
+    from app.services.repository import LocalRepository
+    repo = LocalRepository(tmp_path / "a.sqlite3")
+    repo.add_inquiry({"name": "김하늘", "school": "새봄중학교", "email": "a@b.kr"})
+    repo.add_beta_signup("T@school.kr")
+    repo.add_beta_signup("t@school.kr")
+    saved = LocalRepository(tmp_path / "a.sqlite3").list_contacts()
+    assert saved["inquiries"][0]["school"] == "새봄중학교" and saved["inquiries"][0]["createdAt"]
+    assert [row["email"] for row in saved["beta"]] == ["t@school.kr"]
+
+
 def test_ai_without_key_returns_503(client):
     res = client.post("/api/ai/remix", json={"tool_id": "dictation-quiz", "level": "중학교"})
     assert res.status_code == 503
