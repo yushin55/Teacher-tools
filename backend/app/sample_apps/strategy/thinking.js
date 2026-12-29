@@ -62,8 +62,8 @@ function sync(last){
 }
 function grade(){
   const hits=picks.filter(i=>r.answer.includes(i)).length, perfect=hits===r.answer.length&&picks.length===hits;
-  if(key==='drawer')return [perfect?10:Math.max(0,2*hits-2*(picks.length-hits)),''];
-  if(key==='words')return [perfect?10:3*hits,''];
+  if(key==='drawer')return [perfect?10:Math.max(0,2*hits-2*(picks.length-hits)),perfect?'':(hits?'맞는 카드 '+r.answer.length+'장 가운데 '+hits+'장을 골랐습니다.'+(picks.length>hits?' 틀린 카드도 '+(picks.length-hits)+'장 있습니다.':''):'고른 카드 가운데 맞는 카드가 없습니다.')+'<br>'];
+  if(key==='words')return [perfect?10:3*hits,perfect?'':(hits?'고른 카드 3장 가운데 '+hits+'장이 맞았습니다.':'고른 카드 가운데 맞는 카드가 없습니다.')+'<br>'];
   if(key==='forge'){
     const tiles=picks.map(i=>r.options[i]), value=evaluate(tiles), gap=Math.abs(value-r.target);
     return [gap<1e-9?10:gap<=2?6:gap<=5?3:1,'우리 식 '+tiles.join(' ')+' = '+Math.round(value*100)/100+'<br>'];
@@ -72,7 +72,7 @@ function grade(){
     const gap=minutes(picks)-minutes(r.answer);
     return [gap===0?10:gap<=2?7:gap<=5?4:2,'우리 길 '+minutes(picks)+'분<br>'];
   }
-  if(key==='atoll')return [perfect?12-2*used:0,''];
+  if(key==='atoll')return [perfect?12-2*used:0,perfect?'':'고른 곳은 '+r.options[picks[0]]+'였습니다.<br>'];
   return [perfect?10:0,'전체 확률이 아니라 조건에 맞는 구슬 안에서 비교합니다: '+r.fractions.map((f,i)=>'ABCD'[i]+' '+f).join(' · ')+'<br>'];
 }
 function judge(){
@@ -84,7 +84,7 @@ function judge(){
     const right=r.answer.map(i=>r.options[i]);
     solution={steps:mine+escapeText(r.note),answer:key==='forge'?right.join(' ')+' = '+r.target:
       key==='robot'?'가장 빠른 길 '+minutes(r.answer)+'분':key==='marble'?'ABCD'[r.answer[0]]+'. '+right[0]:right.join(' · ')};
-    verdict=gain>=10?'right':gain>0?'partial':'wrong';
+    verdict=gain>=10||gain>0&&key==='atoll'?'right':gain>0?'partial':'wrong';
     outcome('+'+gain+'점 · '+mine+escapeText(r.note),index===pools.length-1,()=>{
       if(++index===pools.length)finish(meta.title+' · '+points+'점',meta.guide);
       else begin();
@@ -123,7 +123,7 @@ function boothReveal(){
   gains.forEach((g,t)=>totals[t]+=g);
   street(scene.reveal(gains));
   const empty=r.options.filter((_,i)=>!orders.includes(i));
-  scene.play(()=>outcome('비어 있던 부스: '+(empty.map(v=>v+' '+r.crowd[r.options.indexOf(v)]+'명').join(', ')||'없음'),index===pools.length-1,()=>{
+  scene.play(()=>outcome(empty.length?'아무도 고르지 않은 부스: '+empty.map(v=>v+'(손님 '+r.crowd[r.options.indexOf(v)]+'명)').join(', '):'모든 부스에 모둠이 찾아갔습니다.',index===pools.length-1,()=>{
     if(++index<pools.length)return boothRound();
     const best=Math.max(...totals);
     finish(totals.map((v,t)=>v===best?(t+1)+'모둠':'').filter(Boolean).join(' · ')+' · '+best+'점',meta.guide);
