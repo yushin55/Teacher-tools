@@ -173,6 +173,38 @@ def parse(game, text):
     return PARSERS[game](text)
 
 
+def parse_quiz(text):
+    """선택한 PDF 쪽에서 만든 확인 문제. 첫 보기는 정답이다."""
+    ensure(len(text) <= MAX_TEXT, f"내용을 {MAX_TEXT:,}자 이하로 줄여 주세요.")
+    rows = blocks(text)
+    ensure(1 <= len(rows) <= 10, "확인 문제는 1~10개까지 넣을 수 있습니다.")
+    quiz = []
+    for n, lines in enumerate(rows, 1):
+        fields = {}
+        for line in lines:
+            key, mark, value = line.partition(":")
+            key, value = key.strip(), value.strip()
+            ensure(mark and value and key in ("PDF 쪽", "문제", "정답", "오답") and key not in fields,
+                   f"{n}번 문제의 각 줄을 ‘PDF 쪽’, ‘문제’, ‘정답’, ‘오답’ 형식으로 적어 주세요.")
+            fields[key] = value
+        ensure(len(fields) == 4, f"{n}번 문제에 빠진 항목이 있습니다.")
+        page = fields["PDF 쪽"]
+        ensure(re.fullmatch(r"[1-9][0-9]{0,4}", page), f"{n}번 문제의 PDF 쪽을 숫자로 적어 주세요.")
+        prompt = fields["문제"]
+        options = [fields["정답"], *[item.strip() for item in fields["오답"].split("/")]]
+        ensure(1 <= len(prompt) <= 240 and all(1 <= len(option) <= 60 for option in options),
+               f"{n}번 문제의 본문은 240자, 보기는 60자 이하로 적어 주세요.")
+        ensure(len(options) == len({option.casefold() for option in options}) == 4,
+               f"{n}번 문제의 오답은 정답과 다른 3개를 ‘/’로 나눠 적어 주세요.")
+        quiz.append(dict(page=int(page), prompt=prompt, options=options))
+    return quiz
+
+
+def quiz_round(row):
+    options = random.sample(row["options"], 4)
+    return {**row, "options": options}, options.index(row["options"][0])
+
+
 def total(game, book):
     return thinking.TOTAL[game] if game in ("words", "drawer") else len(book)
 
@@ -183,7 +215,7 @@ def make_words(book, index):
     options = [item for _, items in (target, *others) for item in random.sample(items, 3)]
     random.shuffle(options)
     answer = [i for i, item in enumerate(options) if item in target[1]]
-    note = f"{target[0]}  " + " · ".join(options[i] for i in answer)
+    note = f"{target[0]} 카드는 " + ", ".join(options[i] for i in answer) + "입니다."
     return dict(options=options, prompt=f"‘{target[0]}’에 속하는 카드 세 장은 어디에 있었나요?"), answer, note
 
 
@@ -196,7 +228,7 @@ def make_drawer(book, index):
     random.shuffle(options)
     answer = [i for i, item in enumerate(options) if item in items]
     problem = dict(options=options, inside=mine[:2], outside=rest[:3], rules=[group for group, _ in book])
-    return problem, answer, f"서랍의 기준은 ‘{name}’ · " + ", ".join(options[i] for i in answer)
+    return problem, answer, f"서랍의 기준은 ‘{name}’입니다. 맞는 카드는 " + ", ".join(options[i] for i in answer) + "입니다."
 
 
 def make_forge(book, index):
@@ -221,7 +253,7 @@ def make(game, book, index):
 def make_case(book, index):
     row = book[index]
     options = random.sample([row["answer"], *row["wrong"]], 4)
-    problem = dict(options=options, prompt=row["title"]+" — "+row["scene"],
+    problem = dict(options=options, prompt=row["title"]+". "+row["scene"],
                    questions=[q for q, _ in row["questions"]], opened={})
     return problem, [options.index(row["answer"])], row["proof"]
 
