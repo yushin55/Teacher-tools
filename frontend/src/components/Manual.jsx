@@ -3,7 +3,7 @@ import '../styles/guide.css';
 
 // 설명서형 페이지의 틀. 왼쪽에 목차(지금 읽는 장 표시), 오른쪽에 장(section)들.
 // sections: [{ id, title, children }]
-export default function Manual({ eyebrow, title, lead, actions, sections }) {
+export default function Manual({ title, lead, actions, sections }) {
   const [active, setActive] = useState(sections[0]?.id);
 
   useEffect(() => {
@@ -28,7 +28,6 @@ export default function Manual({ eyebrow, title, lead, actions, sections }) {
     <div className="gd">
       <header className="gd-hero">
         <div className="container">
-          <span className="eyebrow">{eyebrow}</span>
           <h1>{title}</h1>
           {lead && <p>{lead}</p>}
           {actions && <div className="gd-hero__actions">{actions}</div>}
