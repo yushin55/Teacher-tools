@@ -6,7 +6,7 @@
 //   동작마다 시작·끝 시각을 frontend/src/arena/rulesClips.js 에 적습니다. 자막은 rulesScripts.js 에 있습니다.
 //   CHECK=<폴더> 를 주면 동작마다 마지막 화면을 jpg 로도 남깁니다.
 import fs from 'node:fs'; import http from 'node:http'; import { join, resolve } from 'node:path'; import { pathToFileURL } from 'node:url';
-import { launch, sleep } from './stage.mjs';
+import { CLIP, launch, sleep } from './stage.mjs';
 import clips from './clips.mjs';
 
 const [src, which = 'all'] = process.argv.slice(2);
@@ -52,7 +52,7 @@ async function encode(key, times, cuts, end) {
 
 async function record(key) {
   const { seed, beats, w = W } = clips[key];
-  const page = await browser.game(resolve(src), key, { seed, slow: SLOW, w, hide: `#next${key === 'vault' ? '' : ',.outcome'}{visibility:hidden}`, h: Math.round((w * 9) / 16) });
+  const page = await browser.game(resolve(src), key, { seed, slow: SLOW, w, hide: CLIP, h: Math.round((w * 9) / 16) });
   const frames = []; let last = null, t0 = null;
   page.on['Page.screencastFrame'] = ({ data, metadata, sessionId }) => { page.send('Page.screencastFrameAck', { sessionId }); frames.push([metadata.timestamp, last = Buffer.from(data, 'base64')]); };
   await page.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: W, maxHeight: H });
@@ -75,9 +75,10 @@ async function record(key) {
   return cuts.map((c) => c.map((x) => +x.toFixed(2)));
 }
 
-const done = {};
-for (const key of keys) done[key] = await record(key);   // 한 번에 하나씩 찍어야 움직임이 끊기지 않습니다
-const old = fs.existsSync(LIST) ? (await import(pathToFileURL(LIST).href)).default : {};
-const list = Object.fromEntries(Object.keys(clips).filter((k) => done[k] || old[k]).map((k) => [k, done[k] || old[k]]));
-fs.writeFileSync(LIST, '// tools/covers/play/record.mjs 가 만듭니다. 소개 영상 토막마다 [시작, 끝] (초)\nexport default {\n' + Object.entries(list).map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`).join('\n') + '\n};\n');
+const done = {}, old = fs.existsSync(LIST) ? (await import(pathToFileURL(LIST).href)).default : {};
+for (const key of keys) {   // 한 번에 하나씩 찍어야 움직임이 끊기지 않습니다
+  done[key] = await record(key);
+  const list = Object.fromEntries(Object.keys(clips).filter((k) => done[k] || old[k]).map((k) => [k, done[k] || old[k]]));
+  fs.writeFileSync(LIST, '// tools/covers/play/record.mjs 가 만듭니다. 소개 영상 토막마다 [시작, 끝] (초)\nexport default {\n' + Object.entries(list).map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`).join('\n') + '\n};\n');
+}
 server.close(); await browser.quit(); process.exit(0);
