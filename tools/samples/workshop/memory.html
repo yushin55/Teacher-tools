@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>속담 짝 맞추기</title>
+<!-- 게임 공방 1강의 게임. 주소 뒤에 ?fast 를 붙이면 고치기 전(틀린 카드를 0.6초 만에 덮음)입니다 -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; height: 100vh; padding: 2.6vh 2.4vw 3.4vh; display: grid; grid-template-rows: 13vh 1fr; gap: 2.4vh; overflow: hidden; color: #f6ecd2; letter-spacing: -.04em; word-break: keep-all;
+    background: radial-gradient(ellipse at 50% 40%, #1f6b4d, #0f3d2d 78%); }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  .team { display: flex; align-items: center; gap: 1.6vw; padding: 0 2vw; height: 100%; font-size: 6vh; font-weight: 700; color: #a9c9ba; border-bottom: .9vh solid transparent; }
+  .team b { font-size: 9vh; font-weight: 850; }
+  .team.on { color: #fff; border-color: #f2c14e; }
+  header p { font-size: 5vh; font-weight: 650; color: #cfe3d8; }
+  main { display: grid; grid-template: repeat(3, 1fr) / repeat(4, 1fr); gap: 2.2vh 1.4vw; perspective: 1400px; }
+  .card { position: relative; padding: 0; border: 0; background: none; font: inherit; transform-style: preserve-3d; transition: transform .38s cubic-bezier(.4, 0, .2, 1), opacity .4s; }
+  .card.up { transform: rotateY(180deg); }
+  .card span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 1.6vh; backface-visibility: hidden; box-shadow: 0 .7vh 0 #0006; }
+  .back { background: #9c2f35; border: 1.1vh solid #f6ecd2; }
+  .back svg { width: 52%; height: 70%; }
+  .face { padding: 0 .6vw; transform: rotateY(180deg); font-size: 7.4vh; line-height: 1.18; font-weight: 800; text-wrap: balance; color: #2a2016; background: #fffaf0; border-bottom: 2vh solid #2f7fc1; }
+  .face.tail { border-bottom-color: #e0852e; }
+  .card.got .face { background: #ffe9a8; }
+  .card.no .face { background: #ffd9d2; }
+</style>
+</head>
+<body>
+<header><div class="team">1모둠<b>0</b></div><p id="say"></p><div class="team">2모둠<b>0</b></div></header>
+<main></main>
+<script>
+  const PAIRS = [['가는 말이 고와야', '오는 말이 곱다'], ['소 잃고', '외양간 고친다'], ['낮말은 새가 듣고', '밤말은 쥐가 듣는다'], ['티끌 모아', '태산'], ['원숭이도', '나무에서 떨어진다'], ['백지장도', '맞들면 낫다']];
+  const SHOW = location.search.includes('fast') ? 600 : 3000, board = document.querySelector('main'), teams = [...document.querySelectorAll('.team')];
+  const game = window.game = { turn: 0, scores: [0, 0], open: [], busy: false, SHOW };
+  const cards = PAIRS.flatMap((pair, i) => pair.map((text, k) => ({ i, k, text }))).map((c) => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(([, c]) => {
+    const b = document.createElement('button'); b.className = 'card'; b.dataset.text = c.text; b.setAttribute('aria-label', '덮인 카드');
+    b.innerHTML = `<span class="back"><svg viewBox="0 0 60 60"><path d="M30 4 56 30 30 56 4 30z" fill="none" stroke="#f6ecd2" stroke-width="4"/><path d="M30 17 43 30 30 43 17 30z" fill="#f2c14e"/></svg></span><span class="face ${c.k ? 'tail' : ''}">${c.text}</span>`;
+    b.onclick = () => flip(c); c.el = b; board.append(b); return c;
+  });
+  game.card = (text) => cards.find((c) => c.text === text).el;
+  function draw(say) { teams.forEach((t, i) => { t.classList.toggle('on', i === game.turn); t.querySelector('b').textContent = game.scores[i]; }); document.getElementById('say').textContent = say ?? '두 장을 뒤집으세요'; }
+  function flip(c) {
+    if (game.busy || c.el.classList.contains('up')) return;
+    c.el.classList.add('up'); c.el.setAttribute('aria-label', c.text); game.open.push(c); if (game.open.length < 2) return;
+    const [a, b] = game.open; game.open = []; game.busy = true;
+    setTimeout(() => {
+      if (a.i === b.i) { [a, b].forEach((x) => x.el.classList.add('got')); game.scores[game.turn]++; game.busy = false; draw(game.scores[0] + game.scores[1] === PAIRS.length ? '끝!' : '짝을 찾았어요! 한 번 더'); return; }
+      [a, b].forEach((x) => x.el.classList.add('no')); draw('짝이 아니에요');
+      setTimeout(() => { [a, b].forEach((x) => { x.el.classList.remove('up', 'no'); x.el.setAttribute('aria-label', '덮인 카드'); }); game.turn = 1 - game.turn; game.busy = false; draw(); }, SHOW);
+    }, 420);
+  }
+  draw();
+</script>
+</body>
+</html>
