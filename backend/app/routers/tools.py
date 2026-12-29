@@ -47,11 +47,15 @@ def list_tools(
     level: Optional[list[str]] = Query(None, description="초등 / 중학교 / 고등학교"),
     subject: Optional[list[str]] = Query(None, description="국어, 수학 ..."),
     q: Optional[str] = Query(None, description="검색어"),
+    is_helper: Optional[bool] = Query(None, description="수업 도우미 자료만 보기"),
     sort: SortKey = "popular",
     repo: Repository = Depends(get_repository),
 ):
     """공개된 수업 도구 목록."""
-    return filter_tools(repo.list_tools(), level=level, subject=subject, q=q, sort=sort)
+    tools = repo.list_tools()
+    if is_helper is not None:
+        tools = [tool for tool in tools if bool(tool.get("isHelper")) == is_helper]
+    return filter_tools(tools, level=level, subject=subject, q=q, sort=sort)
 
 
 @router.post("/check", response_model=ReviewResult)
