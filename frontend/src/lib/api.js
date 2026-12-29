@@ -86,6 +86,20 @@ export const api = {
       method: 'PATCH', body: { private: isPrivate }, headers: authHeaders({ token }), login: true,
     }).then(withCard),
 
+  // AI 교육 글 (강의 영상 · 교육 자료)
+  getPosts: () => request('/api/posts'),
+  getPost: (postId, auth) => request(`/api/posts/${id(postId)}`, { headers: authHeaders(auth), login: true }),
+  createPost: (body) => request('/api/posts', { method: 'POST', body, login: true }),
+  updatePost: (postId, body, token) =>
+    request(`/api/posts/${id(postId)}`, { method: 'PUT', body, headers: authHeaders({ token }), login: true }),
+  deletePost: (postId, token) =>
+    request(`/api/posts/${id(postId)}`, { method: 'DELETE', headers: authHeaders({ token }), login: true }),
+  setPostPrivate: (postId, isPrivate, token) =>
+    request(`/api/posts/${id(postId)}/visibility`, {
+      method: 'PATCH', body: { private: isPrivate }, headers: authHeaders({ token }), login: true,
+    }),
+  getMyPosts: () => request('/api/users/me/posts', { login: true }),
+
   // 올린 사람 프로필
   getProfile: (userId) =>
     request(`/api/users/${id(userId)}`, { login: true }).then((p) => ({ ...p, tools: p.tools.map(withCard) })),
@@ -101,14 +115,16 @@ export const api = {
   // 기타
   getFaqs: () => request('/api/faqs'),
   joinBeta: (email) => request('/api/beta', { method: 'POST', body: { email } }),
+  sendInquiry: (body) => request('/api/inquiries', { method: 'POST', body }),
 
-  // 운영자
-  adminList: (status, adminKey) =>
-    request(`/api/admin/tools?status=${status}`, { headers: authHeaders({ adminKey }) }),
-  adminPublish: (toolId, adminKey) =>
-    request(`/api/admin/tools/${id(toolId)}/publish`, { method: 'POST', headers: authHeaders({ adminKey }) }),
-  adminReject: (toolId, adminKey) =>
-    request(`/api/admin/tools/${id(toolId)}/reject`, { method: 'POST', headers: authHeaders({ adminKey }) }),
-  adminDelete: (toolId, adminKey) =>
-    request(`/api/admin/tools/${id(toolId)}`, { method: 'DELETE', headers: authHeaders({ adminKey }) }),
+  // 운영자 (kind: 게임·자료는 tools, AI 교육 글은 posts)
+  adminList: (status, adminKey, kind = 'tools') =>
+    request(`/api/admin/${kind}?status=${status}`, { headers: authHeaders({ adminKey }) }),
+  adminContacts: (adminKey) => request('/api/admin/contacts', { headers: authHeaders({ adminKey }) }),
+  adminPublish: (toolId, adminKey, kind = 'tools') =>
+    request(`/api/admin/${kind}/${id(toolId)}/publish`, { method: 'POST', headers: authHeaders({ adminKey }) }),
+  adminReject: (toolId, adminKey, kind = 'tools') =>
+    request(`/api/admin/${kind}/${id(toolId)}/reject`, { method: 'POST', headers: authHeaders({ adminKey }) }),
+  adminDelete: (toolId, adminKey, kind = 'tools') =>
+    request(`/api/admin/${kind}/${id(toolId)}`, { method: 'DELETE', headers: authHeaders({ adminKey }) }),
 };
