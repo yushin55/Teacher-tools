@@ -44,6 +44,7 @@ export default function ScreenPrep({ game, book, onBack }) {
         <small>{catalog[game][1]}</small>
         <h1>{catalog[game][0]}</h1>
         <p>라운드마다 정답을 맞힌 모둠이나 학생을 눌러 점수를 쌓고, 게임이 끝나면 최종 순위를 보여 줍니다.</p>
+        <img className="ar-prep__cover" src={`/covers/play/${game}.webp`} alt="" />
       </div>
       <div className="ar-box">
         <small>누가 점수를 받나요?</small>
@@ -74,7 +75,7 @@ export default function ScreenPrep({ game, book, onBack }) {
 
         {who === 'solo' && <>
           <div className="ar-row">
-            <small>학생 명단 · {students.length}명</small>
+            <small>학생 명단 {students.length}명</small>
             {cls.byName && <button type="button" className="ar-mini" onClick={() => setSolo(cls.students.map((s) => s.name).join('\n'))}>
               우리 반 명단 불러오기
             </button>}
@@ -106,9 +107,9 @@ export default function ScreenPrep({ game, book, onBack }) {
         </label>
 
         <div className="ar-row ar-prep__go">
-          <button type="button" onClick={onBack}>← 진행 설정</button>
+          <button type="button" onClick={onBack}>진행 설정으로</button>
           <button type="button" className="ar-go" disabled={!ready} onClick={start}>
-            {ready ? '게임 시작　→' : '참여자를 적어 주세요'}
+            {ready ? '게임 시작' : '참여자를 적어 주세요'}
           </button>
         </div>
       </div>
