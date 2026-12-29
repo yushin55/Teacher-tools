@@ -101,20 +101,17 @@ input::placeholder { color: var(--muted); }
 .logo::after { content: '.'; color: var(--accent); }
 .gnb { display: flex; gap: 44px; font-size: 16px; font-weight: 600; }
 .gnb a { text-decoration: none; white-space: nowrap; }
+@media (max-width: 520px) { .gnb { gap: 18px; font-size: 15px; } }
 .gnb a:hover { color: var(--muted); }
 .gnb a[aria-current="page"] { color: var(--accent); }
 .header__actions { display: flex; align-items: center; gap: 6px; }
 .header__login { font-size: 14px; color: var(--body); text-decoration: none; padding: 10px 12px; background: none; border: 0; cursor: pointer; }
-/* 안쪽 화면은 메뉴가 여덟 개: 좁아지면 간격을 줄이고, 더 좁으면 둘째 줄에, 휴대폰에서는 네 개씩 두 줄로 모두 펼칩니다 */
-@media (max-width: 1180px) { .gnb--all { gap: 22px; } }
-@media (max-width: 960px) {
+/* 안쪽 화면은 메뉴가 다섯 개: 좁아지면 간격을 줄이고, 더 좁으면 둘째 줄에 한 줄로 펼칩니다 */
+@media (max-width: 860px) { .gnb--all { gap: 22px; } }
+@media (max-width: 720px) {
   .header .header__inner--all { row-gap: 0; padding-top: 10px; }
-  .gnb--all { order: 3; width: 100%; gap: 4px; justify-content: space-between; font-size: clamp(12.5px, 3.5vw, 16px); letter-spacing: -.03em; }
+  .gnb--all { order: 3; width: 100%; gap: 4px; justify-content: space-between; font-size: clamp(14px, 4vw, 16px); letter-spacing: -.03em; }
   .gnb--all a { padding: 8px 0 12px; }
-}
-@media (max-width: 520px) {
-  .gnb--all { display: grid; grid-template-columns: repeat(4, auto); gap: 0 10px; padding-bottom: 6px; font-size: 14px; }
-  .gnb--all a { padding: 7px 0; }
 }
 /* 로그인 · 계정 메뉴 (Account.jsx) */
 .account { position: relative; }
