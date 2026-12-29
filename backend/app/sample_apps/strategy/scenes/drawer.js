@@ -1,60 +1,20 @@
-// 표본실의 비밀 서랍: 밤의 박물관. 열린 서랍 속 표본과 밖에 놓인 표본을 견주어 같은 기준의 동물을 넣습니다.
+// 표본실의 비밀 서랍: 밤의 박물관 표본실. 호두나무 서랍장에서 뺀 두 칸에 같은 서랍의 표본과 다른 서랍의 표본이, 아래에는 아직 자리를 정하지 못한 표본이 이름표와 함께 놓입니다.
 css(`
-.dr{gap:calc(var(--u)*1.1)}
-.dr-top{display:grid;grid-template-columns:62fr 36fr;gap:calc(var(--u)*2)}
-.dr h2{color:#ffe9bd}
-.dr-cabinet{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.4)}
-/* 서랍 안: 벨벳을 깐 열린 서랍. 서랍 밖: 탁자 위 받침 */
-.dr-box{position:relative;padding:calc(var(--u)*1.1) calc(var(--u)*1.2) calc(var(--u)*3.6);border-radius:10px 10px 6px 6px;background:#4e1a26;box-shadow:inset 0 0 0 calc(var(--u)*.5) #6d4223}
-.dr-box::after{content:'';position:absolute;left:calc(var(--u)*-.7);right:calc(var(--u)*-.7);bottom:0;height:calc(var(--u)*3);border-radius:4px 4px 8px 8px;background:#7a4a23;box-shadow:inset 0 2px 0 #ffffff40}
-.dr-plate{position:absolute;left:50%;bottom:calc(var(--u)*.45);translate:-50% 0;z-index:1;padding:.12em 1.3em;border-radius:5px;color:#3a2208;font-weight:900;font-size:max(16px,calc(var(--u)*1.65));background:#edca81;box-shadow:none}
-.dr-box.is-out{background:#284048;box-shadow:inset 0 0 0 calc(var(--u)*.5) #45606a}
-.dr-box.is-out::after{background:#48606a}
-.dr-box.is-out .dr-plate{color:#fff;background:#b34031}
-.dr-row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:calc(var(--u)*.8)}
-.dr-card{position:relative;display:grid;justify-items:center;align-content:center;gap:.15em;width:100%;padding:.35em .3em .4em;border-radius:6px;color:#33230f;background:#f6e9ca;box-shadow:none;font-weight:900;font-size:max(16px,calc(var(--u)*1.75));line-height:1.2;text-align:center}
-.dr-card::before{content:'';position:absolute;left:50%;top:-.28em;width:.6em;height:.6em;margin-left:-.3em;border-radius:50%;background:#e77b6c;box-shadow:none}
-.dr-card svg{width:100%;max-width:calc(var(--u)*9);height:calc(var(--u)*7.6)}
-.dr-card.is-text{min-height:calc(var(--u)*10.4);font-size:max(16px,calc(var(--u)*2))}
-/* 기준 이름표 */
-.dr-rules{display:grid;align-content:start;gap:calc(var(--u)*.7)}
-.dr-rules strong{color:#ffd02e;font-size:max(16px,calc(var(--u)*1.7))}
-.dr-rules ul{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.7);margin:0;padding:0;list-style:none}
-.dr-rules li{display:grid;place-items:center;text-align:center;min-height:calc(var(--u)*4.5);padding:.25em .6em;border-radius:6px;color:#3a2208;font-weight:900;font-size:max(16px,calc(var(--u)*1.65));line-height:1.25;background:#ecc981;box-shadow:inset 0 0 0 2px #8a5a17;transition:.5s}
-.dr.is-open .dr-rules li{opacity:.6}
-.dr.is-open .dr-rules li.is-key{opacity:1;transform:scale(1.06);box-shadow:inset 0 0 0 2px #fff6d8}
-/* 고를 표본 */
-.dr-shelf{display:grid;grid-template-columns:repeat(6,1fr) calc(var(--u)*13);gap:calc(var(--u)*1);align-items:end;padding:calc(var(--u)*1.3) calc(var(--u)*1.2) calc(var(--u)*1.5);border-radius:12px;background:linear-gradient(#0000 78%,#8a5a2e 78% 82%,#5a3718 82%),#2a1c14;box-shadow:inset 0 0 0 2px #ffd02e44}
-button.dr-pick{border:0;min-height:calc(var(--u)*15.5);padding:calc(var(--u)*.9) .3em calc(var(--u)*.6);transition:translate .15s,transform .15s,background .15s,box-shadow .2s}
-button.dr-pick svg{max-width:calc(var(--u)*12);height:calc(var(--u)*10)}
-button.dr-pick::before{display:none}
-button.dr-pick:hover:not(:disabled){border:0;transform:translateY(calc(var(--u)*-.6)) rotate(-1deg);box-shadow:0 .22em 0 #0006,0 0 0 3px #ffd02e}
-button.dr-pick:active:not(:disabled){box-shadow:0 .22em 0 #0006}
-button.dr-pick.active:hover:not(:disabled){transform:none}
-button.dr-pick.active{background:#fcedc4;translate:0 calc(var(--u)*-1.3);box-shadow:0 0 0 4px #ffd02e,0 .22em 0 #0006}
-button.dr-pick.active::after{content:'넣기';position:absolute;right:-.4em;top:-.6em;padding:.05em .7em;border-radius:99px;color:#fff;background:#c22a1e;font-size:.85em}
-button.dr-pick:disabled{opacity:.6}button.dr-pick.active:disabled,button.dr-pick.is-right:disabled{opacity:1}
-button.dr-pick.is-back{animation:dr-back .35s}@keyframes dr-back{from{opacity:0;transform:scale(.8)}}
-button.dr-pick.is-right:disabled{background:#dcf7cd;box-shadow:0 0 0 4px #49b05a,0 .22em 0 #0006}
-button.dr-pick.is-right::after{content:'○';position:absolute;right:-.3em;top:-.55em;width:1.5em;line-height:1.5em;padding:0;border-radius:50%;color:#fff;background:#2f9e4c;font-size:1em}
-button.dr-pick.is-wrong:disabled{background:#fad8ce;box-shadow:0 0 0 4px #c9503f,0 .22em 0 #0006}button.dr-pick.is-wrong::after{content:'×';position:absolute;right:-.3em;top:-.55em;width:1.5em;line-height:1.5em;padding:0;border-radius:50%;color:#fff;background:#c9503f;font-size:1em}
-.dr-go{display:grid;justify-items:center;gap:.35em;align-self:center;color:#ffe9bd;font-weight:900;font-size:max(16px,calc(var(--u)*1.65))}
-.dr-go svg{width:calc(var(--u)*11);filter:none;transition:transform .2s}
-.dr-go:disabled{opacity:.45}.dr-go:hover:not(:disabled) svg{transform:translateY(4px)}
-.dr-go:not(:disabled) svg{animation:dr-ready 1s ease-in-out infinite alternate}@keyframes dr-ready{to{filter:none}}
-.dr-box.is-in{transition:transform .5s cubic-bezier(.5,0,.3,1),box-shadow .5s}
-.dr.is-open .dr-box.is-in{box-shadow:inset 0 0 0 calc(var(--u)*.5) #b9853f}
-.dr.is-shut .dr-box.is-in{animation:dr-shut .5s}@keyframes dr-shut{40%{transform:translateY(calc(var(--u)*-1.2)) scale(.97)}70%{transform:translateY(calc(var(--u)*.3))}}
-@media(max-width:700px){.dr-top{grid-template-columns:1fr}.dr-shelf{grid-template-columns:repeat(3,1fr);background:#2a1c14}.dr-go{grid-column:1/-1}.dr-go svg{width:110px}.dr-card svg,button.dr-pick svg{max-width:84px;height:58px}}
-@media(max-width:480px){.dr-cabinet{grid-template-columns:1fr}}
+:root{--bg:#0a0705;--light:#57381b;--lx:34%;--ly:32%;--key:#f0c472;--strip:#1c130b;--go:#f0c472;--go-ink:#251503;--pick:#f7c755;--light-ok:#4d5a24}
+/* 밤의 박물관 표본실. 벽을 채운 호두나무 서랍장에서 두 칸을 빼 초록 천 위의 표본을 비춥니다 */
+.dr::before{content:"";position:absolute;inset:-60vh -50vw;z-index:-2;opacity:.6;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='130'%3E%3Cpath fill='%23140c06' d='M0 0h220v130H0z'/%3E%3Cpath fill='%233a2412' d='M8 7h204v116H8z'/%3E%3Cpath d='M8 7h204v116H8z' fill='none' stroke='%236b4524' stroke-width='2'/%3E%3Cpath d='M22 20h176v90H22z' fill='none' stroke='%23211307' stroke-width='3'/%3E%3Cpath d='M92 72a18 14 0 0 0 36 0' fill='none' stroke='%23a9803f' stroke-width='5'/%3E%3C/svg%3E") 50% 0/calc(var(--u)*25)}
+.dr-box{position:absolute;top:calc(var(--u)*-.6);width:calc(var(--u)*37.4);height:calc(var(--u)*19);padding:calc(var(--u)*1) calc(var(--u)*1.2) 0;background:repeating-linear-gradient(92deg,#ffffff06 0 2px,#0000 2px 9px),linear-gradient(#8a5a2e,#5b3717 16%,#4a2b10);border:calc(var(--u)*.2) solid;border-color:#b07c45 #2a1707 #1b0e03 #7a4d25;box-shadow:0 calc(var(--u)*1.2) calc(var(--u)*2.6) #000d}.dr-box.is-in{left:0}.dr-box.is-out{left:calc(var(--u)*39)}
+.dr-box>p{position:absolute;left:50%;bottom:calc(var(--u)*.45);transform:translateX(-50%);padding:0 .9em;font-size:calc(var(--u)*1.75);font-weight:800;line-height:1.7;white-space:nowrap;color:#241503;background:linear-gradient(#ffe2a4,#c6923f)}
+.dr-box>div{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.7);height:calc(var(--u)*13.6);padding:calc(var(--u)*.7);background:radial-gradient(ellipse at 50% 30%,#3f7a56,#173a28);box-shadow:inset 0 calc(var(--u)*.7) calc(var(--u)*1.4) #000b}
+.dr-box.is-out>div{background:radial-gradient(ellipse at 50% 30%,#6a4040,#331a1c)}.dr-box.is-out>p{background:linear-gradient(#d9cfc0,#93877a)}.dr-box.is-out .dr-card{filter:brightness(.82)}
+.dr-card{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:calc(var(--u)*.7) calc(var(--u)*.4) calc(var(--u)*.4);color:#1f170b;background:linear-gradient(160deg,#fffaeb,#efe3c4);box-shadow:0 calc(var(--u)*.35) calc(var(--u)*.7) #0009;text-align:center}
+.dr-card svg{width:100%;height:100%}.dr-card span{font:700 calc(var(--u)*1.95)/1.3 var(--myung)}.dr-card.is-text{align-content:center;grid-template-rows:auto}.dr-card.is-text span{font-size:calc(var(--u)*2.6)}
+.dr-rules{position:absolute;right:0;top:calc(var(--u)*-.6);width:calc(var(--u)*21);height:calc(var(--u)*19.8);padding:calc(var(--u)*.7) calc(var(--u)*1.4);font-size:calc(var(--u)*1.85);line-height:1.2;background:#0f0a06f2;border:calc(var(--u)*.2) solid #8a6432}.dr-rules strong{display:block;font-weight:500;color:var(--sub);font-size:calc(var(--u)*1.7)}.dr-rules ul{margin:calc(var(--u)*.3) 0 0;padding:0;list-style:none}.dr-rules li{padding:calc(var(--u)*.2) .3em;border-top:1px solid #ffffff24;font-weight:600}.dr-rules li.is-key{color:#251503;background:var(--pick)}
+.dr-shelf{position:absolute;left:0;right:0;top:calc(var(--u)*20.6);height:calc(var(--u)*16.4);display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*1)}
+.dr-pick{border:0;border-radius:0;transition:transform .16s,box-shadow .16s}.dr-pick:hover:not(:disabled){background:#fffdf5;transform:translateY(calc(var(--u)*-.4))}.dr-pick.active,.dr-pick.active:hover:not(:disabled){color:#251503;background:linear-gradient(160deg,#fff0bd,#f7c755);transform:translateY(calc(var(--u)*-1));box-shadow:0 calc(var(--u)*1.1) calc(var(--u)*1.8) #000b,0 0 calc(var(--u)*2.4) #f7c75566}
+.dr-pick.is-right{background:#d3f0d9;box-shadow:inset 0 0 0 calc(var(--u)*.6) #1f8f55}.dr-pick.is-wrong{background:#f7cfc8;box-shadow:inset 0 0 0 calc(var(--u)*.6) #c23425}
+@media(max-width:700px){.dr-box{padding:10px}#stage .play .dr-box{display:flex;flex-direction:column-reverse;gap:8px;height:auto}.dr-box>div{height:112px;padding:8px}.dr-box>p{position:static;transform:none;align-self:center;font-size:16px}.dr-card span{font-size:16px}#stage .play .dr-rules{padding:12px 14px}.dr-rules{font-size:17px}.dr-rules strong{font-size:16px}#stage .play .dr-shelf{grid-template-columns:repeat(3,1fr);grid-auto-rows:118px;gap:8px}}
 `);
-backdrop(art(1600,900,`
-<rect width="1600" height="900" fill="#251b15"/>
-${Array.from({length:7},(_,row)=>Array.from({length:12},(_,c)=>`<g transform="translate(${10+c*133} ${20+row*104})"><rect width="125" height="96" rx="4" fill="#684021" opacity="${(.5+scatter(row*12+c)*.35).toFixed(2)}"/><rect x="9" y="9" width="107" height="78" rx="3" fill="none" stroke="#24140a" stroke-width="3"/><rect x="40" y="24" width="45" height="18" fill="#e9d6a8" opacity=".5"/><path d="M48 62a14 9 0 0 0 29 0" fill="none" stroke="#d9a950" stroke-width="5" opacity=".75"/></g>`).join('')).join('')}
-<rect width="1600" height="900" fill="#0d0908" opacity=".4"/>
-<path d="M0 790H1600V900H0Z" fill="#170f0a"/><path d="M0 790H1600" stroke="#6d4524" stroke-width="5"/>`));
-
-// ---- 동물 표본. 다리·날개·더듬이 수를 실제와 같게 그립니다 (가로 100, 세로 80, 가운데가 원점) ----
 const DR_INK='stroke="#33230f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
 const drEye=(x,y,s=3)=>`<circle cx="${x}" cy="${y}" r="${s}" fill="#1c130a"/><circle cx="${x-s*.3}" cy="${y-s*.35}" r="${s*.35}" fill="#fff"/>`;
 // 네발짐승: 다리 넷이 모두 보이게 섭니다
@@ -90,31 +50,37 @@ const DR_ART={
 // 교과서에서 가져온 낱말처럼 그림이 없으면 이름만 크게 적습니다
 const drCard=name=>DR_ART[name]?`<svg viewBox="-50 -42 100 80" aria-hidden="true">${DR_ART[name]}</svg><span>${name}</span>`:`<span>${escapeText(name)}</span>`;
 const drText=name=>DR_ART[name]?'':' is-text';
-const DR_HANDLE=art(120,62,`<rect x="4" y="4" width="112" height="54" rx="6" fill="#684021" stroke="#2a170a" stroke-width="3"/><rect x="12" y="11" width="96" height="40" rx="4" fill="none" stroke="#2a170a" stroke-width="2.500"/><circle cx="36" cy="24" r="6" fill="#e6b85c" stroke="#5a3a12" stroke-width="2"/><circle cx="84" cy="24" r="6" fill="#e6b85c" stroke="#5a3a12" stroke-width="2"/><path d="M36 26Q36 48 60 48T84 26" fill="none" stroke="#5a3a12" stroke-width="10" stroke-linecap="round"/><path d="M36 26Q36 48 60 48T84 26" fill="none" stroke="#ffd98a" stroke-width="6" stroke-linecap="round"/>`);
 const scene={
+  // 처음 하는 사람에게 비춰 줄 곳과 할 말 (board.html 의 tour)
+  guide:[
+    ['.dr-box.is-in','이 서랍의 동물들은 <mark>공통점이 하나</mark> 있습니다'],
+    ['.dr-box.is-out','이 동물들에게는 <mark>그 공통점이 없습니다</mark>'],
+    ['.dr-rules','공통점은 <mark>이 여섯 가지 중 하나</mark>입니다'],
+    ['.dr-shelf','공통점이 있는 동물을 <mark>모두</mark> 고르세요. 몇 마리인지는 비밀입니다'],
+  ],
+  mat:'paper',
+  prop:()=>art(270,170,'<defs><linearGradient id="drp" x2="0" y2="1"><stop stop-color="#9a6735"/><stop offset="1" stop-color="#43260d"/></linearGradient><linearGradient id="drq" x2="0" y2="1"><stop stop-color="#ffe2a4"/><stop offset="1" stop-color="#b98434"/></linearGradient></defs><path d="M0 14H270V160H0Z" fill="url(#drp)"/><path d="M14 26H256V122H14Z" fill="#173a28"/><path d="M96 132h78v18H96z" fill="url(#drq)"/>'+['다람쥐','나비','돌고래'].map((n,i)=>`<path d="M${20+i*78} 32h72v84h-72z" fill="#fbf3dc"/><svg x="${22+i*78}" y="38" width="68" height="70" viewBox="-50 -42 100 80">${DR_ART[n]}</svg>`).join('')),
   view(){
-    return world('dr',`<h2>같은 서랍에 들어갈 카드를 모두 고르세요</h2><div class="dr-top"><div class="dr-cabinet">
-      ${[['is-in','서랍 안',r.inside],['is-out','서랍 밖',r.outside]].map(([c,name,list])=>`<div class="dr-box ${c}"><div class="dr-row" style="--n:${list.length}">${list.map(n=>`<div class="dr-card${drText(n)}">${drCard(n)}</div>`).join('')}</div><span class="dr-plate">${name}</span></div>`).join('')}</div>
-      <div class="dr-rules"><strong>기준은 이 중 하나입니다</strong><ul>${r.rules.map(t=>`<li>${escapeText(t)}</li>`).join('')}</ul></div></div>
-      <div class="dr-shelf">${r.options.map((n,i)=>`<button class="dr-card dr-pick${drText(n)}" data-pick="${i}">${drCard(n)}</button>`).join('')}<button class="bare dr-go" id="commit">${DR_HANDLE}<span id="dr-count">서랍 닫기</span></button></div>`);
+    return playfield('dr',{ask:'왼쪽 서랍에 함께 들어갈 동물을 <mark>모두</mark> 고르세요',go:goButton('서랍 닫고 확인하기','commit','동물을 골라 주세요')},
+      `${[['is-in','같은 서랍에 든 동물',r.inside],['is-out','이 서랍에 넣지 않은 동물',r.outside]].map(([c,name,list])=>`<div class="dr-box ${c}"><p>${name}</p><div style="grid-template-columns:repeat(${list.length},1fr)">${list.map(n=>`<div class="dr-card${drText(n)}">${drCard(n)}</div>`).join('')}</div></div>`).join('')}
+      <div class="dr-rules"><strong>서랍의 기준은 이 중 하나</strong><ul>${r.rules.map(t=>`<li>${escapeText(t)}</li>`).join('')}</ul></div>
+      <div class="dr-shelf">${r.options.map((n,i)=>`<button class="dr-card dr-pick${drText(n)}" data-pick="${i}">${drCard(n)}</button>`).join('')}</div>`);
   },
   sync(last){
     if(last!==undefined)sound((noise,tone)=>{noise(0,.1,'highpass',1600,3000,.12);tone(.02,.08,'sine',has(last)?420:300,has(last)?300:200,.16);});
-    $('dr-count').textContent=picks.length?picks.length+'장 넣고 서랍 닫기':'서랍 닫기';
+    tell(picks.length?picks.length+'마리를 골랐습니다. 더 있다면 마저 고르세요':'서랍 안 동물에게는 맞고, 넣지 않은 동물에게는 맞지 않는 기준을 찾으세요');
   },
   play(gain,done){
-    const box=stage.querySelector('.dr-box.is-in'), dr=stage.querySelector('.dr');
-    picks.forEach((i,k)=>flyTo(stage.querySelector(`[data-pick="${i}"]`),box,{ms:620,delay:k*110,scale:.5,lift:50,fade:true}));
-    const shut=650+picks.length*110;
-    sound((noise,tone)=>{picks.forEach((_,k)=>noise(k*.11,.3,'bandpass',500,1600,.16));noise(shut/1000,.35,'lowpass',500,160,.6);tone(shut/1000+.28,.2,'sine',120,45,.7);gain>=10?chime(tone,shut/1000+.8):gain>0?tone(shut/1000+.8,.4,'sine',660,660,.14):buzz(tone,shut/1000+.8);});
-    after(shut,()=>dr.classList.add('is-shut'));
-    after(shut+650,()=>{
-      // 서랍에 들어간 카드를 되돌리고, 기준과 답을 밝힙니다
-      stage.querySelectorAll('.dr-pick.active').forEach(b=>{b.getAnimations&&b.getAnimations().forEach(a=>a.cancel());b.classList.add('is-back');});
-      dr.classList.add('is-open');
+    const box=stage.querySelector('.dr-box.is-in>div'), shut=520+picks.length*90;
+    picks.forEach((i,k)=>flyTo(stage.querySelector(`[data-pick="${i}"]`),box,{ms:480,delay:k*90,scale:.6,lift:0,fade:true}));
+    sound((noise,tone)=>{picks.forEach((_,k)=>noise(k*.09,.25,'bandpass',500,1600,.16));noise(shut/1000,.35,'lowpass',500,160,.6);tone(shut/1000+.2,.2,'sine',120,45,.7);gain>=10?chime(tone,shut/1000+.5):gain>0?tone(shut/1000+.5,.4,'sine',660,660,.14):buzz(tone,shut/1000+.5);});
+    after(shut+300,()=>{
+      // 고른 표본을 제자리로 되돌리고, 기준과 답을 밝힙니다
+      stage.querySelectorAll('.dr-pick.active').forEach(b=>{b.getAnimations&&b.getAnimations().forEach(a=>a.cancel());b.classList.remove('active');});
       stage.querySelectorAll('.dr-rules li').forEach(li=>li.classList.toggle('is-key',r.note.includes('‘'+li.textContent+'’')));
       stage.querySelectorAll('[data-pick]').forEach((b,i)=>{b.classList.toggle('is-right',r.answer.includes(i));b.classList.toggle('is-wrong',has(i)&&!r.answer.includes(i));});
+      tell('초록 테를 두른 동물이 같은 서랍에 들어갑니다');
     });
-    after(shut+1250,done);
+    after(shut+1200,done);
   },
 };
