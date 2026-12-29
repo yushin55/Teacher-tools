@@ -2,13 +2,13 @@ import { Link } from 'react-router-dom';
 import Manual, { Flow, Steps, Tip } from '../components/Manual';
 
 // 게임 등록 안내. 바이브코딩으로 만든 게임을 신청하는 방법과, 공개된 뒤 어떻게 쓰이는지.
-const UPLOAD = (label = '게임 올리기') => <Link to="/upload" className="btn btn--dark">{label}　→</Link>;
+const UPLOAD = (label = '게임 올리기') => <Link to="/upload" className="btn btn--dark">{label}</Link>;
 
 const SECTIONS = [
   {
     id: 'flow', title: '전체 흐름',
     children: <>
-      <Flow items={[['게임 만들기', 'AI와 대화하며'], ['신청하기', 'HTML 또는 링크'], ['자동 점검', '개인정보 · 외부 전송 · 출처'], ['공개', '바로 또는 운영자 확인 후'], ['교실에서 사용', '다른 선생님도 함께']]} />
+      <Flow items={[['게임 만들기', 'AI와 대화하며'], ['신청하기', 'HTML 또는 링크'], ['자동 점검', '개인정보, 외부 전송, 출처'], ['공개', '바로 또는 운영자 확인 후'], ['교실에서 사용', '다른 선생님도 함께']]} />
       <p>코딩을 몰라도 괜찮습니다. ChatGPT, Claude, Gemini 같은 AI에게 원하는 게임을 말로 설명해 만든 <b>바이브코딩 게임</b>이라면 누구나 신청할 수 있습니다.</p>
     </>,
   },
@@ -72,9 +72,9 @@ const SECTIONS = [
     id: 'manage', title: '올린 게임 관리하기',
     children: <>
       <Steps items={[
-        ['내 보관함 → 내가 올린 자료', '올린 게임이 모두 모여 있습니다.'],
+        ['내 보관함에서 ‘내가 올린 자료’를 엽니다', '올린 게임이 모두 모여 있습니다.'],
         ['수정하기', '파일이나 설명을 고쳐 다시 저장합니다. 내용이 바뀌면 다시 점검합니다.'],
-        ['공개 · 비공개 바꾸기, 지우기', '언제든 목록에서 내리거나 다시 올릴 수 있습니다.'],
+        ['공개·비공개 바꾸기, 지우기', '언제든 목록에서 내리거나 다시 올릴 수 있습니다.'],
       ]} />
       <Tip kind="warn">로그인하지 않고 올렸다면 같은 브라우저에서만 고칠 수 있습니다. 다른 기기에서도 관리하려면 로그인한 뒤 올려 주세요.</Tip>
     </>,
@@ -84,7 +84,6 @@ const SECTIONS = [
 export default function RegisterPage() {
   return (
     <Manual
-      eyebrow="SUBMIT YOUR GAME"
       title="게임 등록"
       lead="AI와 함께 직접 만든 게임을 쌤메이드에 신청하는 방법과, 공개된 뒤 다른 교실에서 어떻게 쓰이는지 안내합니다."
       actions={<>{UPLOAD()}<Link to="/guide" className="btn btn--line">이용 방법 보기</Link></>}
