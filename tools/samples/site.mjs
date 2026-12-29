@@ -17,10 +17,10 @@ async function shot(name, find = {}, scroll) {
   const r = await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 86 }); fs.writeFileSync(`${here}shots/${name}.jpg`, Buffer.from(r.result.data, 'base64')); console.log(name, JSON.stringify(spots[name]));
 }
 const field = (t) => `document.querySelector('.upload__form [placeholder^="${t}"]')`, part = (n) => `document.querySelectorAll('.upload__form fieldset')[${n}]`;
-const review = `document.querySelector('.review')`, pick = (file, html) => ev(`const d=new DataTransfer();d.items.add(new File([${JSON.stringify(html)}],'${file}.html',{type:'text/html'}));const f=document.querySelector('.file-drop input');f.files=d.files;f.dispatchEvent(new Event('change',{bubbles:true}));await wait(()=>document.querySelector('.file-drop strong').textContent.includes('${file}'))`);
+const review = `document.querySelector('.review')`, pick = (file, html) => ev(`const d=new DataTransfer();d.items.add(new File([${JSON.stringify(html)}],'${file}.html',{type:'text/html'}));const f=await wait(()=>document.querySelector('.file-drop input'));f.files=d.files;f.dispatchEvent(new Event('change',{bubbles:true}));await wait(()=>document.querySelector('.file-drop strong').textContent.includes('${file}'))`);
 async function first() {
-await go('/main'); await shot('site-main', { menu: `has('게임 등록','header a')` });
-await go('/register'); await shot('site-register', { go: `has('게임 올리기','main a, .gd-hero a, a.btn')` });
+await go('/main'); await shot('site-main', { menu: `has('게임 수업','header a')` });
+await shot('site-shelf', { go: `document.querySelector('.shelf-upload')` }, `document.querySelector('#archive')`);
 await go('/upload'); await shot('site-file', { drop: `document.querySelector('.file-drop')` }, part(0));
 await pick('구구단', fs.readFileSync(here + 'game2.html', 'utf8'));
 await shot('site-picked', { drop: `document.querySelector('.file-drop')` }, part(0));
