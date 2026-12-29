@@ -13,6 +13,7 @@ import RunPage from './pages/RunPage';
 import ToolDetailPage from './pages/ToolDetailPage';
 import UploadPage from './pages/UploadPage';
 import GuidePage from './pages/GuidePage';
+import BetaPage from './pages/BetaPage';
 import RegisterPage from './pages/RegisterPage';
 import PlansPage from './pages/PlansPage';
 import SheetPage from './pages/SheetPage';
@@ -23,6 +24,8 @@ import AiPostPage from './aiclass/AiPostPage';
 import AiUploadPage from './aiclass/AiUploadPage';
 
 const KitTool = lazy(() => import('./kit/KitTool'));
+const CounselingJournal = lazy(() => import('./kit/CounselingJournal'));
+const RecordReview = lazy(() => import('./kit/RecordReview.jsx'));
 
 // 페이지 주소
 //   /                  랜딩 (검색·목록·스포트라이트)
@@ -35,6 +38,7 @@ const KitTool = lazy(() => import('./kit/KitTool'));
 //   /plans             도입 안내 (비용, 준비물, 학생 정보, 학교 도입 문의)
 //   /assess/:id        학생 평가표 (이 브라우저에만 저장)
 //   /guide             이용 방법 (설명서)
+//   /beta              베타 서비스 안내 (쓰는 법, 베타 혜택, 사전신청)
 //   /register          게임 등록 안내 (신청 방법, 공개 후 쓰임)
 //   /ai                AI 교육 (바이브코딩 강의 영상, 교육 자료)
 //   /ai/:id            AI 교육 글 하나 (강의가 여럿이면 /ai/:id/2 처럼 번호)
@@ -50,10 +54,13 @@ export default function App() {
         <Route index element={<LandingPage />} />
         <Route path="main" element={<MainPage />} />
         <Route path="kit" element={<KitPage />} />
+        <Route path="kit/counseling" element={<Suspense fallback={null}><CounselingJournal /></Suspense>} />
+        <Route path="kit/record-review" element={<Suspense fallback={null}><RecordReview /></Suspense>} />
         <Route path="lesson" element={<LessonPage />} />
         <Route path="tools/:id" element={<ToolDetailPage />} />
         <Route path="assess/:id" element={<AssessPage />} />
         <Route path="guide" element={<GuidePage />} />
+        <Route path="beta" element={<BetaPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="ai" element={<AiPage />} />
         <Route path="ai/new" element={<AiUploadPage />} />
