@@ -1,0 +1,58 @@
+/* 기록이 남는 탐구 게임. 색은 palette.css, 자료의 종이와 놓인 모양은 게임마다 아래에서 바꿉니다 */
+.iq{--sheet:#f3ead6;--sheet-ink:#241d14;--sheet-sub:#6b5d48;--mark:#a5341f;--tilt:0deg}
+.arena h1.is-phrase{word-break:keep-all;font-size:clamp(2.2rem,4em,7rem)}
+.iq-ask span{color:var(--key);font-weight:700}
+.arena .iq-ask h2{max-width:34em;font-size:clamp(1.35rem,1.75em,3.8rem)}
+.arena .iq h3{margin:.4em 0 0;font-size:1.2em}
+.iq-evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em 1.1em;margin:0;padding:0;list-style:none}
+.is-host .iq-evidence{grid-template-columns:repeat(2,minmax(0,1fr))}.is-host .iq-evidence.is-6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.iq-card{position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:.5em;min-width:0;padding:.8em 1em;color:var(--sheet-ink);background:var(--sheet);box-shadow:0 .5em 1.2em #0008;transform:rotate(var(--tilt))}
+.iq-card:nth-child(even){--tilt:calc(var(--lean,0deg)*-1)}.iq-card:nth-child(odd){--tilt:var(--lean,0deg)}
+.iq-card header{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .6em}
+.iq-card header b{color:var(--sheet-sub);font-size:.88em}.iq-card header strong{font-size:1.1em}
+.iq-card em{margin-left:auto;padding:0 .5em;color:#fff;background:var(--mark);font-style:normal;font-weight:700;font-size:.88em}
+.iq-card footer{color:var(--sheet-sub);font-size:.88em}
+.iq-card blockquote{margin:0;align-self:center;font:700 1.1em/1.6 var(--myung)}
+.iq-card table{align-self:center;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.iq-card :is(th,td){padding:.3em .4em;border-bottom:1px solid color-mix(in srgb,var(--sheet-ink) 28%,#0000);text-align:left;font-weight:600}
+.iq-card td{font-weight:800}.iq-card thead th{color:var(--sheet-sub);font-size:.9em}
+.iq-chart{align-self:center;width:100%;max-height:13em}.iq-chart text{font:600 12.5px var(--sans);fill:var(--sheet-ink)}.iq-chart .iq-value{font-weight:800;font-size:14px}
+.iq-axis{fill:none;stroke:var(--sheet-sub);stroke-width:1.5}.iq-chart polyline{fill:none;stroke:var(--mark);stroke-width:3}.iq-chart :is(circle,rect){fill:var(--mark)}
+.arena .iq-card button{color:var(--sheet-ink);border-color:var(--sheet-ink)}.arena .iq-card button:disabled{opacity:.5}
+.arena .iq-card button[aria-pressed=true]{color:#fff;background:var(--mark);border-color:var(--mark)}
+.iq-card.is-on{outline:4px solid var(--mark)}.iq-card.is-fresh{animation:iq-drop .5s both cubic-bezier(.2,.9,.3,1)}
+@keyframes iq-drop{from{opacity:0;transform:translateY(-1.4em) rotate(-3deg)}}
+.iq-desk,.iq-sent,.iq-result{display:grid;grid-template-columns:minmax(0,1fr);gap:1em}
+.iq-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr));gap:.6em}
+.arena .iq-choice button{min-height:56px;text-align:left}.arena .iq-choice small{display:block;color:inherit}
+.iq-write{display:grid;gap:.35em}.iq-write b{font-size:1.1em}.iq-write span,.iq-write small{color:var(--sub)}
+.arena .iq-write textarea{box-sizing:border-box;width:100%;padding:.7em .8em;border:1px solid #f4efe573;border-radius:2px;font:500 1em/1.6 var(--sans);color:var(--sheet-ink);background:var(--sheet);resize:vertical}
+.iq-letter{margin:0;padding:1em 1.1em;color:var(--sheet-ink);background:var(--sheet);box-shadow:0 .5em 1.2em #0008}
+.iq-letter figcaption{font-weight:700;color:var(--sheet-sub)}.iq-letter blockquote{margin:.5em 0 0;font:700 1.15em/1.6 var(--myung);overflow-wrap:anywhere}
+.iq-mine summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:.25em}.iq-mine p{margin:.4em 0!important}
+.arena .iq-send{position:sticky;bottom:12px;z-index:3;min-height:54px}.arena .iq-send:disabled{background:#15130f;color:#d8d0c0}
+.iq-tally{display:grid;gap:.7em;margin:0;padding:0;list-style:none}
+.iq-tally li{display:grid;grid-template-columns:minmax(0,14em) 1fr 2em;align-items:center;gap:1em;font-size:1.3em;font-weight:700}
+.iq-tally i{height:1.3em;background:linear-gradient(90deg,var(--key) calc(var(--part)*100%),#ffffff1c 0);transform-origin:left;animation:iq-grow .8s both}
+.iq-tally b{font-size:1.4em;text-align:right}@keyframes iq-grow{from{transform:scaleX(0)}}
+.arena .iq-moved{font:700 1.7em/1.4 var(--myung)}
+.iq-note{padding:1em 1.2em;color:var(--sheet-ink);background:var(--sheet)}.arena .iq-note p{margin-top:.4em;font-size:1.45em;font-weight:600}
+@media(max-width:960px){.is-host .iq-evidence,.is-host .iq-evidence.is-6{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.iq-tally li{grid-template-columns:1fr 2em;font-size:1.05em}.iq-tally i{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){.iq *{animation:none!important}}
+/* 사건마다 다른 자료: 온실 측정지, 과녁 기록표, 신문 교정지, 구청 서류, 오래된 한지, 실험 수첩, 조사표, 토론 쪽지, 봉투, 인사 서류 */
+[data-game=wilt] .iq{--sheet:#e6eddb;--sheet-ink:#1c2a1c;--sheet-sub:#4e6350;--mark:#2f6b34}
+[data-game=arrow] .iq{--sheet:#f5f1e6;--sheet-ink:#1d2330;--sheet-sub:#5a6070;--mark:#b3261e}
+[data-game=tipoff] .iq{--sheet:#e9e6dd;--sheet-ink:#191919;--sheet-sub:#5b5954;--mark:#c0271a;--lean:.7deg}
+[data-game=alley] .iq{--sheet:#dfe6ea;--sheet-ink:#16242e;--sheet-sub:#4a5e6b;--mark:#1f5d86}
+[data-game=record] .iq{--sheet:#e8d5ac;--sheet-ink:#33220f;--sheet-sub:#6e5330;--mark:#8b2c16;--lean:-.6deg}
+[data-game=mosquito] .iq{--sheet:#ece8d2;--sheet-ink:#23261a;--sheet-sub:#5f6147;--mark:#7a4a12}
+[data-game=forecast] .iq{--sheet:#e4e7f0;--sheet-ink:#1a2036;--sheet-sub:#525b7a;--mark:#364a9c}
+[data-game=rebut] .iq{--sheet:#f2e7d8;--sheet-ink:#2a1a16;--sheet-sub:#6d5148;--mark:#8e2433;--lean:.5deg}
+[data-game=purse] .iq{--sheet:#ead8bb;--sheet-ink:#2f2013;--sheet-sub:#6f553a;--mark:#7d3a16}
+[data-game=hire] .iq{--sheet:#dde2e3;--sheet-ink:#182022;--sheet-sub:#4d5b5f;--mark:#1f6a70}
+/* 게임 뒤 정리 글 */
+.ex-asks{display:grid;gap:1.1em;margin:0;padding:0;list-style:none}.ex-asks li{padding-top:.7em;border-top:1px solid var(--key);font-size:1.25em;line-height:1.5}.ex-asks b{display:block;color:var(--key)}
+.ex.is-host .ex-asks li{font-size:clamp(1.3rem,1.55em,3.2rem)}
+.arena .ex-talk{font-size:1.35em;line-height:1.5}.ex-talk b{display:block;color:var(--key)}
+.arena .ex .iq-note h3{font-size:1.35em}
